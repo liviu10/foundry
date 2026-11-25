@@ -5,7 +5,7 @@ services:
       dockerfile: docker/Dockerfile
     image: localhost/foundry-library:latest
     container_name: foundry-library
-    restart: unless-stopped
+    restart: always
     user: "101:101"
     ports:
       # Securely bind strictly to localhost on port 8083 (routed via Cloudflare Tunnel)
