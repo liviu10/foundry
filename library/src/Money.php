@@ -40,7 +40,7 @@ use UnexpectedValueException;
  * @since    PHP 8.3
  *
  * @author   Voica Liviu
- * @license  Proprietary
+ * @license  MIT
  */
 final class Money
 {

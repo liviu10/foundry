@@ -48,7 +48,7 @@ use InvalidArgumentException;
  * @since    PHP 8.3
  *
  * @author   Voica Liviu
- * @license  Proprietary
+ * @license  MIT
  */
 final class FormBuilder
 {

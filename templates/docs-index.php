@@ -9,7 +9,7 @@ $count = $site->classCount();
     <p class="lead">Foundry is a curated suite of <?= $count ?> production-grade, single-file PHP utility classes. Any problem triggers an explicit, descriptive exception: never a silent <code>false</code>, an unexpected <code>null</code> or an unhandled warning.</p>
   </header>
 
-  <p>Each utility is <strong>a single standalone file</strong> in the <code>Foundry</code> namespace. Copy only what you need: there are no Composer vendor trees and no third-party dependencies in production. The classes are written for PHP 8.3+ and are also available as automatically downgraded PHP 7.4 builds.</p>
+  <p>Each utility is <strong>a single standalone file</strong> in the <code>Foundry</code> namespace. Copy only what you need: there are no Composer vendor trees and no third-party dependencies in production. The classes are written for PHP 8.3+.</p>
 
   <?= $site->renderer->heading(2, 'getting-started', 'Getting started') ?>
   <div class="cards">

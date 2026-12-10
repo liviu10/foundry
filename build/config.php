@@ -15,7 +15,7 @@ return [
     'base_url' => 'https://foundry.insightdevhub.ro',
     'repo_url' => 'https://github.com/liviu10/foundry',
     'language' => 'en',
-    'license' => 'Proprietary',
+    'license' => 'MIT',
 
     'source_dir' => $root.'/library/src',
     'readme' => $root.'/library/README.md',
@@ -33,7 +33,7 @@ return [
 
     // Sidebar groups for hand-written pages (content/guides/<slug>.md), in display order.
     'guides' => [
-        'Getting started' => ['installation', 'usage', 'bootstrap', 'design-principles', 'php-versions'],
+        'Getting started' => ['installation', 'usage', 'bootstrap', 'design-principles'],
         'Guides' => ['form-handling', 'imports-exports', 'databases'],
     ],
 

@@ -232,7 +232,7 @@ final class Site
                     'description' => "{$this->classCount()} standalone, single-file PHP utility classes with zero third-party dependencies and explicit exceptions instead of silent failures.",
                     'url' => $this->url('/'),
                     'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => 'PHP'],
-                    'runtimePlatform' => 'PHP 8.3+, PHP 7.4',
+                    'runtimePlatform' => 'PHP 8.3+',
                     'codeSampleType' => 'full solution',
                     'license' => $this->config['license'],
                     'codeRepository' => $this->config['repo_url'],
@@ -590,7 +590,7 @@ final class Site
         $lines = [
             '# Foundry',
             '',
-            "> Foundry is a suite of {$this->classCount()} standalone, single-file PHP utility classes (PHP 8.3+, with PHP 7.4 builds) with zero third-party dependencies. Every failure throws an explicit, descriptive SPL exception instead of returning false or null.",
+            "> Foundry is a suite of {$this->classCount()} standalone, single-file PHP utility classes (PHP 8.3+) with zero third-party dependencies. Every failure throws an explicit, descriptive SPL exception instead of returning false or null.",
             '',
             'All classes live in the `Foundry` namespace and are independent of each other: copy only the files you need into a project and load them with require_once, an SPL autoloader or Composer PSR-4. Error messages never contain user data. Every documentation page has a Markdown version (same URL, `.md` instead of `/`).',
             '',

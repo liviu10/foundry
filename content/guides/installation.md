@@ -71,7 +71,7 @@ Register the autoloader once, in your application bootstrap file. Classes are th
 ```php
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Foundry\\';
-    if (strncmp($class, $prefix, strlen($prefix)) === 0) {      // also works on PHP 7.4
+    if (str_starts_with($class, $prefix)) {
         require __DIR__.'/lib/Utilities/'.substr($class, strlen($prefix)).'.php';
     }
 });

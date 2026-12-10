@@ -33,7 +33,7 @@ PHP;
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow">PHP 8.3+ · PHP 7.4 · zero dependencies</p>
+      <p class="eyebrow">PHP 8.3+ · MIT License · zero dependencies</p>
       <h1>Standalone PHP utility classes that <span class="accent">fail loudly</span>, never silently.</h1>
       <p class="hero-lead">Foundry is a suite of <?= $count ?> production-grade, single-file PHP classes for validation, CSV and Excel imports, databases, HTTP, security and more. Copy only the files you need. No Composer vendor tree, no third-party code, no silent <code>false</code> or <code>null</code>.</p>
       <div class="hero-cta">
@@ -52,7 +52,7 @@ PHP;
     <div><strong><?= $count ?></strong><span>standalone classes</span></div>
     <div><strong><?= $site->lib->methodCount() ?></strong><span>documented methods</span></div>
     <div><strong>0</strong><span>third-party dependencies</span></div>
-    <div><strong>2</strong><span>PHP targets: 8.3+ and 7.4</span></div>
+    <div><strong>8.3+</strong><span>minimum PHP version</span></div>
   </div>
 </section>
 
