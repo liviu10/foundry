@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
-<meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:modified_time" content="2026-12-11T00:33:35+02:00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Installation — Foundry PHP utilities">
 <meta name="twitter:description" content="Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.">
@@ -34,7 +34,7 @@
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Installation","description":"Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.","url":"https://foundry.insightdevhub.ro/docs/installation/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/installation/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Installation","description":"Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.","url":"https://foundry.insightdevhub.ro/docs/installation/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/installation/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-11T00:33:35+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Installation","item":"https://foundry.insightdevhub.ro/docs/installation/"}]}</script>
 </head>
 <body class="is-docs">
@@ -79,7 +79,6 @@
             <li><a href="/docs/usage/">Usage &amp; exceptions</a></li>
             <li><a href="/docs/bootstrap/">Bootstrap</a></li>
             <li><a href="/docs/design-principles/">Design principles</a></li>
-            <li><a href="/docs/php-versions/">PHP versions</a></li>
           </ul>
   </div>
     <div class="nav-group">
@@ -214,7 +213,7 @@
 <h2 id="download">Download<a class="anchor" href="#download" aria-label="Permalink to this section">#</a></h2>
 <p>The release archive contains the 51 classes as PHP 8.3 source files, in a single <code>foundry/</code> folder, published via <a href="https://github.com/liviu10/foundry/releases" rel="noopener" target="_blank">GitHub Releases</a>.</p>
 <p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">249 KB</span></p>
-<p>SHA-256 checksum: <code>29e6a54896e1c33970238ab5cdf64d0ffa75a164a3fcb2a350d8c63607e73fce</code></p>
+<p>SHA-256 checksum: <code>f80bae82df5118571ef5245affd016d230e71a6f46449acdbb0b45be63fafef2</code></p>
 <p>Verify the archive after downloading it:</p>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-lang">Shell</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code>sha256sum foundry-php83.zip                         # Linux
 shasum -a 256 foundry-php83.zip                     # macOS</code></pre></div>
@@ -246,7 +245,7 @@ cp -r foundry/library/src /path/to/your-project/lib/Utilities</code></pre></div>
 <p>Register the autoloader once, in your application bootstrap file. Classes are then loaded the first time they are used.</p>
 <div class="codeblock" data-lang="php"><div class="codeblock-bar"><span class="codeblock-lang">PHP</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code><span class="t-f">spl_autoload_register</span>(<span class="t-k">static</span> <span class="t-k">function</span> (<span class="t-t">string</span> <span class="t-v">$class</span>): <span class="t-t">void</span> {
     <span class="t-v">$prefix</span> = <span class="t-s">&apos;Foundry\\&apos;</span>;
-    <span class="t-k">if</span> (<span class="t-f">strncmp</span>(<span class="t-v">$class</span>, <span class="t-v">$prefix</span>, <span class="t-f">strlen</span>(<span class="t-v">$prefix</span>)) === <span class="t-n">0</span>) {      <span class="t-c">// also works on PHP 7.4</span>
+    <span class="t-k">if</span> (<span class="t-f">str_starts_with</span>(<span class="t-v">$class</span>, <span class="t-v">$prefix</span>)) {
         <span class="t-k">require</span> __DIR__.<span class="t-s">&apos;/lib/Utilities/&apos;</span>.<span class="t-f">substr</span>(<span class="t-v">$class</span>, <span class="t-f">strlen</span>(<span class="t-v">$prefix</span>)).<span class="t-s">&apos;.php&apos;</span>;
     }
 });</code></pre></div>
@@ -271,7 +270,7 @@ cp -r foundry/library/src /path/to/your-project/lib/Utilities</code></pre></div>
           </nav>
     
     <div class="page-meta">
-            <span>Last updated <time datetime="2026-11-13T08:43:28+02:00">November 13, 2026</time></span>
+            <span>Last updated <time datetime="2026-12-11T00:33:35+02:00">December 10, 2026</time></span>
                   <a href="/docs/installation.md">View as Markdown</a>
           </div>
   </main>
@@ -294,7 +293,7 @@ cp -r foundry/library/src /path/to/your-project/lib/Utilities</code></pre></div>
 
 <footer class="site-footer">
   <div class="site-footer-inner">
-    <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · Proprietary license.</p>
+    <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
       <a href="/docs/installation/">Installation</a>

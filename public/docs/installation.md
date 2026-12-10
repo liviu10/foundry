@@ -12,7 +12,7 @@ The release archive contains the 51 classes as PHP 8.3 source files, in a single
 
 <p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">249 KB</span></p>
 
-SHA-256 checksum: `29e6a54896e1c33970238ab5cdf64d0ffa75a164a3fcb2a350d8c63607e73fce`
+SHA-256 checksum: `f80bae82df5118571ef5245affd016d230e71a6f46449acdbb0b45be63fafef2`
 
 Verify the archive after downloading it:
 
@@ -72,7 +72,7 @@ Register the autoloader once, in your application bootstrap file. Classes are th
 ```php
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Foundry\\';
-    if (strncmp($class, $prefix, strlen($prefix)) === 0) {      // also works on PHP 7.4
+    if (str_starts_with($class, $prefix)) {
         require __DIR__.'/lib/Utilities/'.substr($class, strlen($prefix)).'.php';
     }
 });

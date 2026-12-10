@@ -1,6 +1,6 @@
 # Foundry
 
-> Foundry is a suite of 51 standalone, single-file PHP utility classes (PHP 8.3+, with PHP 7.4 builds) with zero third-party dependencies. Every failure throws an explicit, descriptive SPL exception instead of returning false or null.
+> Foundry is a suite of 51 standalone, single-file PHP utility classes (PHP 8.3+) with zero third-party dependencies. Every failure throws an explicit, descriptive SPL exception instead of returning false or null.
 
 All classes live in the `Foundry` namespace and are independent of each other: copy only the files you need into a project and load them with require_once, an SPL autoloader or Composer PSR-4. Error messages never contain user data. Every documentation page has a Markdown version (same URL, `.md` instead of `/`).
 
@@ -10,7 +10,6 @@ All classes live in the `Foundry` namespace and are independent of each other: c
 - [Usage and exceptions](https://foundry.insightdevhub.ro/docs/usage.md): How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.
 - [Application bootstrap](https://foundry.insightdevhub.ro/docs/bootstrap.md): The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.
 - [Design principles](https://foundry.insightdevhub.ro/docs/design-principles.md): The rules every Foundry class follows - explicit errors, one file per tool, pure native PHP, no personal data in error messages - and what is deliberately left out.
-- [PHP versions](https://foundry.insightdevhub.ro/docs/php-versions.md): Foundry is written for PHP 8.3+ and can be downgraded automatically to PHP 7.4. Here is how the two targets relate and how they differ.
 
 ## Guides
 
