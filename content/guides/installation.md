@@ -7,9 +7,9 @@ Foundry is not installed with a package manager. Every class is a single, self-c
 
 ## Download {#download}
 
-The archive contains the {{class_count}} classes as PHP 8.3 source files, in a single `foundry/` folder.
+The release archive contains the {{class_count}} classes as PHP 8.3 source files, in a single `foundry/` folder, published via [GitHub Releases]({{releases_url}}).
 
-<p><a class="btn btn-primary" href="{{download_url}}" download>Download {{download_name}}</a> <span class="muted">{{download_size}}</span></p>
+<p><a class="btn btn-primary" href="{{download_url}}" target="_blank" rel="noopener noreferrer">Download {{download_name}}</a> <span class="muted">{{download_size}}</span></p>
 
 SHA-256 checksum: `{{download_sha256}}`
 
@@ -22,6 +22,15 @@ shasum -a 256 {{download_name}}                     # macOS
 
 ```powershell
 Get-FileHash .\{{download_name}} -Algorithm SHA256   # Windows
+```
+
+### Install via `git clone`
+
+You can also clone the repository directly from [GitHub]({{repo_url}}) and copy the classes from `library/src/`:
+
+```bash
+git clone --depth 1 {{repo_url}}.git
+cp -r foundry/library/src /path/to/your-project/lib/Utilities
 ```
 
 ## Copy the files

@@ -1,4 +1,5 @@
 # Public generated folder is tracked in Git for deployment
+/dist/
 
 # Library development artifacts (keep library clean in Git)
 /library/vendor/

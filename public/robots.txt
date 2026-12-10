@@ -3,7 +3,6 @@
 
 User-agent: *
 Allow: /
-Disallow: /downloads/
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -21,6 +20,5 @@ User-agent: CCBot
 User-agent: DuckAssistBot
 User-agent: MistralAI-User
 Allow: /
-Disallow: /downloads/
 
 Sitemap: https://foundry.insightdevhub.ro/sitemap.xml

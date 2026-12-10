@@ -25,7 +25,7 @@ final class Site
     /** @var array<string, array<string, mixed>> slug => guide */
     public array $guides = [];
 
-    /** @var array{name: string, url: string, size: int, sha256: string, count: int} */
+    /** @var array{name: string, url: string, releases_url: string, repo_url: string, size: int, sha256: string, count: int, path: string} */
     public array $download;
 
     public string $buildYear;
@@ -235,7 +235,8 @@ final class Site
                     'runtimePlatform' => 'PHP 8.3+, PHP 7.4',
                     'codeSampleType' => 'full solution',
                     'license' => $this->config['license'],
-                    'downloadUrl' => $this->url($this->download['url']),
+                    'codeRepository' => $this->config['repo_url'],
+                    'downloadUrl' => $this->download['url'],
                 ],
             ],
         ], $content);
@@ -399,6 +400,8 @@ final class Site
             '{{class_count}}' => (string) $this->classCount(),
             '{{method_count}}' => (string) $this->lib->methodCount(),
             '{{download_url}}' => $this->download['url'],
+            '{{releases_url}}' => $this->download['releases_url'],
+            '{{repo_url}}' => $this->download['repo_url'],
             '{{download_name}}' => $this->download['name'],
             '{{download_size}}' => Support::humanBytes($this->download['size']),
             '{{download_sha256}}' => $this->download['sha256'],
@@ -502,12 +505,12 @@ final class Site
         }
     }
 
-    /** Deterministic archive: sorted entries, fixed timestamps, so unchanged sources give the same SHA-256. */
+    /** Deterministic archive built into dist/ for GitHub Releases (never exposed under public/downloads/). */
     private function buildDownload(): void
     {
         $name = $this->config['download']['file'];
         $folder = $this->config['download']['folder'];
-        $target = $this->outDir().'/downloads/'.$name;
+        $target = dirname($this->outDir()).'/dist/'.$name;
         Support::write($target, '');
         unlink($target);
 
@@ -531,10 +534,13 @@ final class Site
 
         $this->download = [
             'name' => $name,
-            'url' => '/downloads/'.$name,
+            'url' => (string) $this->config['download']['url'],
+            'releases_url' => (string) $this->config['download']['releases_url'],
+            'repo_url' => (string) $this->config['repo_url'],
             'size' => (int) filesize($target),
             'sha256' => hash_file('sha256', $target),
             'count' => count($names),
+            'path' => $target,
         ];
     }
 
@@ -570,11 +576,11 @@ final class Site
             'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'CCBot', 'DuckAssistBot', 'MistralAI-User'];
         $txt = "# Foundry documentation. Search engines and AI assistants are welcome.\n"
             ."# Machine-readable docs: /llms.txt, /llms-full.txt and a .md version of every page.\n\n"
-            ."User-agent: *\nAllow: /\nDisallow: /downloads/\n\n";
+            ."User-agent: *\nAllow: /\n\n";
         foreach ($bots as $bot) {
             $txt .= "User-agent: {$bot}\n";
         }
-        $txt .= "Allow: /\nDisallow: /downloads/\n\nSitemap: ".$this->url('/sitemap.xml')."\n";
+        $txt .= "Allow: /\n\nSitemap: ".$this->url('/sitemap.xml')."\n";
         Support::write($this->outDir().'/robots.txt', $txt);
     }
 
@@ -679,7 +685,7 @@ final class Site
         $unresolved = array_unique($this->linker->unresolved);
         printf("Built %d pages, %d classes, %d methods/functions, %d search entries in %.1fs\n",
             $this->pages, $this->classCount(), $this->lib->methodCount(), count($this->search), microtime(true) - $start);
-        printf("Download: %s (%d files, %s, sha256 %s)\n", $this->download['name'], $this->download['count'], Support::humanBytes($this->download['size']), $this->download['sha256']);
+        printf("Release archive: %s (%d files, %s, sha256 %s)\n", $this->download['path'], $this->download['count'], Support::humanBytes($this->download['size']), $this->download['sha256']);
         printf("Output: %s\n", $this->outDir());
         foreach ($this->lib->warnings as $w) {
             echo "WARNING: {$w}\n";

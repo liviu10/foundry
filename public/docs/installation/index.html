@@ -212,13 +212,17 @@
   </header>
   <p>Foundry is not installed with a package manager. Every class is a single, self-contained PHP file: you copy the files you need into your project, and they become part of your code base. There is no vendor tree to update and no third-party code to audit.</p>
 <h2 id="download">Download<a class="anchor" href="#download" aria-label="Permalink to this section">#</a></h2>
-<p>The archive contains the 51 classes as PHP 8.3 source files, in a single <code>foundry/</code> folder.</p>
-<p><a class="btn btn-primary" href="/downloads/foundry-php83.zip" download>Download foundry-php83.zip</a> <span class="muted">249 KB</span></p>
-<p>SHA-256 checksum: <code>e6bbcbeb8cfe1f742e3537243f1f345ff7cfa926eaa468866725280ddc065d87</code></p>
+<p>The release archive contains the 51 classes as PHP 8.3 source files, in a single <code>foundry/</code> folder, published via <a href="https://github.com/liviu10/foundry/releases" rel="noopener" target="_blank">GitHub Releases</a>.</p>
+<p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">249 KB</span></p>
+<p>SHA-256 checksum: <code>29e6a54896e1c33970238ab5cdf64d0ffa75a164a3fcb2a350d8c63607e73fce</code></p>
 <p>Verify the archive after downloading it:</p>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-lang">Shell</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code>sha256sum foundry-php83.zip                         # Linux
 shasum -a 256 foundry-php83.zip                     # macOS</code></pre></div>
 <div class="codeblock" data-lang="powershell"><div class="codeblock-bar"><span class="codeblock-lang">PowerShell</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code>Get-FileHash .\foundry-php83.zip -Algorithm SHA256   # Windows</code></pre></div>
+<h3 id="install-via-git-clone">Install via <code>git clone</code><a class="anchor" href="#install-via-git-clone" aria-label="Permalink to this section">#</a></h3>
+<p>You can also clone the repository directly from <a href="https://github.com/liviu10/foundry" rel="noopener" target="_blank">GitHub</a> and copy the classes from <code>library/src/</code>:</p>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-lang">Shell</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code>git clone --depth 1 https://github.com/liviu10/foundry.git
+cp -r foundry/library/src /path/to/your-project/lib/Utilities</code></pre></div>
 <h2 id="copy-the-files">Copy the files<a class="anchor" href="#copy-the-files" aria-label="Permalink to this section">#</a></h2>
 <p>Copy only the classes you need into a dedicated folder of your project, for example <code>lib/Utilities/</code> (or <code>src/Utilities/</code> if your project already uses <code>src/</code>). The classes do not depend on each other, so any subset works.</p>
 <div class="codeblock" data-lang="text"><div class="codeblock-bar"><span class="codeblock-lang">Text</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code>your-project/
@@ -276,6 +280,7 @@ shasum -a 256 foundry-php83.zip                     # macOS</code></pre></div>
     <p class="toc-title">On this page</p>
     <ul>
             <li class="toc-l2"><a href="#download">Download</a></li>
+            <li class="toc-l3"><a href="#install-via-git-clone">Install via git clone</a></li>
             <li class="toc-l2"><a href="#copy-the-files">Copy the files</a></li>
             <li class="toc-l2"><a href="#loading-the-classes">Loading the classes</a></li>
             <li class="toc-l3"><a href="#with-require-once">With require_once</a></li>
@@ -293,6 +298,7 @@ shasum -a 256 foundry-php83.zip                     # macOS</code></pre></div>
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
       <a href="/docs/installation/">Installation</a>
+      <a href="https://github.com/liviu10/foundry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="/llms.txt">llms.txt</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>

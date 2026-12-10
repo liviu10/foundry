@@ -38,7 +38,7 @@ PHP;
       <p class="hero-lead">Foundry is a suite of <?= $count ?> production-grade, single-file PHP classes for validation, CSV and Excel imports, databases, HTTP, security and more. Copy only the files you need. No Composer vendor tree, no third-party code, no silent <code>false</code> or <code>null</code>.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/docs/installation/">Get started</a>
-        <a class="btn btn-ghost" href="<?= esc($site->download['url']) ?>" download>Download .zip <span class="btn-meta"><?= esc(FoundrySite\Support::humanBytes($site->download['size'])) ?></span></a>
+        <a class="btn btn-ghost" href="<?= esc($site->download['url']) ?>" target="_blank" rel="noopener noreferrer">Download .zip <span class="btn-meta"><?= esc(FoundrySite\Support::humanBytes($site->download['size'])) ?></span></a>
       </div>
     </div>
     <div class="hero-code">
@@ -113,7 +113,7 @@ PHP;
 <section class="band band-cta">
   <div class="band-inner cta">
     <h2>Copy a file. Ship it.</h2>
-    <p>Download the archive, pick the classes you need and load them with <code>require_once</code>, an autoloader or Composer PSR-4.</p>
+    <p>Download the release archive or clone from <a href="<?= esc($site->config['repo_url']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a>, pick the classes you need and load them with <code>require_once</code>, an autoloader or Composer PSR-4.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="/docs/installation/">Read the installation guide</a>
       <a class="btn btn-ghost" href="/docs/">Browse the documentation</a>

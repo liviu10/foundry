@@ -13,6 +13,7 @@ return [
     'name' => 'Foundry',
     'tagline' => 'Standalone, zero-dependency PHP utility classes',
     'base_url' => 'https://foundry.insightdevhub.ro',
+    'repo_url' => 'https://github.com/liviu10/foundry',
     'language' => 'en',
     'license' => 'Proprietary',
 
@@ -26,6 +27,8 @@ return [
     'download' => [
         'file' => 'foundry-php83.zip',
         'folder' => 'foundry',          // top-level folder inside the archive
+        'url' => 'https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip',
+        'releases_url' => 'https://github.com/liviu10/foundry/releases',
     ],
 
     // Sidebar groups for hand-written pages (content/guides/<slug>.md), in display order.

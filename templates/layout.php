@@ -151,6 +151,7 @@ $og = $site->url($site->asset('img/og-image.png'));
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
       <a href="/docs/installation/">Installation</a>
+      <a href="<?= esc($site->config['repo_url']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="/llms.txt">llms.txt</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>
