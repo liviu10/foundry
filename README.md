@@ -15,12 +15,33 @@ Static documentation site for the [Foundry](https://github.com/liviu10/foundry) 
 Requirements: PHP 8.3+ with `zip`, `mbstring`, and `tokenizer`.
 
 ```bash
-php build.php                                   # Production build -> generates public/
+php build.php                                   # Production build -> generates public/ and dist/foundry-php83.zip
 php build.php --base-url=http://localhost:8080  # Build with local URLs for preview
 php -S localhost:8080 -t public                 # Local PHP development server
 ```
 
-The build cleans and regenerates `public/` completely. Rebuild after changes to `content/`, templates, or library docblocks.
+The build cleans and regenerates `public/` completely and writes the deterministic release archive to `dist/foundry-php83.zip` (ignored by Git). Rebuild after changes to `content/`, templates, or library docblocks.
+
+### Publishing a Release Archive (GitHub Releases)
+
+The website links the `.zip` download directly to the latest GitHub Release (`https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip`). Whenever `library/src/` changes (or for a new release), rebuild, push, and publish `dist/foundry-php83.zip` with its SHA-256 checksum printed by `php build.php`:
+
+```bash
+php build.php
+git push origin master
+gh release create v1.0.0 dist/foundry-php83.zip \
+  --title "Foundry PHP 8.3 (v1.0.0)" \
+  --notes "SHA-256: $(sha256sum dist/foundry-php83.zip | awk '{print $1}')"
+```
+
+Example for the current build (`v1.0.0`):
+
+```bash
+git push origin master
+gh release create v1.0.0 dist/foundry-php83.zip \
+  --title "Foundry PHP 8.3 (v1.0.0)" \
+  --notes "SHA-256: 29e6a54896e1c33970238ab5cdf64d0ffa75a164a3fcb2a350d8c63607e73fce"
+```
 
 ---
 
@@ -39,6 +60,7 @@ content/
 templates/                  PHP templates (layout, home, class, guide, docs index, 404)
 assets/                     Source CSS, JS, Alpine.js (CSP), icons, and images
 public/                     GENERATED static website (served by container, tracked in Git)
+dist/                       GENERATED release archive foundry-php83.zip (ignored by Git)
 docker/
   docker-compose.yml        Compose service definition (symlink to compose.yaml)
   compose.yaml              Production compose definition (127.0.0.1:8083, 24MB RAM limit)
