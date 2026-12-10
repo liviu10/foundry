@@ -24,46 +24,41 @@ The build cleans and regenerates `public/` completely and writes the determinist
 
 ### Publishing a Release Archive (GitHub Releases)
 
-The website links the `.zip` download directly to the latest GitHub Release (`https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip`). Because `git` alone only pushes commits and tags (not binary release assets), publish `dist/foundry-php83.zip` as follows whenever `library/src/` changes:
+The website links the `.zip` download directly to the latest GitHub Release (`https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip`). Whenever `library/src/` changes, rebuild locally (`php build.php`) so `public/` stays up to date with the new SHA-256, commit, and push a `v*` tag — the [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow will automatically build `dist/foundry-php83.zip` and publish the GitHub Release:
 
-1. **Rebuild, push, and tag with `git`:**
-   ```bash
-   php build.php
-   sha256sum dist/foundry-php83.zip
-   git push origin master
-   git tag -a v1.0.0 -m "Foundry PHP 8.3 (v1.0.0)"
-   git push origin v1.0.0
-   ```
+```bash
+php build.php
+git add -u
+git commit -m "chore: release v1.0.1"
+git push origin master
+git tag -a v1.0.1 -m "Foundry PHP 8.3 (v1.0.1)"
+git push origin v1.0.1
+```
 
-2. **Attach `dist/foundry-php83.zip` on GitHub:**
-   - Open `https://github.com/liviu10/foundry/releases/new?tag=v1.0.0`
-   - Title: `Foundry PHP 8.3 (v1.0.0)`
-   - Notes: include the checksum (`SHA-256: <hash>` — e.g. `29e6a54896e1c33970238ab5cdf64d0ffa75a164a3fcb2a350d8c63607e73fce`)
-   - Drag and drop `dist/foundry-php83.zip` under **Attach binaries** and click **Publish release**.
+For the initial `v1.0.0` release (already built and committed on `master`):
 
-*(Optional CLI alternatives)* — if you prefer uploading from the terminal instead of the browser:
+```bash
+git push origin master
+git tag -a v1.0.0 -m "Foundry PHP 8.3 (v1.0.0)"
+git push origin v1.0.0
+```
 
-- **With `curl` and a `GITHUB_TOKEN` (`contents: write`):**
-  ```bash
-  SHA256=$(sha256sum dist/foundry-php83.zip | awk '{print $1}')
-  RESP=$(curl -s -X POST \
-    -H "Authorization: Bearer $GITHUB_TOKEN" \
-    -H "Accept: application/vnd.github+json" \
-    https://api.github.com/repos/liviu10/foundry/releases \
-    -d "{\"tag_name\":\"v1.0.0\",\"name\":\"Foundry PHP 8.3 (v1.0.0)\",\"body\":\"SHA-256: ${SHA256}\"}")
-  RELEASE_ID=$(echo "$RESP" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["id"] ?? "";')
-  curl -X POST \
-    -H "Authorization: Bearer $GITHUB_TOKEN" \
-    -H "Content-Type: application/zip" \
-    --data-binary @dist/foundry-php83.zip \
-    "https://uploads.github.com/repos/liviu10/foundry/releases/${RELEASE_ID}/assets?name=foundry-php83.zip"
-  ```
-- **With GitHub CLI (`gh`), if installed:**
-  ```bash
-  gh release create v1.0.0 dist/foundry-php83.zip \
-    --title "Foundry PHP 8.3 (v1.0.0)" \
-    --notes "SHA-256: $(sha256sum dist/foundry-php83.zip | awk '{print $1}')"
-  ```
+*(Manual fallback)* — if you ever need to upload `dist/foundry-php83.zip` manually instead of via GitHub Actions, open `https://github.com/liviu10/foundry/releases/new?tag=v1.0.0` and attach `dist/foundry-php83.zip`, or use the GitHub REST API with `$GITHUB_TOKEN` (`contents: write`):
+
+```bash
+SHA256=$(sha256sum dist/foundry-php83.zip | awk '{print $1}')
+RESP=$(curl -s -X POST \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/liviu10/foundry/releases \
+  -d "{\"tag_name\":\"v1.0.0\",\"name\":\"Foundry PHP 8.3 (v1.0.0)\",\"body\":\"SHA-256: ${SHA256}\"}")
+RELEASE_ID=$(echo "$RESP" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["id"] ?? "";')
+curl -X POST \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  -H "Content-Type: application/zip" \
+  --data-binary @dist/foundry-php83.zip \
+  "https://uploads.github.com/repos/liviu10/foundry/releases/${RELEASE_ID}/assets?name=foundry-php83.zip"
+```
 
 ---
 
