@@ -1400,7 +1400,7 @@ final class Handlers
         return [
             'php' => PHP_VERSION,
             'memory_limit' => (string) ini_get('memory_limit'),
-            'container_profile' => '96 MB RAM · 0.5 CPU · read-only · no outbound network',
+            'container_profile' => '48 MB RAM · 0.5 CPU · read-only · no outbound network',
         ];
     }
 

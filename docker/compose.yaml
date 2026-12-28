@@ -62,14 +62,12 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=64m
     pids_limit: 24
     deploy:
       resources:
         limits:
           cpus: "0.50"
-          memory: 96M
+          memory: 48M
         reservations:
           memory: 12M
     volumes:
@@ -77,6 +75,7 @@ services:
       - ../library/src:/app/library/src:ro,z
       - ./php-demo.ini:/usr/local/etc/php/conf.d/99-demo.ini:ro,z
       - ./php-fpm-demo.conf:/usr/local/etc/php-fpm.d/zz-demo.conf:ro,z
+      - demo-tmp:/tmp:rw
     networks:
       - demo-internal
     healthcheck:
@@ -90,3 +89,6 @@ networks:
   default: {}
   demo-internal:
     internal: true
+
+volumes:
+  demo-tmp: {}
