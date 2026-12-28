@@ -11,6 +11,7 @@ use Foundry\Cast;
 use Foundry\Crypt;
 use Foundry\Csv;
 use Foundry\Date;
+use Foundry\Debug;
 use Foundry\Encoding;
 use Foundry\Faker;
 use Foundry\FormBuilder;
@@ -20,11 +21,15 @@ use Foundry\Money;
 use Foundry\Number;
 use Foundry\Paginator;
 use Foundry\RateLimiter;
+use Foundry\Regex;
 use Foundry\RoValidator;
 use Foundry\SQLite;
+use Foundry\SecurityHeaders;
+use Foundry\Serializer;
 use Foundry\Str;
 use Foundry\Timer;
 use Foundry\Token;
+use Foundry\Url;
 use Foundry\Validator;
 use Foundry\Xlsx;
 use Foundry\Xml;
@@ -46,6 +51,7 @@ final class Handlers
         'Crypt' => '/docs/crypt/',
         'Csv' => '/docs/csv/',
         'Date' => '/docs/date/',
+        'Debug' => '/docs/debug/',
         'Encoding' => '/docs/encoding/',
         'Faker' => '/docs/faker/',
         'FormBuilder' => '/docs/form-builder/',
@@ -55,11 +61,15 @@ final class Handlers
         'Number' => '/docs/number/',
         'Paginator' => '/docs/paginator/',
         'RateLimiter' => '/docs/rate-limiter/',
+        'Regex' => '/docs/regex/',
         'RoValidator' => '/docs/ro-validator/',
         'SQLite' => '/docs/sqlite/',
+        'SecurityHeaders' => '/docs/security-headers/',
+        'Serializer' => '/docs/serializer/',
         'Str' => '/docs/str/',
         'Timer' => '/docs/timer/',
         'Token' => '/docs/token/',
+        'Url' => '/docs/url/',
         'Validator' => '/docs/validator/',
         'Xlsx' => '/docs/xlsx/',
         'Xml' => '/docs/xml/',
@@ -572,6 +582,11 @@ final class Handlers
             'xml' => self::securityXml($mode),
             'log' => self::securityLog(self::strParam($input, 'message', '', 300)),
             'zip' => self::securityZip(),
+            'serializer' => self::securitySerializer(),
+            'url' => self::securityUrl(),
+            'headers' => self::securityHeaders(),
+            'regex' => self::securityRegex(),
+            'debug' => self::securityDebug(),
             default => self::securityCrypt($mode, self::strParam($input, 'plaintext', 'RO49AAAA1B31007593840000', 160)),
         };
 
@@ -1471,6 +1486,172 @@ final class Handlers
         } finally {
             self::removeTempDir($tmpDir);
         }
+    }
+
+    /** @return array<string, mixed> */
+    private static function securitySerializer(): array
+    {
+        $payload = serialize((object) ['role' => 'admin', 'cmd' => 'id']);
+        $nativeObj = unserialize($payload);
+
+        try {
+            Serializer::unserialize($payload);
+            $msg = 'Unexpected success';
+        } catch (Throwable $e) {
+            $msg = $e::class.': '.$e->getMessage();
+        }
+
+        return [
+            'sub' => 'serializer',
+            'mode' => 'object_injection',
+            'classes' => ['Serializer'],
+            'blocked' => true,
+            'summary' => 'PHP Object Injection blocked: arbitrary class instantiation is forbidden by default (allowedClasses = []).',
+            'native' => [
+                'call' => 'unserialize($cookieOrCachePayload)',
+                'outcome' => 'Silently instantiated '.get_debug_type($nativeObj).' object and runs __wakeup() / __destruct() magic methods!',
+                'cost' => 'PHP Object Injection (POP gadget chains via unserialize) is one of the highest-impact Remote Code Execution (RCE) vectors in PHP.',
+            ],
+            'details' => [
+                'payload' => $payload,
+                'native_instantiated' => get_debug_type($nativeObj),
+                'exception' => $msg,
+            ],
+            'code' => 'Serializer::unserialize($payload); // allowedClasses defaults to [], enforces maxDepth=64 -> throws!',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function securityUrl(): array
+    {
+        $attacks = ['//evil.example/login', '/\\evil.example/login', 'https://evil.example/login', 'javascript:alert(1)'];
+        $naiveBypass = [];
+        $foundryResults = [];
+        foreach ($attacks as $u) {
+            if (str_starts_with($u, '/')) {
+                $naiveBypass[] = $u;
+            }
+            $foundryResults[$u] = Url::isLocal($u) ? 'allowed' : 'blocked';
+        }
+
+        $hostBlocked = '';
+        try {
+            Url::current(['foundry.insightdevhub.ro'], ['HTTP_HOST' => 'attacker.evil', 'REQUEST_URI' => '/reset', 'HTTPS' => 'on']);
+        } catch (Throwable $e) {
+            $hostBlocked = $e::class.': '.$e->getMessage();
+        }
+
+        return [
+            'sub' => 'url',
+            'mode' => 'open_redirect',
+            'classes' => ['Url'],
+            'blocked' => true,
+            'summary' => 'Open Redirect bypasses ("//evil.example", "/\\evil.example") and Host Header Poisoning ("attacker.evil") rejected.',
+            'native' => [
+                'call' => "if (str_starts_with(\$next, '/')) header('Location: '.\$next); // + \$_SERVER['HTTP_HOST']",
+                'outcome' => 'Bypassed! Both '.implode(' and ', $naiveBypass).' start with "/" -> browsers redirect to evil.example! Untrusted HTTP_HOST builds https://attacker.evil/reset.',
+                'cost' => 'Open redirects enable credential phishing right off your trusted domain; Host header poisoning hijacks password-reset emails.',
+            ],
+            'details' => [
+                'open_redirect_checks' => $foundryResults,
+                'host_header_attack' => $hostBlocked,
+            ],
+            'code' => "Url::isLocal('//evil.example/login'); // false\nUrl::current(['foundry.insightdevhub.ro']); // rejects untrusted HTTP_HOST",
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function securityHeaders(): array
+    {
+        $nonce = SecurityHeaders::nonce();
+        $headers = SecurityHeaders::headers([], ['HTTPS' => 'on']);
+
+        return [
+            'sub' => 'headers',
+            'mode' => 'csp_nonce',
+            'classes' => ['SecurityHeaders'],
+            'blocked' => false,
+            'summary' => 'Generated cryptographic per-request CSP nonce and full A+ defensive header suite with zero config (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP).',
+            'native' => [
+                'call' => '// Default PHP response (no security headers sent)',
+                'outcome' => '0 defensive headers sent: inline XSS scripts execute freely, site can be iframed (clickjacking), browsers sniff MIME types, and HTTP downgrades are allowed.',
+                'cost' => 'Missing CSP & defensive headers turn minor injection bugs into full account takeovers and fail security audits (Mozilla Observatory F grade).',
+            ],
+            'details' => [
+                'generated_nonce' => $nonce,
+                'headers_emitted' => $headers,
+            ],
+            'code' => "SecurityHeaders::send(); // strict CSP with per-request nonce + HSTS on HTTPS\n\$nonce = SecurityHeaders::nonce(); // for <script nonce=\"...\">",
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function securityRegex(): array
+    {
+        $pattern = '/(a+)+$/';
+        $evilInput = str_repeat('a', 40).'!';
+
+        $nativeResult = @preg_match($pattern, $evilInput);
+        $nativeErr = preg_last_error_msg();
+
+        try {
+            Regex::test($pattern, $evilInput);
+            $msg = 'Unexpected success';
+        } catch (Throwable $e) {
+            $msg = $e::class.': '.$e->getMessage();
+        }
+
+        return [
+            'sub' => 'regex',
+            'mode' => 'redos',
+            'classes' => ['Regex'],
+            'blocked' => true,
+            'summary' => 'PCRE backtrack-limit exhaustion caught and converted into an explicit RuntimeException instead of silent false.',
+            'native' => [
+                'call' => "if (!preg_match('/(a+)+$/', \$input)) { /* allow */ }",
+                'outcome' => 'Returned '.var_export($nativeResult, true).' ('.$nativeErr.') — falsy! A negated "!preg_match()" security check silently PASSES the attacker through!',
+                'cost' => 'ReDoS inputs hit PREG_BACKTRACK_LIMIT_ERROR and return false (same truthiness as 0 = no match), bypassing WAF/validation denylists silently.',
+            ],
+            'details' => [
+                'pattern' => $pattern,
+                'native_return' => var_export($nativeResult, true).' ('.$nativeErr.')',
+                'exception' => $msg,
+            ],
+            'code' => "Regex::test('/(a+)+$/', str_repeat('a', 40).'!'); // throws RuntimeException on backtrack limit!",
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function securityDebug(): array
+    {
+        $state = [
+            'user' => 'ion.popescu@example.com',
+            'password' => 'ProdPass#2026!',
+            'api_token' => 'sk_live_secret_998877',
+            'cnp' => '1900517420010',
+            'iban' => 'RO49AAAA1B31007593840000',
+        ];
+        $nativeDump = print_r($state, true);
+        $safeExport = Debug::export($state);
+
+        return [
+            'sub' => 'debug',
+            'mode' => 'safe_export',
+            'classes' => ['Debug'],
+            'blocked' => true,
+            'summary' => 'Debug::dump() is disabled by default (silent no-op unless Debug::enable() is called) and Debug::export() redacts passwords, tokens, CNPs & IBANs.',
+            'native' => [
+                'call' => 'var_dump($state) / print_r($state, true)',
+                'outcome' => 'Dumps raw credentials into HTML/API response: '.preg_replace('/\s+/', ' ', trim($nativeDump)),
+                'cost' => 'A single forgotten var_dump() in production exposes live passwords, tokens and customer PII to every visitor (and crashes on circular references).',
+            ],
+            'details' => [
+                'dump_enabled_by_default' => Debug::isEnabled(),
+                'sanitized_export' => $safeExport,
+                'secret_leaked' => str_contains($safeExport, 'ProdPass') || str_contains($safeExport, 'sk_live_') || str_contains($safeExport, '1900517420010'),
+            ],
+            'code' => "Debug::isEnabled(); // false by default in production\n\$safe = Debug::export(\$state); // masks password, api_token, cnp, iban",
+        ];
     }
 
     // ------------------------------------------------------------------ utilities

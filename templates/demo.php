@@ -22,8 +22,8 @@ $demos = [
     [
         'id' => 'security',
         'label' => '4. Security Sandbox',
-        'short' => 'AEAD, JWT, XXE, Log, Zip',
-        'classes' => [['Crypt', '/docs/crypt/'], ['Token', '/docs/token/'], ['Xml', '/docs/xml/'], ['Log', '/docs/log/'], ['Zip', '/docs/zip/']],
+        'short' => '10 hardened classes vs PHP',
+        'classes' => [['Crypt', '/docs/crypt/'], ['Token', '/docs/token/'], ['Xml', '/docs/xml/'], ['Log', '/docs/log/'], ['Zip', '/docs/zip/'], ['Serializer', '/docs/serializer/'], ['Url', '/docs/url/'], ['SecurityHeaders', '/docs/security-headers/'], ['Regex', '/docs/regex/'], ['Debug', '/docs/debug/']],
     ],
     [
         'id' => 'pipeline',
@@ -276,6 +276,11 @@ INV-0003;Maria Stan;20.04.2026;499.00;PENDING;=HYPERLINK("https://evil.test","Cl
       <button type="button" class="pill-btn" data-sec-sub="xml" data-sec-mode="schema_pii">Xml: XSD PII redaction</button>
       <button type="button" class="pill-btn" data-sec-sub="log" data-sec-mode="redaction">Log: Secret mask &amp; newline escape</button>
       <button type="button" class="pill-btn" data-sec-sub="zip" data-sec-mode="zip_slip">Zip: ../../ Zip-slip blocked</button>
+      <button type="button" class="pill-btn" data-sec-sub="serializer" data-sec-mode="object_injection">Serializer: Object Injection (RCE)</button>
+      <button type="button" class="pill-btn" data-sec-sub="url" data-sec-mode="open_redirect">Url: Open Redirect &amp; Host Poisoning</button>
+      <button type="button" class="pill-btn" data-sec-sub="headers" data-sec-mode="csp_nonce">SecurityHeaders: CSP Nonce &amp; HSTS</button>
+      <button type="button" class="pill-btn" data-sec-sub="regex" data-sec-mode="redos">Regex: ReDoS backtrack trap</button>
+      <button type="button" class="pill-btn" data-sec-sub="debug" data-sec-mode="safe_export">Debug: Prod-safe redacted dump</button>
     </div>
 
     <div class="demo-output" id="out-security" aria-live="polite">

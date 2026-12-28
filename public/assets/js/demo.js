@@ -252,6 +252,15 @@
     secret_leaked: 'Any secret/CNP leaked',
     archive_entries: 'Entries inside ZIP archive',
     files_written_to_disk: 'Files written to target dir',
+    native_instantiated: 'Object instantiated by native unserialize()',
+    open_redirect_checks: 'Url::isLocal() results per attack URL',
+    host_header_attack: 'Untrusted HTTP_HOST rejected',
+    generated_nonce: 'Cryptographic CSP nonce',
+    headers_emitted: 'Defensive HTTP headers generated',
+    pattern: 'Tested regex pattern',
+    native_return: 'Native preg_match() return value',
+    dump_enabled_by_default: 'Debug::isEnabled() by default',
+    sanitized_export: 'Debug::export() redacted output',
     exception: 'Exception thrown by Foundry'
   };
 
@@ -264,7 +273,12 @@
     'xml:xxe': 'In production: DOCTYPE and external entity resolution are blocked by default, neutralizing XXE and Billion Laughs.',
     'xml:schema_pii': 'In production: XSD validation reports line/column errors while replacing sensitive document values with "?" (GDPR-safe).',
     'log:redaction': 'In production: password/token/secret keys, Bearer tokens and Romanian CNPs are masked and newlines cannot forge log lines.',
-    'zip:zip_slip': 'In production: Zip::extract() inspects all paths, symlinks and decompression ratios before writing a single byte to disk.'
+    'zip:zip_slip': 'In production: Zip::extract() inspects all paths, symlinks and decompression ratios before writing a single byte to disk.',
+    'serializer:object_injection': 'In production: Serializer::unserialize() blocks arbitrary class instantiation and recursion bombs by default.',
+    'url:open_redirect': 'In production: Url::isLocal() blocks protocol-relative and backslash redirects while Url::current() enforces a trusted host whitelist.',
+    'headers:csp_nonce': 'In production: one call to SecurityHeaders::send() applies nonce-based CSP, anti-clickjacking, nosniff, and HSTS on HTTPS.',
+    'regex:redos': 'In production: Regex::test() turns PCRE backtrack/recursion failures into exceptions so security denylists never fail open.',
+    'debug:safe_export': 'In production: forgotten Debug::dump() calls stay silent until Debug::enable() is explicitly called, and sensitive keys are redacted.'
   };
 
   var FL_EXPECT = {
@@ -514,9 +528,15 @@
             ? d.details.exception
             : (d.details && d.details.sanitized_log_line)
               ? d.details.sanitized_log_line
-              : (d.details && d.details.decrypted)
-                ? 'Decrypted cleanly: ' + d.details.decrypted
-                : d.summary;
+              : (d.details && d.details.sanitized_export)
+                ? d.details.sanitized_export
+                : (d.details && d.details.host_header_attack)
+                  ? d.details.host_header_attack
+                  : (d.details && d.details.generated_nonce)
+                    ? 'Nonce: ' + d.details.generated_nonce + ' (' + Object.keys(d.details.headers_emitted || {}).length + ' defensive headers)'
+                    : (d.details && d.details.decrypted)
+                      ? 'Decrypted cleanly: ' + d.details.decrypted
+                      : d.summary;
 
           html += '<div class="demo-compare">'
             + '<div class="demo-compare-col demo-col-native">'
