@@ -47,12 +47,40 @@ PHP;
   </div>
 </section>
 
+<?php $q = $site->quality; ?>
 <section class="stats" aria-label="Library at a glance">
   <div class="stats-inner">
     <div><strong><?= $count ?></strong><span>standalone classes</span></div>
     <div><strong><?= $site->lib->methodCount() ?></strong><span>documented methods</span></div>
+    <div><strong><?= esc(number_format((int) $q['tests'])) ?></strong><span>PHPUnit tests</span></div>
+    <?php if ($q['assertions'] !== null): ?>
+    <div><strong><?= esc(number_format((int) $q['assertions'])) ?></strong><span>test assertions</span></div>
+    <?php endif ?>
     <div><strong>0</strong><span>third-party dependencies</span></div>
     <div><strong>8.3+</strong><span>minimum PHP version</span></div>
+  </div>
+  <div class="stats-ci">
+    <div class="stats-ci-inner">
+      <a class="ci-pill ci-<?= esc((string) $q['status']) ?>" href="<?= esc((string) $q['ci_url']) ?>" target="_blank" rel="noopener noreferrer">
+        <span class="ci-dot" aria-hidden="true"></span>
+        <?php if ($q['status'] === 'passing'): ?>
+        <strong>CI &amp; QA passing</strong>
+        <?php elseif ($q['status'] === 'partial'): ?>
+        <strong>GitHub Actions CI</strong>
+        <?php else: ?>
+        <strong>CI configured</strong>
+        <?php endif ?>
+      </a>
+      <p class="ci-meta">
+        <?php if ($q['status'] === 'passing'): ?>
+        Verified at build (<?= esc((string) $q['checked_at']) ?>, PHP <?= esc((string) $q['php_version']) ?>): <?= esc(number_format((int) ($q['passed'] ?? $q['tests']))) ?> PHPUnit tests<?= $q['assertions'] !== null ? ', '.esc(number_format((int) $q['assertions'])).' assertions' : '' ?><?= (int) $q['skipped'] > 0 ? ' ('.esc((string) $q['skipped']).' integration skipped)' : '' ?><?= $q['phpstan_level'] !== null ? ' · PHPStan '.esc((string) $q['phpstan_level']) : '' ?><?= $q['pint_passed'] === true ? ' · Pint' : '' ?>.
+        <?php elseif ($q['status'] === 'partial'): ?>
+        Local build check (<?= esc((string) $q['checked_at']) ?>, PHP <?= esc((string) $q['php_version']) ?>): <?= esc(number_format((int) ($q['passed'] ?? 0))) ?>/<?= esc(number_format((int) $q['tests'])) ?> PHPUnit tests passed<?= $q['assertions'] !== null ? ' ('.esc(number_format((int) $q['assertions'])).' assertions)' : '' ?><?= $q['missing_extensions'] !== [] ? ' · host missing optional ext: '.esc(implode(', ', $q['missing_extensions'])) : '' ?><?= $q['phpstan_level'] !== null ? ' · PHPStan '.esc((string) $q['phpstan_level']) : '' ?><?= $q['pint_passed'] === true ? ' · Pint passing' : '' ?>.
+        <?php else: ?>
+        <?= esc((string) $q['test_files']) ?> PHPUnit test suites<?= $q['phpstan_level'] !== null ? ' · PHPStan '.esc((string) $q['phpstan_level']) : '' ?> · automated checks in GitHub Actions.
+        <?php endif ?>
+      </p>
+    </div>
   </div>
 </section>
 

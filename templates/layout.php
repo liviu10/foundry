@@ -147,7 +147,10 @@ $og = $site->url($site->asset('img/og-image.png'));
 
 <footer class="site-footer">
   <div class="site-footer-inner">
-    <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; <?= esc($site->buildYear) ?> · <?= esc($site->config['license']) ?> license.</p>
+    <div class="site-footer-copy">
+      <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; <?= esc($site->buildYear) ?> · <?= esc($site->config['license']) ?> license.</p>
+      <p class="site-footer-author">Built by <?= esc($site->config['author']['name']) ?> • <a href="<?= esc($site->config['author']['url']) ?>" rel="noopener"><?= esc($site->config['author']['brand']) ?></a></p>
+    </div>
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
       <a href="/docs/installation/">Installation</a>

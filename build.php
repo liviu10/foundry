@@ -23,7 +23,7 @@ foreach (['zip', 'mbstring', 'tokenizer'] as $ext) {
     }
 }
 
-foreach (['Support', 'DocBlock', 'Highlighter', 'Linker', 'Library', 'Renderer', 'Markdown', 'Site'] as $file) {
+foreach (['Support', 'DocBlock', 'Highlighter', 'Linker', 'Library', 'Quality', 'Renderer', 'Markdown', 'Site'] as $file) {
     require __DIR__."/build/{$file}.php";
 }
 

@@ -14,6 +14,11 @@ return [
     'tagline' => 'Standalone, zero-dependency PHP utility classes',
     'base_url' => 'https://foundry.insightdevhub.ro',
     'repo_url' => 'https://github.com/liviu10/foundry',
+    'author' => [
+        'name' => 'Liviu Voica',
+        'brand' => 'Insight Dev Hub',
+        'url' => 'https://insightdevhub.ro/en',
+    ],
     'language' => 'en',
     'license' => 'MIT',
 

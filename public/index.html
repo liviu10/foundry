@@ -28,12 +28,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=f05442ef0e">
+<link rel="stylesheet" href="/assets/css/site.css?v=25c76cc7d6">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/","inLanguage":"en","description":"Standalone, zero-dependency PHP utility classes"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Foundry PHP utility library","description":"51 standalone, single-file PHP utility classes with zero third-party dependencies and explicit exceptions instead of silent failures.","url":"https://foundry.insightdevhub.ro/","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3+","codeSampleType":"full solution","license":"MIT","codeRepository":"https://github.com/liviu10/foundry","downloadUrl":"https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/","inLanguage":"en","description":"Standalone, zero-dependency PHP utility classes","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Foundry PHP utility library","description":"51 standalone, single-file PHP utility classes with zero third-party dependencies and explicit exceptions instead of silent failures.","url":"https://foundry.insightdevhub.ro/","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en"},"programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3+","codeSampleType":"full solution","license":"MIT","codeRepository":"https://github.com/liviu10/foundry","downloadUrl":"https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip"}</script>
 </head>
 <body class="is-home">
 <div class="app" x-data="site" x-on:keydown.window="onKey">
@@ -95,8 +95,21 @@
   <div class="stats-inner">
     <div><strong>51</strong><span>standalone classes</span></div>
     <div><strong>535</strong><span>documented methods</span></div>
-    <div><strong>0</strong><span>third-party dependencies</span></div>
+    <div><strong>1,656</strong><span>PHPUnit tests</span></div>
+        <div><strong>54,951</strong><span>test assertions</span></div>
+        <div><strong>0</strong><span>third-party dependencies</span></div>
     <div><strong>8.3+</strong><span>minimum PHP version</span></div>
+  </div>
+  <div class="stats-ci">
+    <div class="stats-ci-inner">
+      <a class="ci-pill ci-partial" href="https://github.com/liviu10/foundry/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">
+        <span class="ci-dot" aria-hidden="true"></span>
+                <strong>GitHub Actions CI</strong>
+              </a>
+      <p class="ci-meta">
+                Local build check (2026-12-28, PHP 8.5): 1,580/1,656 PHPUnit tests passed (54,951 assertions) · host missing optional ext: bcmath, gd, oci8 · PHPStan max · Pint passing.
+              </p>
+    </div>
   </div>
 </section>
 
@@ -265,7 +278,10 @@
 
 <footer class="site-footer">
   <div class="site-footer-inner">
-    <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
+    <div class="site-footer-copy">
+      <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
+      <p class="site-footer-author">Built by Liviu Voica • <a href="https://insightdevhub.ro/en" rel="noopener">Insight Dev Hub</a></p>
+    </div>
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
       <a href="/docs/installation/">Installation</a>

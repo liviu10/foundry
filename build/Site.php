@@ -28,6 +28,9 @@ final class Site
     /** @var array{name: string, url: string, releases_url: string, repo_url: string, size: int, sha256: string, count: int, path: string} */
     public array $download;
 
+    /** @var array<string, mixed> */
+    public array $quality = [];
+
     public string $buildYear;
 
     /** @var array<string, string> asset path => version hash */
@@ -51,20 +54,26 @@ final class Site
     public static function main(array $argv): int
     {
         $config = require __DIR__.'/config.php';
+        $junitPath = null;
+        $skipTests = false;
         foreach (array_slice($argv, 1) as $arg) {
             if (preg_match('/^--base-url=(.+)$/', $arg, $m)) {
                 $config['base_url'] = rtrim($m[1], '/');
             } elseif (preg_match('/^--out=(.+)$/', $arg, $m)) {
                 $config['output_dir'] = $m[1];
+            } elseif (preg_match('/^--junit=(.+)$/', $arg, $m)) {
+                $junitPath = $m[1];
+            } elseif ($arg === '--skip-tests') {
+                $skipTests = true;
             } else {
-                fwrite(STDERR, "Unknown option {$arg}\nUsage: php build.php [--base-url=https://example.com] [--out=path/to/public]\n");
+                fwrite(STDERR, "Unknown option {$arg}\nUsage: php build.php [--base-url=https://example.com] [--out=path/to/public] [--junit=path/to/junit.xml] [--skip-tests]\n");
 
                 return 2;
             }
         }
 
         try {
-            (new self($config))->build();
+            (new self($config))->build($junitPath, $skipTests);
         } catch (Throwable $e) {
             fwrite(STDERR, 'Build failed: '.$e->getMessage().' ('.basename($e->getFile()).':'.$e->getLine().")\n");
 
@@ -74,13 +83,15 @@ final class Site
         return 0;
     }
 
-    public function build(): void
+    public function build(?string $junitPath = null, bool $skipTests = false): void
     {
         $start = microtime(true);
         $this->buildYear = date('Y');
 
         $this->lib = new Library($this->config);
         $this->lib->load();
+        $requiredExtensions = array_merge(...array_values(array_map(static fn (array $c): array => $c['extensions'], $this->lib->classes)));
+        $this->quality = Quality::collect($this->config, $requiredExtensions, $junitPath, $skipTests);
         $this->linker = new Linker;
         foreach ($this->lib->classes as $c) {
             $names = array_merge(array_column($c['methods'], 'name'), array_column($c['functions'], 'name'));
@@ -224,6 +235,11 @@ final class Site
                     'url' => $this->url('/'),
                     'inLanguage' => $this->config['language'],
                     'description' => $this->config['tagline'],
+                    'author' => [
+                        '@type' => 'Person',
+                        'name' => $this->config['author']['name'],
+                        'url' => $this->config['author']['url'],
+                    ],
                 ],
                 [
                     '@context' => 'https://schema.org',
@@ -231,6 +247,11 @@ final class Site
                     'name' => 'Foundry PHP utility library',
                     'description' => "{$this->classCount()} standalone, single-file PHP utility classes with zero third-party dependencies and explicit exceptions instead of silent failures.",
                     'url' => $this->url('/'),
+                    'author' => [
+                        '@type' => 'Person',
+                        'name' => $this->config['author']['name'],
+                        'url' => $this->config['author']['url'],
+                    ],
                     'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => 'PHP'],
                     'runtimePlatform' => 'PHP 8.3+',
                     'codeSampleType' => 'full solution',
@@ -685,6 +706,11 @@ final class Site
         $unresolved = array_unique($this->linker->unresolved);
         printf("Built %d pages, %d classes, %d methods/functions, %d search entries in %.1fs\n",
             $this->pages, $this->classCount(), $this->lib->methodCount(), count($this->search), microtime(true) - $start);
+        printf("Quality: %s (%d PHPUnit tests%s, status %s)\n",
+            $this->quality['source'],
+            $this->quality['tests'],
+            $this->quality['assertions'] !== null ? ', '.$this->quality['assertions'].' assertions' : '',
+            $this->quality['status']);
         printf("Release archive: %s (%d files, %s, sha256 %s)\n", $this->download['path'], $this->download['count'], Support::humanBytes($this->download['size']), $this->download['sha256']);
         printf("Output: %s\n", $this->outDir());
         foreach ($this->lib->warnings as $w) {

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, gd, intl, mbstring, oci8, openssl, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install library dev dependencies
+        working-directory: library
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run quality checks (Pint, Rector, PHPStan, PHPUnit)
+        working-directory: library
+        run: |
+          composer lint
+          composer refactor:check
+          composer analyse
+          vendor/bin/phpunit --log-junit /tmp/foundry-junit.xml
+
+      - name: Verify static site build
+        run: php build.php --junit=/tmp/foundry-junit.xml
