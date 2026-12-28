@@ -268,7 +268,7 @@ final class Site
     {
         $content = $this->render('demo');
         $path = '/demo/';
-        $description = Support::excerpt('Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security defenses and SQLite pipelines.', 160);
+        $description = Support::excerpt('Try Foundry PHP 8.3 classes live in an isolated 96 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security defenses and SQLite pipelines.', 160);
         $this->emit($path, [
             'title' => 'Live Demo — Foundry PHP utility classes',
             'description' => $description,
@@ -293,7 +293,7 @@ final class Site
                 $this->breadcrumbLd([['Home', '/'], ['Live Demo', $path]]),
             ],
         ], $content);
-        $this->search[] = ['t' => 'Live Demo', 'u' => $path, 's' => 'Interactive', 'd' => 'Try Foundry PHP 8.3 classes live in an isolated 64 MB container.', 'k' => 'guide'];
+        $this->search[] = ['t' => 'Live Demo', 'u' => $path, 's' => 'Interactive', 'd' => 'Try Foundry PHP 8.3 classes live in an isolated 96 MB container.', 'k' => 'guide'];
     }
 
     private function pageDocsIndex(): void

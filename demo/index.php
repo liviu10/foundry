@@ -71,6 +71,7 @@ try {
     $sendJson(200, $response);
 } catch (JsonException) {
     $sendJson(400, ['ok' => false, 'error' => 'Malformed JSON request body.']);
-} catch (Throwable) {
+} catch (Throwable $e) {
+    error_log('foundry-demo ['.$uri.']: '.$e::class.': '.$e->getMessage());
     $sendJson(500, ['ok' => false, 'error' => 'Internal demo error.']);
 }

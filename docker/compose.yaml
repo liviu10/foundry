@@ -63,13 +63,13 @@ services:
     security_opt:
       - no-new-privileges:true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=24m
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
     pids_limit: 24
     deploy:
       resources:
         limits:
           cpus: "0.50"
-          memory: 64M
+          memory: 96M
         reservations:
           memory: 12M
     volumes:

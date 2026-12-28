@@ -35,12 +35,12 @@ $demos = [
 ?>
 <section class="hero demo-hero">
   <div class="demo-hero-inner">
-    <p class="eyebrow">Live PHP 8.3 sandbox · 64 MB RAM · 0.5 CPU · read-only · no outbound network</p>
+    <p class="eyebrow">Live PHP 8.3 sandbox · 96 MB RAM · 0.5 CPU · read-only · no outbound network</p>
     <h1>Experience Foundry <span class="accent">live</span> on modest hardware.</h1>
     <p class="hero-lead">Every action below executes the real zero-dependency PHP 8.3 classes from <code>library/src/</code> inside an isolated, tightly capped container — proving streaming speed up to 100,000 rows, flat O(1) memory, explicit exceptions, and defense-in-depth without any Composer packages.</p>
     <div class="demo-runtime" id="demo-runtime" aria-live="polite">
       <span class="ci-pill ci-configured"><span class="ci-dot" aria-hidden="true"></span><strong>Checking sandbox…</strong></span>
-      <span class="demo-runtime-meta">Isolated PHP 8.3-FPM container · 64 MB RAM cap · 0.5 CPU · zero network egress</span>
+      <span class="demo-runtime-meta">Isolated PHP 8.3-FPM container · 96 MB RAM cap · 0.5 CPU · zero network egress</span>
     </div>
   </div>
 </section>
@@ -72,7 +72,7 @@ $demos = [
     <header class="demo-panel-head">
       <div>
         <h2>Streaming CSV &amp; Excel (<code>.xlsx</code>) Benchmark — O(1) Memory</h2>
-        <p>Generates up to <strong>100,000</strong> realistic invoices on the fly (including invalid rows and <code>=HYPERLINK(...)</code> CSV/Excel formula injection payloads), writes them to disk via streaming, then re-imports and validates every row in batches — all inside a <strong>64 MB RAM / 0.5 CPU</strong> container with <code>memory_limit=24M</code>. Run 1,000 → 10,000 → 100,000 rows to watch peak memory stay flat at ~5 MB.</p>
+        <p>Generates up to <strong>100,000</strong> realistic invoices on the fly (including invalid rows and <code>=HYPERLINK(...)</code> CSV/Excel formula injection payloads), writes them to disk via streaming, then re-imports and validates every row in batches — all inside a <strong>96 MB RAM / 0.5 CPU</strong> container with <code>memory_limit=24M</code>. Run 1,000 → 10,000 → 100,000 rows to watch peak memory stay flat at ~5 MB.</p>
       </div>
       <div class="demo-classes" data-classes-for="streaming">
         <span class="demo-classes-label">Classes used</span>
@@ -106,7 +106,7 @@ $demos = [
     </form>
 
     <div class="demo-output" id="out-streaming" aria-live="polite">
-      <p class="muted-note">Click <strong>Run live benchmark</strong> to measure write + import throughput and peak RAM inside the 64 MB container (<code>memory_limit=24M</code>).</p>
+      <p class="muted-note">Click <strong>Run live benchmark</strong> to measure write + import throughput and peak RAM inside the 96 MB container (<code>memory_limit=24M</code>).</p>
     </div>
 
     <div class="demo-history" id="streaming-history" hidden>
