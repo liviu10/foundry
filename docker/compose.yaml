@@ -87,5 +87,6 @@ services:
       start_period: 5s
 
 networks:
+  default: {}
   demo-internal:
     internal: true
