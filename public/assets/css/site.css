@@ -506,6 +506,17 @@ td code.type, td code.value { white-space: normal; overflow-wrap: break-word; wo
 .demo-kpi strong { font-size: 1.35rem; line-height: 1.15; letter-spacing: -0.015em; color: var(--text); }
 .demo-kpi span { font-size: 0.8rem; color: var(--text-faint); }
 
+.demo-extrapolation { margin: 0 0 16px; padding: 16px 18px; border: 1px solid var(--note-border); border-radius: var(--radius-sm); background: var(--note-bg); }
+.demo-extrapolation-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 0.94rem; }
+.demo-extrapolation-tag { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.demo-extrapolation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.demo-extrapolation-grid > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); }
+.demo-extrapolation-grid span { font-size: 0.76rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.demo-extrapolation-grid strong { font-size: 1.15rem; color: var(--text); }
+.demo-extrapolation-grid small { font-size: 0.78rem; color: var(--text-soft); }
+.demo-disclaimer { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-faint); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
 .demo-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
 .demo-compare-col { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); }
 .demo-compare-col h3 { margin: 0 0 8px; font-size: 0.95rem; }
@@ -607,7 +618,7 @@ td code.type, td code.value { white-space: normal; overflow-wrap: break-word; wo
   .search-modal { padding-top: 12px; }
   .search-foot { display: none; }
   .catalog-table td:first-child { width: auto; }
-  .demo-tabs, .demo-field-row, .demo-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .demo-tabs, .demo-field-row, .demo-kpi-grid, .demo-extrapolation-grid { grid-template-columns: minmax(0, 1fr); }
   .demo-panel { padding: 16px; }
 }
 

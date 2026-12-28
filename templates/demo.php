@@ -96,7 +96,7 @@ $demos = [
           <option value="1000">1,000 rows</option>
           <option value="10000" selected>10,000 rows</option>
           <option value="50000">50,000 rows</option>
-          <option value="100000">100,000 rows (CSV &amp; Excel .xlsx)</option>
+          <option value="100000">100,000 rows</option>
         </select>
       </div>
       <div class="demo-control-actions">

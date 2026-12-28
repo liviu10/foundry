@@ -436,6 +436,20 @@ final class Handlers
             $rowsPerSec = (int) round($rows / $totalSeconds);
             $importRowsPerSec = (int) round($rows / max(0.0001, $importSeconds));
             $memAfter = memory_get_usage(false);
+            $peakMb = round($timing['peakMemory'] / 1048576, 2);
+
+            $targetRows = 1_000_000;
+            $factor = $targetRows / $rows;
+            $extrapolated = [
+                'target_rows' => $targetRows,
+                'scale_factor' => round($factor, 2),
+                'write_formatted' => Timer::format($writeSeconds * $factor),
+                'import_formatted' => Timer::format($importSeconds * $factor),
+                'total_formatted' => Timer::format($totalSeconds * $factor),
+                'file_size' => Number::fileSize((int) round($fileBytes * $factor)),
+                'peak_memory_mb' => $peakMb,
+                'note' => 'Linear projection from this run inside the 0.5 CPU / 48 MB RAM container. Real-world throughput and memory vary with CPU speed and throttling, disk I/O (NVMe vs. HDD/tmpfs), column count and cell length, validation rules (e.g. regex or cross-file unique tracking), database write batching, and concurrent load.',
+            ];
 
             $classList = $format === 'xlsx'
                 ? ['Xlsx', 'Faker', 'Timer', 'Number']
@@ -467,11 +481,12 @@ final class Handlers
                     'rows_per_sec' => $rowsPerSec,
                     'import_rows_per_sec' => $importRowsPerSec,
                     'memory_delta_kb' => max(0, (int) round(($memAfter - $memBefore) / 1024)),
-                    'memory_peak_mb' => round($timing['peakMemory'] / 1048576, 2),
+                    'memory_peak_mb' => $peakMb,
                     'memory_limit' => (string) ini_get('memory_limit'),
                     'formulas_neutralized' => $formulaCount,
                     'formula_sample' => $formulaSample,
                 ],
+                'extrapolation' => $extrapolated,
                 'sample_rows' => $sampleRows,
                 'sample_errors' => $sampleErrors,
                 'download_url' => '/demo/api/streaming/download?format='.$format.'&rows='.min(2000, $rows),
@@ -1432,10 +1447,27 @@ final class Handlers
 
     private static function makeTempDir(string $prefix): string
     {
+        self::pruneStaleTempDirs();
         $dir = sys_get_temp_dir().'/foundry-demo-'.$prefix.'-'.bin2hex(random_bytes(6));
         mkdir($dir, 0o770, true);
 
         return $dir;
+    }
+
+    /** Removes orphaned foundry-demo-* temp directories older than 10 minutes (e.g. after timeout/restart). */
+    private static function pruneStaleTempDirs(): void
+    {
+        $cutoff = time() - 600;
+        $entries = glob(sys_get_temp_dir().'/foundry-demo-*') ?: [];
+        foreach ($entries as $path) {
+            if (basename($path) === 'foundry-demo-rl' || ! is_dir($path)) {
+                continue;
+            }
+            $mtime = @filemtime($path);
+            if ($mtime !== false && $mtime < $cutoff) {
+                self::removeTempDir($path);
+            }
+        }
     }
 
     private static function removeTempDir(string $dir): void

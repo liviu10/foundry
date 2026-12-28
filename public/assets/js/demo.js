@@ -124,12 +124,20 @@
   var outStream = document.getElementById('out-streaming');
   var historyBox = document.getElementById('streaming-history');
   var historyBody = document.getElementById('streaming-history-body');
+  var streamRunning = false;
 
   function runStreaming(e) {
     if (e) { e.preventDefault(); }
+    if (streamRunning) { return; }
+    var submitBtn = formStream ? formStream.querySelector('button[type="submit"]') : null;
     var format = document.getElementById('stream-format').value;
     var rows = Number(document.getElementById('stream-rows').value || 10000);
-    setLoading(outStream, 'Streaming ' + rows.toLocaleString() + ' ' + format.toUpperCase() + ' rows (write + re-import + validation)…');
+    streamRunning = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Running…';
+    }
+    setLoading(outStream, 'Streaming ' + rows.toLocaleString() + ' ' + format.toUpperCase() + ' rows inside 48 MB RAM / 0.5 CPU container (write + re-import + validation)…');
     postJson('/demo/api/streaming', { action: 'benchmark', format: format, rows: rows })
       .then(function (d) {
         renderClasses('streaming', d.classes);
@@ -140,6 +148,20 @@
           + '<div class="demo-kpi"><strong>' + esc(m.memory_peak_mb) + ' MB</strong><span>Peak RAM (limit ' + esc(m.memory_limit) + ')</span></div>'
           + '<div class="demo-kpi"><strong>' + esc(m.file_size) + '</strong><span>' + esc(Number(m.rows_valid).toLocaleString()) + ' valid · ' + esc(m.rows_invalid) + ' invalid (' + esc(m.batches) + ' batches)</span></div>'
           + '</div>';
+
+        if (d.extrapolation) {
+          var ex = d.extrapolation;
+          html += '<div class="demo-extrapolation">'
+            + '<div class="demo-extrapolation-head"><strong>Extrapolated to ' + esc(Number(ex.target_rows).toLocaleString()) + ' ' + esc(d.format.toUpperCase()) + ' rows</strong>'
+            + '<span class="demo-extrapolation-tag">O(n) time &amp; disk · O(1) flat RAM</span></div>'
+            + '<div class="demo-extrapolation-grid">'
+            + '<div><span>Est. total time</span><strong>~' + esc(ex.total_formatted) + '</strong><small>Write ~' + esc(ex.write_formatted) + ' · Import ~' + esc(ex.import_formatted) + '</small></div>'
+            + '<div><span>Expected peak RAM</span><strong>~' + esc(ex.peak_memory_mb) + ' MB</strong><small>Constant O(1) — does not grow with rows</small></div>'
+            + '<div><span>Est. file size</span><strong>~' + esc(ex.file_size) + '</strong><small>' + esc(ex.scale_factor) + '× current run</small></div>'
+            + '</div>'
+            + '<p class="demo-disclaimer">' + esc(ex.note) + '</p>'
+            + '</div>';
+        }
 
         html += '<div class="callout callout-tip"><p><strong>Formula injection neutralized (' + esc(m.formulas_neutralized) + ' cells):</strong> <code>' + esc(m.formula_sample) + '</code></p></div>';
 
@@ -169,7 +191,14 @@
           historyBody.insertBefore(tr, historyBody.firstChild);
         }
       })
-      .catch(function (err) { setError(outStream, err); });
+      .catch(function (err) { setError(outStream, err); })
+      .then(function () {
+        streamRunning = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Run live benchmark';
+        }
+      });
   }
   if (formStream) { formStream.addEventListener('submit', runStreaming); }
 
