@@ -112,6 +112,7 @@ final class Site
         $this->buildNav();
 
         $this->pageHome();
+        $this->pageDemo();
         $this->pageDocsIndex();
         foreach ($this->guides as $guide) {
             $this->pageGuide($guide);
@@ -261,6 +262,38 @@ final class Site
                 ],
             ],
         ], $content);
+    }
+
+    private function pageDemo(): void
+    {
+        $content = $this->render('demo');
+        $path = '/demo/';
+        $description = Support::excerpt('Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security defenses and SQLite pipelines.', 160);
+        $this->emit($path, [
+            'title' => 'Live Demo — Foundry PHP utility classes',
+            'description' => $description,
+            'lastmod' => $this->latestModified(),
+            'layout' => 'home',
+            'demo' => true,
+            'jsonld' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'WebApplication',
+                    'name' => 'Foundry PHP Live Demo',
+                    'description' => $description,
+                    'url' => $this->url($path),
+                    'applicationCategory' => 'DeveloperApplication',
+                    'operatingSystem' => 'Any',
+                    'author' => [
+                        '@type' => 'Person',
+                        'name' => $this->config['author']['name'],
+                        'url' => $this->config['author']['url'],
+                    ],
+                ],
+                $this->breadcrumbLd([['Home', '/'], ['Live Demo', $path]]),
+            ],
+        ], $content);
+        $this->search[] = ['t' => 'Live Demo', 'u' => $path, 's' => 'Interactive', 'd' => 'Try Foundry PHP 8.3 classes live in an isolated 64 MB container.', 'k' => 'guide'];
     }
 
     private function pageDocsIndex(): void

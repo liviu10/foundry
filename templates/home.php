@@ -38,6 +38,7 @@ PHP;
       <p class="hero-lead">Foundry is a suite of <?= $count ?> production-grade, single-file PHP classes for validation, CSV and Excel imports, databases, HTTP, security and more. Copy only the files you need. No Composer vendor tree, no third-party code, no silent <code>false</code> or <code>null</code>.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/docs/installation/">Get started</a>
+        <a class="btn btn-ghost" href="/demo/">Try live demo</a>
         <a class="btn btn-ghost" href="<?= esc($site->download['url']) ?>" target="_blank" rel="noopener noreferrer">Download .zip <span class="btn-meta"><?= esc(FoundrySite\Support::humanBytes($site->download['size'])) ?></span></a>
       </div>
     </div>

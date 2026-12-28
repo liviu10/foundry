@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Demo — Foundry PHP utility classes</title>
+<meta name="description" content="Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<link rel="canonical" href="https://foundry.insightdevhub.ro/demo/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foundry">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Live Demo — Foundry PHP utility classes">
+<meta property="og:description" content="Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<meta property="og:url" content="https://foundry.insightdevhub.ro/demo/">
+<meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live Demo — Foundry PHP utility classes">
+<meta name="twitter:description" content="Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css?v=6ea9b21b9f">
+<script src="/assets/js/theme.js?v=b02059f0fb"></script>
+<script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
+<script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
+<script src="/assets/js/demo.js?v=754ebdc5f9" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Foundry PHP Live Demo","description":"Try Foundry PHP 8.3 classes live in an isolated 64 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…","url":"https://foundry.insightdevhub.ro/demo/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Live Demo","item":"https://foundry.insightdevhub.ro/demo/"}]}</script>
+</head>
+<body class="is-home">
+<div class="app" x-data="site" x-on:keydown.window="onKey">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="Foundry home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M10 8h13v4h-8.5v3.5H21v4h-6.5V25H10z" fill="#fff"/></svg>
+      <span>Foundry</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/docs/">Docs</a>
+      <a href="/demo/" aria-current="true">Demo</a>
+      <a href="/docs/installation/#download">Download</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="search-btn" x-cloak x-on:click="openSearch" aria-label="Search documentation" aria-keyshortcuts="Control+K Meta+K /">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="search-btn-label">Search</span>
+        <kbd class="search-btn-kbd">Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" x-cloak x-on:click="toggleTheme" x-bind:aria-label="themeLabel" x-bind:title="themeLabel">
+        <svg x-show="isDark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg x-show="isLight" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="home" tabindex="-1">
+  <section class="hero demo-hero">
+  <div class="demo-hero-inner">
+    <p class="eyebrow">Live PHP 8.3 sandbox · 64 MB RAM · 0.5 CPU · read-only · no outbound network</p>
+    <h1>Experience Foundry <span class="accent">live</span> on modest hardware.</h1>
+    <p class="hero-lead">Every action below executes the real zero-dependency PHP 8.3 classes from <code>library/src/</code> inside an isolated, tightly capped container — proving streaming speed up to 100,000 rows, flat O(1) memory, explicit exceptions, and defense-in-depth without any Composer packages.</p>
+    <div class="demo-runtime" id="demo-runtime" aria-live="polite">
+      <span class="ci-pill ci-configured"><span class="ci-dot" aria-hidden="true"></span><strong>Checking sandbox…</strong></span>
+      <span class="demo-runtime-meta">Isolated PHP 8.3-FPM container · 64 MB RAM cap · 0.5 CPU · zero network egress</span>
+    </div>
+  </div>
+</section>
+
+<section class="demo-shell" id="demo-app">
+  <nav class="demo-tabs" aria-label="Live demo scenarios" role="tablist">
+        <button type="button"
+      class="demo-tab is-active"
+      role="tab"
+      id="tab-streaming"
+      aria-controls="panel-streaming"
+      aria-selected="true"
+      data-demo-tab="streaming">
+      <strong>1. Streaming CSV &amp; XLSX</strong>
+      <span>O(1) memory benchmark</span>
+    </button>
+        <button type="button"
+      class="demo-tab"
+      role="tab"
+      id="tab-fail-loudly"
+      aria-controls="panel-fail-loudly"
+      aria-selected="false"
+      data-demo-tab="fail-loudly">
+      <strong>2. Native PHP vs. Foundry</strong>
+      <span>Fail loudly, zero PII</span>
+    </button>
+        <button type="button"
+      class="demo-tab"
+      role="tab"
+      id="tab-romania"
+      aria-controls="panel-romania"
+      aria-selected="false"
+      data-demo-tab="romania">
+      <strong>3. Enterprise Romania</strong>
+      <span>CNP, CUI, IBAN &amp; holidays</span>
+    </button>
+        <button type="button"
+      class="demo-tab"
+      role="tab"
+      id="tab-security"
+      aria-controls="panel-security"
+      aria-selected="false"
+      data-demo-tab="security">
+      <strong>4. Security Sandbox</strong>
+      <span>AEAD, JWT, XXE, Log, Zip</span>
+    </button>
+        <button type="button"
+      class="demo-tab"
+      role="tab"
+      id="tab-pipeline"
+      aria-controls="panel-pipeline"
+      aria-selected="false"
+      data-demo-tab="pipeline">
+      <strong>5. Web &amp; Data Pipeline</strong>
+      <span>SQLite, Paginator &amp; Anti-Bot</span>
+    </button>
+      </nav>
+
+  <noscript>
+    <div class="callout callout-warning">
+      <p><strong>JavaScript is required to invoke the interactive demo API.</strong> You can still browse the full <a href="/docs/">zero-JS documentation</a> or test the <a href="/demo/api/streaming/download?format=xlsx&amp;rows=1000">direct live .xlsx download</a> generated by <code>Xlsx::writer()</code>.</p>
+    </div>
+  </noscript>
+
+  <!-- 1. Streaming CSV & Excel (.xlsx) -->
+  <section class="demo-panel is-active" id="panel-streaming" role="tabpanel" aria-labelledby="tab-streaming" data-demo-panel="streaming">
+    <header class="demo-panel-head">
+      <div>
+        <h2>Streaming CSV &amp; Excel (<code>.xlsx</code>) Benchmark — O(1) Memory</h2>
+        <p>Generates up to <strong>100,000</strong> realistic invoices on the fly (including invalid rows and <code>=HYPERLINK(...)</code> CSV/Excel formula injection payloads), writes them to disk via streaming, then re-imports and validates every row in batches — all inside a <strong>64 MB RAM / 0.5 CPU</strong> container with <code>memory_limit=24M</code>. Run 1,000 → 10,000 → 100,000 rows to watch peak memory stay flat at ~5 MB.</p>
+      </div>
+      <div class="demo-classes" data-classes-for="streaming">
+        <span class="demo-classes-label">Classes used</span>
+                <a class="demo-class-badge" href="/docs/csv/"><code>Csv</code></a>
+                <a class="demo-class-badge" href="/docs/xlsx/"><code>Xlsx</code></a>
+                <a class="demo-class-badge" href="/docs/faker/"><code>Faker</code></a>
+                <a class="demo-class-badge" href="/docs/timer/"><code>Timer</code></a>
+                <a class="demo-class-badge" href="/docs/number/"><code>Number</code></a>
+              </div>
+    </header>
+
+    <form class="demo-controls" id="form-streaming">
+      <div class="demo-control-group">
+        <label for="stream-format">Format</label>
+        <select id="stream-format" name="format">
+          <option value="csv">CSV (Csv::writer + Csv::import)</option>
+          <option value="xlsx">Excel .xlsx (Xlsx::writer + Xlsx::import — zero PhpSpreadsheet)</option>
+        </select>
+      </div>
+      <div class="demo-control-group">
+        <label for="stream-rows">Rows to write + validate</label>
+        <select id="stream-rows" name="rows">
+          <option value="1000">1,000 rows</option>
+          <option value="10000" selected>10,000 rows</option>
+          <option value="50000">50,000 rows</option>
+          <option value="100000">100,000 rows (CSV &amp; Excel .xlsx)</option>
+        </select>
+      </div>
+      <div class="demo-control-actions">
+        <button type="submit" class="btn btn-primary">Run live benchmark</button>
+        <a class="btn btn-ghost" href="/demo/api/streaming/download?format=xlsx&amp;rows=2000">Download live .xlsx (2,000 rows)</a>
+      </div>
+    </form>
+
+    <div class="demo-output" id="out-streaming" aria-live="polite">
+      <p class="muted-note">Click <strong>Run live benchmark</strong> to measure write + import throughput and peak RAM inside the 64 MB container (<code>memory_limit=24M</code>).</p>
+    </div>
+
+    <div class="demo-history" id="streaming-history" hidden>
+      <h3>Scaling comparison (same container, flat memory)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Format</th><th>Rows</th><th>Write</th><th>Import</th><th>Total</th><th>Throughput</th><th>Peak RAM</th><th>File size</th></tr></thead>
+          <tbody id="streaming-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details class="demo-subbox">
+      <summary>Or paste your own CSV snippet to validate with <code>Csv::import()</code></summary>
+      <form class="demo-controls demo-controls-stack" id="form-streaming-inspect">
+        <label for="stream-csv">CSV content (auto-detects <code>;</code> or <code>,</code> delimiter, max 64 KB)</label>
+        <textarea id="stream-csv" name="csv" rows="5">invoice_no;client_name;issued_at;amount;status;note
+INV-0001;Elena Popescu;15.03.2026;1250.50;PAID;Valid invoice
+INV-0002;Ion Șerban;31.02.2026;abc;PAID;Invalid date and amount
+INV-0003;Maria Stan;20.04.2026;499.00;PENDING;=HYPERLINK("https://evil.test","Click")</textarea>
+        <div class="demo-control-actions">
+          <button type="submit" class="btn btn-ghost">Validate custom CSV</button>
+        </div>
+      </form>
+      <div class="demo-output" id="out-streaming-inspect" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <!-- 2. Native PHP vs. Foundry -->
+  <section class="demo-panel" id="panel-fail-loudly" role="tabpanel" aria-labelledby="tab-fail-loudly" data-demo-panel="fail-loudly" hidden>
+    <header class="demo-panel-head">
+      <div>
+        <h2>Native PHP vs. Foundry — Fail Loudly, Never Silently</h2>
+        <p>Pick a classic PHP silent-failure trap or enter your own value. Compare what native PHP silently returns against Foundry's explicit SPL exceptions — and verify that sensitive input values never leak into error messages.</p>
+      </div>
+      <div class="demo-classes" data-classes-for="fail-loudly">
+        <span class="demo-classes-label">Classes used</span>
+                <a class="demo-class-badge" href="/docs/date/"><code>Date</code></a>
+                <a class="demo-class-badge" href="/docs/cast/"><code>Cast</code></a>
+                <a class="demo-class-badge" href="/docs/money/"><code>Money</code></a>
+                <a class="demo-class-badge" href="/docs/json/"><code>Json</code></a>
+                <a class="demo-class-badge" href="/docs/number/"><code>Number</code></a>
+                <a class="demo-class-badge" href="/docs/encoding/"><code>Encoding</code></a>
+              </div>
+    </header>
+
+    <div class="demo-presets" aria-label="Preset traps">
+      <button type="button" class="pill-btn is-active" data-fl-preset="date" data-fl-value="31.02.2026">Date: 31.02.2026</button>
+      <button type="button" class="pill-btn" data-fl-preset="cast" data-fl-value="12abc">Cast: "12abc"</button>
+      <button type="button" class="pill-btn" data-fl-preset="money" data-fl-value="100.00">Money: 100.00 / 3</button>
+      <button type="button" class="pill-btn" data-fl-preset="json" data-fl-value='{"invoice": 42, "total": 199.99,}'>JSON trailing comma</button>
+      <button type="button" class="pill-btn" data-fl-preset="number" data-fl-value="1.234,50">EU Number: 1.234,50</button>
+      <button type="button" class="pill-btn" data-fl-preset="encoding" data-fl-value="Constanţa şi Iaşi (cedilla Ş/Ţ)">Windows-1250 &amp; cedillas</button>
+    </div>
+
+    <form class="demo-controls" id="form-fail-loudly">
+      <div class="demo-control-group">
+        <label for="fl-case">Scenario</label>
+        <select id="fl-case" name="case">
+          <option value="date">Date::parse() vs DateTime::createFromFormat()</option>
+          <option value="cast">Cast::toInt() vs (int)</option>
+          <option value="money">Money::add() &amp; allocate() vs float</option>
+          <option value="json">Json::decode() vs json_decode()</option>
+          <option value="number">Number::parse() vs (float)</option>
+          <option value="encoding">Encoding::ensureUtf8() vs mb_convert_encoding()</option>
+        </select>
+      </div>
+      <div class="demo-control-group demo-control-grow">
+        <label for="fl-value">Input value</label>
+        <input id="fl-value" name="value" type="text" value="31.02.2026" maxlength="512">
+      </div>
+      <div class="demo-control-actions">
+        <button type="submit" class="btn btn-primary">Compare live</button>
+      </div>
+    </form>
+
+    <div class="demo-output" id="out-fail-loudly" aria-live="polite">
+      <p class="muted-note">Select a preset or edit the value and click <strong>Compare live</strong>.</p>
+    </div>
+  </section>
+
+  <!-- 3. Enterprise Romania -->
+  <section class="demo-panel" id="panel-romania" role="tabpanel" aria-labelledby="tab-romania" data-demo-panel="romania" hidden>
+    <header class="demo-panel-head">
+      <div>
+        <h2>Enterprise Romania — Faker, RoValidator &amp; Legal Working Days</h2>
+        <p>Generate mathematically valid Romanian test identities with deterministic seeds, validate &amp; decode CNP/CUI/IBAN/phone with PII masking, and compute legal deadlines skipping all Romanian public holidays (Labor Code art. 139, including Orthodox Easter &amp; Pentecost).</p>
+      </div>
+      <div class="demo-classes" data-classes-for="romania">
+        <span class="demo-classes-label">Classes used</span>
+                <a class="demo-class-badge" href="/docs/faker/"><code>Faker</code></a>
+                <a class="demo-class-badge" href="/docs/ro-validator/"><code>RoValidator</code></a>
+                <a class="demo-class-badge" href="/docs/validator/"><code>Validator</code></a>
+                <a class="demo-class-badge" href="/docs/date/"><code>Date</code></a>
+                <a class="demo-class-badge" href="/docs/str/"><code>Str</code></a>
+              </div>
+    </header>
+
+    <div class="demo-grid-2">
+      <div class="demo-card">
+        <h3>1. Deterministic Identity Generator &amp; Validator</h3>
+        <form class="demo-controls" id="form-ro-generate">
+          <div class="demo-control-group">
+            <label for="ro-seed">Seed</label>
+            <input id="ro-seed" name="seed" type="number" value="42" min="1" max="999999">
+          </div>
+          <div class="demo-control-actions">
+            <button type="submit" class="btn btn-primary">Generate with Faker</button>
+          </div>
+        </form>
+
+        <form class="demo-controls demo-controls-stack" id="form-ro-validate">
+          <div class="demo-field-row">
+            <div class="demo-control-group"><label for="ro-cnp">CNP</label><input id="ro-cnp" name="cnp" type="text" value="1500806320665" maxlength="32"></div>
+            <div class="demo-control-group"><label for="ro-cui">CUI / CIF</label><input id="ro-cui" name="cui" type="text" value="RO7235993787" maxlength="32"></div>
+          </div>
+          <div class="demo-control-group"><label for="ro-iban">IBAN</label><input id="ro-iban" name="iban" type="text" value="RO49AAAA1B31007593840000" maxlength="40"></div>
+          <div class="demo-field-row">
+            <div class="demo-control-group"><label for="ro-phone">Phone</label><input id="ro-phone" name="phone" type="text" value="0764 050 108" maxlength="32"></div>
+            <div class="demo-control-group"><label for="ro-email">Email</label><input id="ro-email" name="email" type="text" value="dumitru.barbu21@example.com" maxlength="120"></div>
+          </div>
+          <div class="demo-control-actions">
+            <button type="submit" class="btn btn-ghost">Validate &amp; decode (try changing 1 digit!)</button>
+          </div>
+        </form>
+        <div class="demo-output" id="out-ro-validate" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-card">
+        <h3>2. Romanian Working Days Calculator</h3>
+        <p class="muted-note">Skips weekends and all statutory holidays from Labor Code art. 139, including Orthodox Easter &amp; Pentecost.</p>
+        <form class="demo-controls" id="form-ro-workdays">
+          <div class="demo-control-group">
+            <label for="ro-start">Start date (dd.mm.yyyy)</label>
+            <input id="ro-start" name="start_date" type="text" value="08.04.2026" maxlength="16">
+          </div>
+          <div class="demo-control-group">
+            <label for="ro-days">Working days</label>
+            <input id="ro-days" name="days" type="number" value="15" min="1" max="90">
+          </div>
+          <div class="demo-control-actions">
+            <button type="submit" class="btn btn-primary">Calculate deadline</button>
+          </div>
+        </form>
+        <div class="demo-output" id="out-ro-workdays" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Security & Defense-in-Depth -->
+  <section class="demo-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-demo-panel="security" hidden>
+    <header class="demo-panel-head">
+      <div>
+        <h2>Security &amp; Defense-in-Depth Sandbox</h2>
+        <p>Launch real simulated attacks against Foundry's hardened primitives — AES-256-GCM tampering &amp; context-swap, JWT <code>alg: none</code> downgrade, XML XXE &amp; libxml PII masking, log injection + redaction, and ZIP-slip path traversal.</p>
+      </div>
+      <div class="demo-classes" data-classes-for="security">
+        <span class="demo-classes-label">Classes used</span>
+                <a class="demo-class-badge" href="/docs/crypt/"><code>Crypt</code></a>
+                <a class="demo-class-badge" href="/docs/token/"><code>Token</code></a>
+                <a class="demo-class-badge" href="/docs/xml/"><code>Xml</code></a>
+                <a class="demo-class-badge" href="/docs/log/"><code>Log</code></a>
+                <a class="demo-class-badge" href="/docs/zip/"><code>Zip</code></a>
+              </div>
+    </header>
+
+    <div class="demo-presets" aria-label="Security attack tests">
+      <button type="button" class="pill-btn is-active" data-sec-sub="crypt" data-sec-mode="tamper">Crypt: Tamper ciphertext</button>
+      <button type="button" class="pill-btn" data-sec-sub="crypt" data-sec-mode="context_swap">Crypt: Context swap (iban → cnp)</button>
+      <button type="button" class="pill-btn" data-sec-sub="crypt" data-sec-mode="rotate">Crypt: Key rotation</button>
+      <button type="button" class="pill-btn" data-sec-sub="token" data-sec-mode="alg_none">Token: JWT alg:none attack</button>
+      <button type="button" class="pill-btn" data-sec-sub="token" data-sec-mode="expired">Token: Expired JWT</button>
+      <button type="button" class="pill-btn" data-sec-sub="xml" data-sec-mode="xxe">Xml: XXE DOCTYPE attack</button>
+      <button type="button" class="pill-btn" data-sec-sub="xml" data-sec-mode="schema_pii">Xml: XSD PII redaction</button>
+      <button type="button" class="pill-btn" data-sec-sub="log" data-sec-mode="redaction">Log: Secret mask &amp; newline escape</button>
+      <button type="button" class="pill-btn" data-sec-sub="zip" data-sec-mode="zip_slip">Zip: ../../ Zip-slip blocked</button>
+    </div>
+
+    <div class="demo-output" id="out-security" aria-live="polite">
+      <p class="muted-note">Click any attack button above to execute it against the real Foundry class.</p>
+    </div>
+  </section>
+
+  <!-- 5. Web & Data Pipeline -->
+  <section class="demo-panel" id="panel-pipeline" role="tabpanel" aria-labelledby="tab-pipeline" data-demo-panel="pipeline" hidden>
+    <header class="demo-panel-head">
+      <div>
+        <h2>Web &amp; Data Pipeline — Zero Framework, Zero ORM</h2>
+        <p>Live <code>SQLite :memory:</code> database seeded with 48 clients via <code>Faker</code>, queried through <code>Paginator</code> (strict sort column whitelist), schema-derived form rules via <code>FormBuilder</code>, plus interactive <code>BotDetection</code> and <code>RateLimiter</code> checks.</p>
+      </div>
+      <div class="demo-classes" data-classes-for="pipeline">
+        <span class="demo-classes-label">Classes used</span>
+                <a class="demo-class-badge" href="/docs/sqlite/"><code>SQLite</code></a>
+                <a class="demo-class-badge" href="/docs/paginator/"><code>Paginator</code></a>
+                <a class="demo-class-badge" href="/docs/form-builder/"><code>FormBuilder</code></a>
+                <a class="demo-class-badge" href="/docs/validator/"><code>Validator</code></a>
+                <a class="demo-class-badge" href="/docs/bot-detection/"><code>BotDetection</code></a>
+                <a class="demo-class-badge" href="/docs/rate-limiter/"><code>RateLimiter</code></a>
+              </div>
+    </header>
+
+    <div class="demo-card">
+      <h3>1. SQLite + Paginator (with SQL-injection sort test) &amp; FormBuilder</h3>
+      <form class="demo-controls" id="form-pipe-query">
+        <div class="demo-control-group demo-control-grow">
+          <label for="pipe-search">Search (name, email, city)</label>
+          <input id="pipe-search" name="search" type="text" placeholder="e.g. Sibiu or Popescu" maxlength="80">
+        </div>
+        <div class="demo-control-group">
+          <label for="pipe-sort">Sort column</label>
+          <select id="pipe-sort" name="sort">
+            <option value="name">name (whitelisted)</option>
+            <option value="city">city (whitelisted)</option>
+            <option value="balance">balance (whitelisted)</option>
+            <option value="id; DROP TABLE clients--">id; DROP TABLE clients-- (attack!)</option>
+          </select>
+        </div>
+        <div class="demo-control-group">
+          <label for="pipe-order">Order</label>
+          <select id="pipe-order" name="order">
+            <option value="asc">ASC</option>
+            <option value="desc">DESC</option>
+          </select>
+        </div>
+        <div class="demo-control-actions">
+          <button type="submit" class="btn btn-primary">Run query</button>
+        </div>
+      </form>
+      <div class="demo-output" id="out-pipe-query" aria-live="polite"></div>
+    </div>
+
+    <div class="demo-grid-2">
+      <div class="demo-card">
+        <h3>2. BotDetection (Honeypot + HMAC Timing)</h3>
+        <div class="demo-presets">
+          <button type="button" class="pill-btn" data-bot-mode="human">Human (8s, clean)</button>
+          <button type="button" class="pill-btn" data-bot-mode="too_fast">Bot (1s too fast)</button>
+          <button type="button" class="pill-btn" data-bot-mode="honeypot">Bot (honeypot filled)</button>
+          <button type="button" class="pill-btn" data-bot-mode="forged">Bot (forged HMAC)</button>
+        </div>
+        <div class="demo-output" id="out-pipe-bot" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-card">
+        <h3>3. RateLimiter (5 requests / 30s)</h3>
+        <p class="muted-note">Click repeatedly to watch <code>RateLimiter::enforce()</code> block on the 6th hit with a real retry countdown.</p>
+        <div class="demo-control-actions">
+          <button type="button" class="btn btn-primary" id="btn-rl-hit">Send request</button>
+          <button type="button" class="btn btn-ghost" id="btn-rl-reset">Reset counter</button>
+        </div>
+        <div class="demo-output" id="out-pipe-rl" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-copy">
+      <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
+      <p class="site-footer-author">Built by Liviu Voica • <a href="https://insightdevhub.ro/en" rel="noopener">Insight Dev Hub</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/docs/">Documentation</a>
+      <a href="/demo/">Live Demo</a>
+      <a href="/docs/installation/">Installation</a>
+      <a href="https://github.com/liviu10/foundry" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="search-modal" x-cloak x-show="searchOpen" role="dialog" aria-modal="true" aria-label="Search documentation" x-on:keydown="onSearchKey">
+  <div class="search-backdrop" x-on:click="closeSearch"></div>
+  <div class="search-panel">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input x-ref="input" type="search" placeholder="Search classes, methods and guides" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="search-results" aria-autocomplete="list" x-bind:aria-activedescendant="activeId" x-on:input="onInput">
+      <button type="button" class="kbd-btn" x-on:click="closeSearch" aria-label="Close search">Esc</button>
+    </div>
+    <ul id="search-results" class="search-results" role="listbox" aria-label="Results" x-ref="list">
+      <template x-for="item in results" x-bind:key="item.id">
+        <li role="option" x-bind:id="item.id" x-bind:aria-selected="item.selected" x-bind:class="item.cls" x-bind:data-index="item.i" x-on:mousemove="hover" x-on:click="closeSearch">
+          <a x-bind:href="item.u" tabindex="-1">
+            <span class="r-kind" x-text="item.kl"></span>
+            <span class="r-main"><span class="r-title" x-text="item.t"></span><span class="r-desc" x-text="item.d"></span></span>
+            <span class="r-sec" x-text="item.s"></span>
+          </a>
+        </li>
+      </template>
+    </ul>
+    <p class="search-status" x-show="showStatus" x-text="statusText"></p>
+    <div class="search-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+</div>
+</body>
+</html>

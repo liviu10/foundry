@@ -6,15 +6,22 @@
 # Ignore everything by default
 **
 
-# Only allow public folder and docker configurations
+# Only allow public folder, docker configs, demo API, and library/src
 !public
 !public/**
 !docker
 !docker/**
+!demo
+!demo/**
+!library
+!library/src
+!library/src/**
 
-# Explicitly exclude the library source, tests, and dependencies
-library
-library/**
+# Explicitly exclude tests, dev tools, and dependencies
+library/*
+!library/src
+library/tests
+library/tests/**
 **/vendor
 **/vendor/**
 **/.phpunit.cache

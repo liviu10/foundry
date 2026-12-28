@@ -45,6 +45,9 @@ $og = $site->url($site->asset('img/og-image.png'));
 <script src="<?= esc($site->asset('js/theme.js')) ?>"></script>
 <script src="<?= esc($site->asset('js/app.js')) ?>" defer></script>
 <script src="<?= esc($site->asset('vendor/alpine-csp.min.js')) ?>" defer></script>
+<?php if (! empty($page['demo'])): ?>
+<script src="<?= esc($site->asset('js/demo.js')) ?>" defer></script>
+<?php endif ?>
 <?php foreach ($page['jsonld'] as $ld): ?>
 <?= FoundrySite\Site::jsonLd($ld) ?>
 
@@ -67,6 +70,7 @@ $og = $site->url($site->asset('img/og-image.png'));
     </a>
     <nav class="topnav" aria-label="Main">
       <a href="/docs/"<?= str_starts_with($page['path'], '/docs/') ? ' aria-current="true"' : '' ?>>Docs</a>
+      <a href="/demo/"<?= $page['path'] === '/demo/' ? ' aria-current="true"' : '' ?>>Demo</a>
       <a href="/docs/installation/#download">Download</a>
     </nav>
     <div class="topbar-actions">
@@ -153,6 +157,7 @@ $og = $site->url($site->asset('img/og-image.png'));
     </div>
     <nav aria-label="Footer">
       <a href="/docs/">Documentation</a>
+      <a href="/demo/">Live Demo</a>
       <a href="/docs/installation/">Installation</a>
       <a href="<?= esc($site->config['repo_url']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="/llms.txt">llms.txt</a>

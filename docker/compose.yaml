@@ -7,6 +7,8 @@ services:
     container_name: foundry-library
     restart: always
     user: "101:101"
+    depends_on:
+      - foundry-demo
     ports:
       # Securely bind strictly to localhost on port 8083 (routed via Cloudflare Tunnel)
       - "127.0.0.1:8083:8080"
@@ -36,9 +38,54 @@ services:
       - ../public:/usr/share/nginx/html:ro,z
       - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
       - ./security-headers.conf:/etc/nginx/security-headers.conf:ro,z
+    networks:
+      - default
+      - demo-internal
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ || exit 1"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 5s
+
+  foundry-demo:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.demo
+    image: localhost/foundry-demo:latest
+    container_name: foundry-demo
+    restart: always
+    user: "82:82"
+    # Tightly resource-capped PHP 8.3 sandbox: proves O(1) streaming efficiency on modest hardware
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=24m
+    pids_limit: 24
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 64M
+        reservations:
+          memory: 12M
+    volumes:
+      - ../demo:/app/demo:ro,z
+      - ../library/src:/app/library/src:ro,z
+      - ./php-demo.ini:/usr/local/etc/php/conf.d/99-demo.ini:ro,z
+      - ./php-fpm-demo.conf:/usr/local/etc/php-fpm.d/zz-demo.conf:ro,z
+    networks:
+      - demo-internal
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'require \"/app/demo/bootstrap.php\"; exit(FoundryDemo\\Handlers::health()[\"ok\"] ? 0 : 1);'"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  demo-internal:
+    internal: true
