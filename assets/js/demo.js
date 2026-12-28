@@ -229,6 +229,75 @@
     });
   }
 
+  // ---- Helper: human-readable labels & detail tables
+  var DETAIL_LABELS = {
+    original_tail: 'Original ciphertext (tail)',
+    tampered_tail: 'Tampered ciphertext (tail)',
+    encrypt_context: 'Encryption context',
+    decrypt_context: 'Decryption context attempted',
+    ciphertext_preview: 'Ciphertext preview',
+    decrypted: 'Decrypted plaintext',
+    context: 'Bound context',
+    forged_header: 'Forged JWT header',
+    ttl_seconds: 'Token TTL (seconds)',
+    verified_after_seconds: 'Verified after (seconds)',
+    token_preview: 'JWT preview',
+    claims: 'Verified claims',
+    payload: 'Attack payload',
+    submitted_value: 'Sensitive XML value sent',
+    schema_errors: 'libxml XSD errors returned',
+    value_redacted: 'Sensitive value masked ("?")',
+    raw_line_count: 'Output log lines written',
+    sanitized_log_line: 'Final sanitized log entry',
+    secret_leaked: 'Any secret/CNP leaked',
+    archive_entries: 'Entries inside ZIP archive',
+    files_written_to_disk: 'Files written to target dir',
+    exception: 'Exception thrown by Foundry'
+  };
+
+  var SEC_EXPECT = {
+    'crypt:tamper': 'In production: any bit-flip in storage or transit fails GCM authentication before corrupted data can be used.',
+    'crypt:context_swap': 'In production: ciphertext copied from one database column (e.g. IBAN) cannot be decrypted in another column (e.g. CNP).',
+    'crypt:rotate': 'In production: rotate APP_KEY with zero downtime by passing [$newKey, $oldKey] to Crypt::decrypt().',
+    'token:alg_none': 'In production: Token::verify() enforces HS256 exclusively and rejects unsigned "alg: none" tokens.',
+    'token:expired': 'In production: every Token::sign() carries a mandatory exp claim; expired links/webhooks are always rejected.',
+    'xml:xxe': 'In production: DOCTYPE and external entity resolution are blocked by default, neutralizing XXE and Billion Laughs.',
+    'xml:schema_pii': 'In production: XSD validation reports line/column errors while replacing sensitive document values with "?" (GDPR-safe).',
+    'log:redaction': 'In production: password/token/secret keys, Bearer tokens and Romanian CNPs are masked and newlines cannot forge log lines.',
+    'zip:zip_slip': 'In production: Zip::extract() inspects all paths, symlinks and decompression ratios before writing a single byte to disk.'
+  };
+
+  var FL_EXPECT = {
+    date: 'Foundry enforces calendar validity strictly: impossible dates like 31.02 throw UnexpectedValueException instead of rolling over to March.',
+    cast: 'Foundry accepts only strict numeric strings or ints: trailing junk ("12abc") or empty strings throw instead of turning into 12 or 0.',
+    money: 'Foundry computes on exact decimal strings with bcmath and allocates remainders penny-by-penny so installments always sum to 100%.',
+    json: 'Foundry always throws JsonException on syntax errors, distinguishing broken JSON from a valid JSON literal null.',
+    number: 'Foundry parses European/Romanian formats ("1.234,50") independently of setlocale(), preventing silent truncation to 1.234.',
+    encoding: 'Foundry converts legacy Windows-1250 bytes safely via iconv and normalizes Romanian cedillas (ş/ţ) to standard comma-below (ș/ț).'
+  };
+
+  function formatDetailValue(key, val) {
+    if (typeof val === 'boolean') {
+      if (key === 'secret_leaked') {
+        return val ? '<span class="demo-tag demo-tag-warn">Yes</span>' : '<span class="demo-tag demo-tag-ok">No (safe)</span>';
+      }
+      if (key === 'value_redacted') {
+        return val ? '<span class="demo-tag demo-tag-ok">Yes (masked)</span>' : '<span class="demo-tag demo-tag-warn">No</span>';
+      }
+      return val ? 'Yes' : 'No';
+    }
+    if (Array.isArray(val)) {
+      if (!val.length) { return '<em>none</em>'; }
+      return val.map(function (item) {
+        return '<div><code>' + esc(typeof item === 'object' ? JSON.stringify(item) : item) + '</code></div>';
+      }).join('');
+    }
+    if (val && typeof val === 'object') {
+      return '<code>' + esc(JSON.stringify(val)) + '</code>';
+    }
+    return '<code>' + esc(val) + '</code>';
+  }
+
   // ---- Demo 2: Fail Loudly
   var formFl = document.getElementById('form-fail-loudly');
   var outFl = document.getElementById('out-fail-loudly');
@@ -242,16 +311,42 @@
       .then(function (d) {
         renderClasses('fail-loudly', d.classes);
         var f = d.foundry;
-        var fBody = f.status === 'exception'
-          ? '<p><span class="demo-tag demo-tag-ok">Explicit Exception</span> <code>' + esc(f.exception) + '</code></p>'
-            + '<p><code>' + esc(f.message) + '</code></p>'
-            + '<p class="muted-note">Input leaked in error message: <strong>' + (f.pii_safe ? 'No (PII-safe)' : 'Yes') + '</strong></p>'
-          : '<p><span class="demo-tag demo-tag-ok">Valid &amp; Strict</span></p><p><code>' + esc(f.value) + '</code></p>';
+        var expectText = FL_EXPECT[d.case] || '';
+        var piiStatus = f.pii_safe ? 'No PII leaked in error' : 'Input shown';
 
-        outFl.innerHTML = '<div class="demo-compare">'
-          + '<div class="demo-compare-col demo-col-native"><h3>Native PHP</h3><p><code>' + esc(d.native.expression) + '</code></p><p class="demo-result-val">' + esc(d.native.result) + '</p><p class="muted-note">' + esc(d.native.pitfall) + '</p></div>'
-          + '<div class="demo-compare-col demo-col-foundry"><h3>Foundry</h3>' + fBody + '</div>'
-          + '</div>' + renderFooterMeta(d);
+        var fBody = f.status === 'exception'
+          ? '<p><span class="demo-tag demo-tag-ok">Explicit SPL Exception</span></p>'
+            + '<p><strong>Type:</strong> <code>' + esc(f.exception) + '</code></p>'
+            + '<p class="demo-result-val">' + esc(f.message) + '</p>'
+            + '<p class="muted-note">Error privacy check: <strong>' + esc(piiStatus) + '</strong> — reports format/type metadata, never raw user payload.</p>'
+          : '<p><span class="demo-tag demo-tag-ok">Strict &amp; Exact Output</span></p>'
+            + '<p class="demo-result-val">' + esc(f.value) + '</p>'
+            + '<p class="muted-note">Validated and normalized without silent type coercion or locale side effects.</p>';
+
+        var html = '<div class="demo-kpi-grid demo-kpi-3">'
+          + '<div class="demo-kpi"><strong>' + esc(d.case.toUpperCase()) + '</strong><span>Input: ' + esc(d.input) + '</span></div>'
+          + '<div class="demo-kpi"><strong>' + (f.status === 'exception' ? 'Caught loudly' : 'Exact result') + '</strong><span>Foundry outcome</span></div>'
+          + '<div class="demo-kpi"><strong>' + (f.pii_safe ? 'PII-safe' : 'Check') + '</strong><span>' + esc(piiStatus) + '</span></div>'
+          + '</div>';
+
+        html += '<div class="demo-compare">'
+          + '<div class="demo-compare-col demo-col-native">'
+            + '<div class="demo-col-head"><h3>Native PHP</h3><span class="demo-tag demo-tag-warn">Silent risk</span></div>'
+            + '<p class="muted-note">Call: <code>' + esc(d.native.expression) + '</code></p>'
+            + '<p class="demo-result-val">' + esc(d.native.result) + '</p>'
+            + '<p class="muted-note"><strong>Why it bites in production:</strong> ' + esc(d.native.pitfall) + '</p>'
+          + '</div>'
+          + '<div class="demo-compare-col demo-col-foundry">'
+            + '<div class="demo-col-head"><h3>Foundry</h3><span class="demo-tag demo-tag-ok">Fail-fast</span></div>'
+            + fBody
+          + '</div>'
+          + '</div>';
+
+        if (expectText) {
+          html += '<div class="callout"><p><strong>What to expect:</strong> ' + esc(expectText) + '</p></div>';
+        }
+        html += renderFooterMeta(d);
+        outFl.innerHTML = html;
       })
       .catch(function (err) { setError(outFl, err); });
   }
@@ -287,7 +382,17 @@
           document.getElementById('ro-iban').value = d.company.iban;
           document.getElementById('ro-phone').value = d.person.phone;
           document.getElementById('ro-email').value = d.person.email;
-          outRoVal.innerHTML = '<div class="callout callout-tip"><p><strong>' + esc(d.person.name) + '</strong> (' + esc(d.person.sex) + ', born ' + esc(d.person.birthDate) + ', age ' + esc(d.person.age) + ') · ' + esc(d.company.name) + ' · Masked IBAN: <code>' + esc(d.company.masked_iban) + '</code></p><p class="muted-note">' + esc(d.person.address) + '</p></div>' + renderFooterMeta(d);
+          var html = '<div class="callout callout-tip"><p><strong>Generated deterministic test profile (seed ' + esc(d.seed) + ')</strong> — values were copied into the validator above. Try altering any single digit in CNP, CUI or IBAN and click <strong>Validate</strong> to see Foundry catch the checksum error.</p></div>'
+            + '<div class="table-wrap"><table><thead><tr><th>Attribute</th><th>Generated Value</th></tr></thead><tbody>'
+            + '<tr><td>Person</td><td><strong>' + esc(d.person.name) + '</strong> (' + esc(d.person.sex) + ', born ' + esc(d.person.birthDate) + ', age ' + esc(d.person.age) + ', county <code>' + esc(d.person.county_code) + '</code>)</td></tr>'
+            + '<tr><td>CNP (valid checksum)</td><td><code>' + esc(d.person.cnp) + '</code></td></tr>'
+            + '<tr><td>Company &amp; CUI</td><td>' + esc(d.company.name) + ' · <code>RO' + esc(d.company.cui) + '</code></td></tr>'
+            + '<tr><td>IBAN (masked preview)</td><td><code>' + esc(d.company.masked_iban) + '</code></td></tr>'
+            + '<tr><td>Normalized phone</td><td><code>' + esc(d.person.normalized_phone) + '</code></td></tr>'
+            + '<tr><td>Address</td><td>' + esc(d.person.address) + '</td></tr>'
+            + '</tbody></table></div>'
+            + renderFooterMeta(d);
+          outRoVal.innerHTML = html;
         })
         .catch(function (err) { setError(outRoVal, err); });
     });
@@ -306,24 +411,52 @@
         email: document.getElementById('ro-email').value
       }).then(function (d) {
         renderClasses('romania', d.classes);
-        var html = '<p><span class="demo-tag ' + (d.passes ? 'demo-tag-ok' : 'demo-tag-warn') + '">' + (d.passes ? 'All fields valid' : 'Validation failed') + '</span></p>';
-        if (d.cnp_info) {
-          html += '<p><strong>CNP decoded:</strong> ' + esc(d.cnp_info.sex) + ' · born ' + esc(d.cnp_info.birthDate) + ' (age ' + esc(d.cnp_info.age) + ') · county code <code>' + esc(d.cnp_info.county) + '</code></p>';
-        } else if (d.cnp_error) {
-          html += '<p><strong>CNP error (no PII leaked):</strong> <code>' + esc(d.cnp_error) + '</code></p>';
-        }
-        if (d.normalized_phone) {
-          html += '<p><strong>Normalized phone:</strong> <code>' + esc(d.normalized_phone) + '</code> · <strong>Masked IBAN:</strong> <code>' + esc(d.masked.iban) + '</code></p>';
-        }
-        var errKeys = Object.keys(d.errors || {});
-        if (errKeys.length) {
-          html += '<ul>';
-          errKeys.forEach(function (k) {
-            html += '<li><code>' + esc(k) + '</code> (' + esc((d.codes && d.codes[k]) || '') + '): ' + esc(d.errors[k]) + '</li>';
-          });
-          html += '</ul>';
-        }
-        html += renderFooterMeta(d);
+        var errs = d.errors || {};
+        var codes = d.codes || {};
+        var checks = d.checks || {};
+
+        var banner = d.passes
+          ? '<div class="callout callout-tip"><p><span class="demo-tag demo-tag-ok">All 5 fields valid</span> Every Romanian identifier passed checksum/format rules and PII fields were safely masked.</p></div>'
+          : '<div class="callout callout-warning"><p><span class="demo-tag demo-tag-warn">Validation failed</span> Foundry rejected invalid field(s) with stable error codes and without leaking raw sensitive values.</p></div>';
+
+        var rows = [
+          {
+            field: 'cnp',
+            ok: !!checks.cnp && !errs.cnp,
+            info: d.cnp_info
+              ? esc(d.cnp_info.sex) + ' · born ' + esc(d.cnp_info.birthDate) + ' (age ' + esc(d.cnp_info.age) + ') · county <code>' + esc(d.cnp_info.county) + '</code> · masked: <code>' + esc(d.masked.cnp) + '</code>'
+              : '<code>' + esc(d.cnp_error || errs.cnp || 'Invalid CNP') + '</code>'
+          },
+          {
+            field: 'cui',
+            ok: !!checks.cui && !errs.cui,
+            info: (!errs.cui && checks.cui) ? 'Valid Romanian fiscal code (checksum verified)' : '<code>' + esc(errs.cui || 'Invalid CUI/CIF') + '</code>'
+          },
+          {
+            field: 'iban',
+            ok: !!checks.iban && !errs.iban,
+            info: (!errs.iban && checks.iban) ? 'Valid MOD-97 checksum · masked: <code>' + esc(d.masked.iban) + '</code>' : '<code>' + esc(errs.iban || 'Invalid IBAN') + '</code>'
+          },
+          {
+            field: 'phone',
+            ok: !!checks.phone && !errs.phone,
+            info: d.normalized_phone ? 'Normalized E.164: <code>' + esc(d.normalized_phone) + '</code>' : '<code>' + esc(errs.phone || 'Invalid Romanian phone') + '</code>'
+          },
+          {
+            field: 'email',
+            ok: !errs.email,
+            info: !errs.email ? 'Valid email · masked: <code>' + esc(d.masked.email) + '</code>' : '<code>' + esc(errs.email) + '</code>'
+          }
+        ];
+
+        var html = banner + '<div class="table-wrap"><table><thead><tr><th>Field</th><th>Status</th><th>Rule / Decoded Output</th></tr></thead><tbody>';
+        rows.forEach(function (r) {
+          var st = r.ok
+            ? '<span class="demo-tag demo-tag-ok">Valid</span>'
+            : '<span class="demo-tag demo-tag-warn">' + esc(codes[r.field] || 'Invalid') + '</span>';
+          html += '<tr><td><code>' + esc(r.field) + '</code></td><td>' + st + '</td><td>' + r.info + '</td></tr>';
+        });
+        html += '</tbody></table></div>' + renderFooterMeta(d);
         outRoVal.innerHTML = html;
       }).catch(function (err) { setError(outRoVal, err); });
     });
@@ -338,20 +471,23 @@
       days: Number(document.getElementById('ro-days').value || 15)
     }).then(function (d) {
       if (!d.ok) {
-        outRoWork.innerHTML = '<div class="callout callout-warning"><p><code>' + esc(d.error) + '</code></p></div>' + renderFooterMeta(d);
+        outRoWork.innerHTML = '<div class="callout callout-warning"><p><strong>Invalid date rejected by Date::parse():</strong> <code>' + esc(d.error) + '</code></p></div>' + renderFooterMeta(d);
         return;
       }
       var html = '<div class="demo-kpi-grid demo-kpi-2">'
-        + '<div class="demo-kpi"><strong>' + esc(d.deadline_ro) + '</strong><span>' + esc(d.deadline) + '</span></div>'
-        + '<div class="demo-kpi"><strong>' + esc(d.calendar_days) + ' calendar days</strong><span>' + esc(d.working_days) + ' working · ' + esc(d.weekends_skipped) + ' weekend · ' + esc(d.holidays_skipped.length) + ' holiday(s)</span></div>'
-        + '</div>';
-      html += '<p class="muted-note">Orthodox Easter: <strong>' + esc(d.orthodox_easter) + '</strong> (' + esc(d.total_holidays_in_year) + ' statutory holidays in year)</p>';
+        + '<div class="demo-kpi"><strong>' + esc(d.deadline_ro) + '</strong><span>Deadline: ' + esc(d.deadline) + '</span></div>'
+        + '<div class="demo-kpi"><strong>' + esc(d.calendar_days) + ' calendar days</strong><span>' + esc(d.working_days) + ' working + ' + esc(d.weekends_skipped) + ' weekend + ' + esc(d.holidays_skipped.length) + ' holiday(s)</span></div>'
+        + '</div>'
+        + '<p class="muted-note">From <strong>' + esc(d.start) + '</strong> + <strong>' + esc(d.working_days) + ' working days</strong> · Orthodox Easter: <strong>' + esc(d.orthodox_easter) + '</strong> (' + esc(d.total_holidays_in_year) + ' statutory holidays in year).</p>';
       if (d.holidays_skipped.length) {
-        html += '<ul>';
+        html += '<h4>Statutory holidays automatically skipped (Labor Code art. 139)</h4>'
+          + '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Holiday</th><th>Falls on</th></tr></thead><tbody>';
         d.holidays_skipped.forEach(function (h) {
-          html += '<li><strong>' + esc(h.date) + '</strong> — ' + esc(h.name) + '</li>';
+          html += '<tr><td><strong>' + esc(h.date) + '</strong></td><td>' + esc(h.name) + '</td><td>' + (h.weekend ? 'Weekend' : 'Weekday (skipped)') + '</td></tr>';
         });
-        html += '</ul>';
+        html += '</tbody></table></div>';
+      } else {
+        html += '<div class="callout"><p>No statutory Romanian public holidays fell in this interval — only weekends (' + esc(d.weekends_skipped) + ' days) were skipped. Try starting around <code>08.04.2026</code> (Easter) or <code>28.11.2026</code> (St. Andrew / Dec 1).</p></div>';
       }
       html += renderFooterMeta(d);
       outRoWork.innerHTML = html;
@@ -366,12 +502,28 @@
     postJson('/demo/api/security', { sub: sub, mode: mode })
       .then(function (d) {
         renderClasses('security', d.classes);
+        var expectKey = d.sub + ':' + d.mode;
+        var expectNote = SEC_EXPECT[expectKey] || '';
         var badge = d.blocked
           ? '<span class="demo-tag demo-tag-ok">Attack blocked / sanitized</span>'
           : '<span class="demo-tag demo-tag-ok">Verified securely</span>';
-        var html = '<p>' + badge + ' ' + esc(d.summary) + '</p>'
-          + '<div class="codeblock"><pre><code>' + esc(JSON.stringify(d.details, null, 2)) + '</code></pre></div>'
-          + renderFooterMeta(d);
+
+        var html = '<div class="callout callout-tip"><p>' + badge + ' <strong>' + esc(d.summary) + '</strong></p>'
+          + (expectNote ? '<p class="muted-note">' + esc(expectNote) + '</p>' : '')
+          + '</div>';
+
+        var details = d.details || {};
+        var keys = Object.keys(details);
+        if (keys.length) {
+          html += '<div class="table-wrap"><table><thead><tr><th>Check / Evidence</th><th>Observed Result</th></tr></thead><tbody>';
+          keys.forEach(function (k) {
+            var label = DETAIL_LABELS[k] || k;
+            html += '<tr><td><strong>' + esc(label) + '</strong></td><td>' + formatDetailValue(k, details[k]) + '</td></tr>';
+          });
+          html += '</tbody></table></div>';
+        }
+
+        html += renderFooterMeta(d);
         outSec.innerHTML = html;
       })
       .catch(function (err) { setError(outSec, err); });
@@ -399,17 +551,41 @@
       page: 1
     }).then(function (d) {
       renderClasses('pipeline', d.classes);
-      var html = '';
+      var html = '<div class="demo-kpi-grid demo-kpi-3">'
+        + '<div class="demo-kpi"><strong>' + esc(d.pagination.total) + ' clients</strong><span>Showing page ' + esc(d.pagination.page) + ' of ' + esc(d.pagination.pages) + ' (' + esc(d.items.length) + ' rows)</span></div>'
+        + '<div class="demo-kpi"><strong>' + esc(d.query.effective_sort + ' ' + d.query.effective_order.toUpperCase()) + '</strong><span>Effective ORDER BY</span></div>'
+        + '<div class="demo-kpi"><strong>' + (d.query.sort_rejected ? 'SQLi Blocked' : 'Whitelisted') + '</strong><span>' + (d.query.sort_rejected ? 'Fell back safely to default sort' : 'Column verified by Paginator') + '</span></div>'
+        + '</div>';
+
       if (d.query.sort_rejected) {
-        html += '<div class="callout callout-tip"><p><strong>SQL injection sort blocked:</strong> requested <code>' + esc(d.query.requested_sort) + '</code> was rejected by Paginator whitelist; fell back safely to <code>' + esc(d.query.effective_sort) + ' ' + esc(d.query.effective_order.toUpperCase()) + '</code>.</p></div>';
+        html += '<div class="callout callout-tip"><p><span class="demo-tag demo-tag-ok">Injection neutralized</span> Requested sort <code>' + esc(d.query.requested_sort) + '</code> is not in the developer whitelist (<code>name</code>, <code>city</code>, <code>balance</code>), so <code>Paginator</code> ignored it and used <code>' + esc(d.query.effective_sort) + ' ' + esc(d.query.effective_order.toUpperCase()) + '</code>.</p></div>';
       }
-      html += '<p class="muted-note">Generated SQL: <code>' + esc(d.query.sql) + '</code> · Matching rows: <strong>' + esc(d.pagination.total) + '</strong></p>';
-      html += '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>City</th><th>Balance</th></tr></thead><tbody>';
-      d.items.forEach(function (row) {
-        html += '<tr><td>' + esc(row.id) + '</td><td>' + esc(row.name) + '</td><td><code>' + esc(row.email) + '</code></td><td>' + esc(row.city) + '</td><td>' + esc(row.balance) + '</td></tr>';
-      });
-      html += '</tbody></table></div>';
-      html += '<details class="demo-code-details"><summary>FormBuilder rules derived automatically from SQLite PRAGMA table_info</summary><div class="codeblock"><pre><code>' + esc(JSON.stringify(d.form_builder.rules, null, 2)) + '</code></pre></div></details>';
+
+      var paramsText = (d.query.params && d.query.params.length) ? JSON.stringify(d.query.params) : '[] (no search filter)';
+      html += '<p class="muted-note"><strong>Parameterized SQL:</strong> <code>' + esc(d.query.sql) + '</code> · <strong>Bound params:</strong> <code>' + esc(paramsText) + '</code></p>';
+
+      if (d.items.length) {
+        html += '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>City</th><th>Balance</th></tr></thead><tbody>';
+        d.items.forEach(function (row) {
+          html += '<tr><td>' + esc(row.id) + '</td><td><strong>' + esc(row.name) + '</strong></td><td><code>' + esc(row.email) + '</code></td><td>' + esc(row.city) + '</td><td>' + esc(row.balance) + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      } else {
+        html += '<div class="callout"><p>No clients matched your search filter — try clearing the search box or searching for a Romanian city (e.g. <code>Sibiu</code> or <code>Cluj</code>).</p></div>';
+      }
+
+      if (d.form_builder && d.form_builder.fields) {
+        var rulesMap = d.form_builder.rules || {};
+        html += '<details class="demo-code-details"><summary>FormBuilder: HTML fields &amp; Validator rules auto-derived from SQLite schema (' + esc(d.form_builder.fields.length) + ' fields)</summary>'
+          + '<p class="muted-note">Read directly from <code>PRAGMA table_info(clients)</code> — zero ORM models or manual boilerplate needed.</p>'
+          + '<div class="table-wrap"><table><thead><tr><th>Column</th><th>Input type</th><th>Required</th><th>Auto-generated Validator rules</th></tr></thead><tbody>';
+        d.form_builder.fields.forEach(function (fld) {
+          var r = rulesMap[fld.name] || [];
+          html += '<tr><td><code>' + esc(fld.name) + '</code></td><td><code>' + esc(fld.type) + '</code></td><td>' + (fld.required ? 'Yes' : 'No') + '</td><td><code>' + esc(Array.isArray(r) ? r.join('|') : String(r)) + '</code></td></tr>';
+        });
+        html += '</tbody></table></div></details>';
+      }
+
       html += renderFooterMeta(d);
       outPipe.innerHTML = html;
     }).catch(function (err) { setError(outPipe, err); });
@@ -419,14 +595,20 @@
   var outBot = document.getElementById('out-pipe-bot');
   document.querySelectorAll('[data-bot-mode]').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-bot-mode]').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
       setLoading(outBot, 'Checking BotDetection…');
       postJson('/demo/api/pipeline', { action: 'bot', mode: btn.getAttribute('data-bot-mode') })
         .then(function (d) {
+          var calloutCls = d.blocked ? 'callout callout-warning' : 'callout callout-tip';
           var badge = d.blocked
             ? '<span class="demo-tag demo-tag-warn">Blocked (' + esc(d.reason) + ')</span>'
             : '<span class="demo-tag demo-tag-ok">Allowed (human)</span>';
-          outBot.innerHTML = '<p>' + badge + ' ' + esc(d.description) + '</p>'
-            + (d.exception ? '<p><code>' + esc(d.exception) + '</code></p>' : '')
+          var expect = d.blocked
+            ? 'In a real POST handler, BotDetection::check() throws before any database write or email is sent — zero third-party CAPTCHA needed.'
+            : 'Submission took >= 3s, the honeypot field stayed empty, and the HMAC timestamp signature matched.';
+          outBot.innerHTML = '<div class="' + calloutCls + '"><p>' + badge + ' <strong>' + esc(d.description) + '</strong></p><p class="muted-note">' + esc(expect) + '</p></div>'
+            + (d.exception ? '<p><strong>Exception:</strong> <code>' + esc(d.exception) + '</code></p>' : '')
             + renderFooterMeta(d);
         })
         .catch(function (err) { setError(outBot, err); });
@@ -437,11 +619,24 @@
   function runRl(reset) {
     postJson('/demo/api/pipeline', { action: 'ratelimit', reset: !!reset })
       .then(function (d) {
-        var badge = d.allowed
-          ? '<span class="demo-tag demo-tag-ok">Allowed (' + esc(d.attempts) + '/' + esc(d.max_attempts) + ')</span>'
-          : '<span class="demo-tag demo-tag-warn">Blocked (429 · retry in ' + esc(d.retry_after) + 's)</span>';
-        outRl.innerHTML = '<p>' + badge + ' Remaining: <strong>' + esc(d.remaining) + '</strong> / ' + esc(d.max_attempts) + ' per ' + esc(d.decay_seconds) + 's</p>'
-          + (d.exception ? '<p><code>' + esc(d.exception) + '</code></p>' : '')
+        var pips = '<div class="rl-bar" aria-label="Rate limit quota">';
+        for (var i = 1; i <= d.max_attempts; i++) {
+          var cls = 'rl-pip';
+          if (!d.allowed) { cls += ' is-blocked'; }
+          else if (i <= d.attempts) { cls += ' is-used'; }
+          pips += '<span class="' + cls + '"></span>';
+        }
+        pips += '</div>';
+
+        var calloutCls = d.allowed ? 'callout callout-tip' : 'callout callout-warning';
+        var title = d.reset
+          ? '<span class="demo-tag demo-tag-ok">Counter reset</span> Quota cleared back to 0/' + esc(d.max_attempts) + '.'
+          : d.allowed
+            ? '<span class="demo-tag demo-tag-ok">HTTP 200 · Allowed</span> Hit <strong>' + esc(d.attempts) + '</strong> of <strong>' + esc(d.max_attempts) + '</strong> — <strong>' + esc(d.remaining) + '</strong> remaining in the ' + esc(d.decay_seconds) + 's window.'
+            : '<span class="demo-tag demo-tag-warn">HTTP 429 · Throttled</span> Quota exceeded! Retry allowed in <strong>' + esc(d.retry_after) + 's</strong> (or click Reset counter).';
+
+        outRl.innerHTML = '<div class="' + calloutCls + '">' + pips + '<p>' + title + '</p></div>'
+          + (d.exception ? '<p><strong>Exception:</strong> <code>' + esc(d.exception) + '</code></p>' : '')
           + renderFooterMeta(d);
       })
       .catch(function (err) { setError(outRl, err); });
