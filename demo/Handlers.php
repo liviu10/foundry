@@ -585,6 +585,7 @@ final class Handlers
             'classes' => self::classRefs([...$result['classes'], 'Timer']),
             'blocked' => $result['blocked'],
             'summary' => $result['summary'],
+            'native' => $result['native'],
             'details' => $result['details'],
             'code' => $result['code'],
             'timing' => self::timingMeta($timing),
@@ -1091,7 +1092,12 @@ final class Handlers
         $ciphertext = Crypt::encrypt($plaintext, $keyOld, context: 'client.iban');
 
         if ($mode === 'rotate') {
-            $decrypted = Crypt::decrypt($ciphertext, [$keyNew, $keyOld], context: 'client.iban');
+            $decrypted = Crypt::decrypt($ciphertext, [$keyNew, $oldKey = $keyOld], context: 'client.iban');
+            $rawNewKey = random_bytes(32);
+            $rawOldKey = random_bytes(32);
+            $iv = random_bytes(16);
+            $nativeCt = openssl_encrypt($plaintext, 'aes-256-cbc', $rawOldKey, OPENSSL_RAW_DATA, $iv);
+            $nativeWithNewKey = @openssl_decrypt((string) $nativeCt, 'aes-256-cbc', $rawNewKey, OPENSSL_RAW_DATA, $iv);
 
             return [
                 'sub' => 'crypt',
@@ -1099,6 +1105,11 @@ final class Handlers
                 'classes' => ['Crypt'],
                 'blocked' => false,
                 'summary' => 'Key rotation succeeded: ciphertext encrypted with previous key decrypted seamlessly via [$newKey, $oldKey].',
+                'native' => [
+                    'call' => "openssl_decrypt(\$ct, 'aes-256-cbc', \$newKey, OPENSSL_RAW_DATA, \$iv)",
+                    'outcome' => $nativeWithNewKey === false ? 'false (all old rows instantly unreadable!)' : 'corrupted garbage bytes',
+                    'cost' => 'Rotating a single hardcoded APP_KEY breaks every existing encrypted row unless you orchestrate downtime migrations — so teams often never rotate leaked keys.',
+                ],
                 'details' => [
                     'ciphertext_preview' => substr($ciphertext, 0, 44).'...',
                     'decrypted' => $decrypted,
@@ -1109,6 +1120,11 @@ final class Handlers
         }
 
         if ($mode === 'context_swap') {
+            $rawKey = random_bytes(32);
+            $iv = random_bytes(16);
+            $nativeCt = openssl_encrypt($plaintext, 'aes-256-cbc', $rawKey, OPENSSL_RAW_DATA, $iv);
+            $nativeSwapped = openssl_decrypt((string) $nativeCt, 'aes-256-cbc', $rawKey, OPENSSL_RAW_DATA, $iv);
+
             try {
                 Crypt::decrypt($ciphertext, $keyOld, context: 'client.cnp');
                 $msg = 'Unexpected success';
@@ -1122,6 +1138,11 @@ final class Handlers
                 'classes' => ['Crypt'],
                 'blocked' => true,
                 'summary' => 'Context-swap attack blocked: ciphertext bound to "client.iban" cannot be decrypted under "client.cnp".',
+                'native' => [
+                    'call' => "openssl_decrypt(\$ibanCiphertextMovedToCnpCol, 'aes-256-cbc', \$key, ...)",
+                    'outcome' => 'Silently decrypted: '.(string) $nativeSwapped.' (accepted in wrong column!)',
+                    'cost' => 'Without AAD context binding, an attacker or bug moving ciphertext between DB columns/users decrypts it cleanly (confused-deputy vulnerability).',
+                ],
                 'details' => [
                     'encrypt_context' => 'client.iban',
                     'decrypt_context' => 'client.cnp',
@@ -1132,6 +1153,21 @@ final class Handlers
         }
 
         // Default: tamper ciphertext (flip 1 character)
+        $rawKey = random_bytes(32);
+        $iv = random_bytes(16);
+        $nativeCt = (string) openssl_encrypt($plaintext, 'aes-256-cbc', $rawKey, OPENSSL_RAW_DATA, $iv);
+        // Flip 1 bit in the first block (CBC malleability: corrupts block 1 & flips bit in block 2 while passing PKCS#7 padding!)
+        $nativeTampered = $nativeCt;
+        $nativeTampered[0] = chr(ord($nativeTampered[0]) ^ 0x01);
+        $nativeDecrypted = @openssl_decrypt($nativeTampered, 'aes-256-cbc', $rawKey, OPENSSL_RAW_DATA, $iv);
+        $safeTail = is_string($nativeDecrypted)
+            ? preg_replace('/[^\x20-\x7E]/', '?', substr($nativeDecrypted, -8))
+            : null;
+        $origTail = substr($plaintext, -8);
+        $nativePreview = is_string($nativeDecrypted)
+            ? "Silently returned corrupted plaintext (".strlen($nativeDecrypted)." bytes, tail silently altered '{$origTail}' -> '{$safeTail}') — NO exception!"
+            : 'false (no exception; vulnerable to padding-oracle probing)';
+
         $last = substr($ciphertext, -1);
         $tampered = substr($ciphertext, 0, -1).($last === 'A' ? 'B' : 'A');
         try {
@@ -1147,6 +1183,11 @@ final class Handlers
             'classes' => ['Crypt'],
             'blocked' => true,
             'summary' => 'AES-256-GCM authentication tag rejected a 1-character modification in the ciphertext.',
+            'native' => [
+                'call' => "openssl_decrypt(\$tamperedCbc, 'aes-256-cbc', \$key, OPENSSL_RAW_DATA, \$iv)",
+                'outcome' => $nativePreview,
+                'cost' => 'Naive AES-CBC without HMAC has no integrity check: attackers can flip bits in decrypted amounts/IBANs or run padding-oracle attacks to recover plaintext.',
+            ],
             'details' => [
                 'original_tail' => '...'.substr($ciphertext, -12),
                 'tampered_tail' => '...'.substr($tampered, -12),
@@ -1172,6 +1213,11 @@ final class Handlers
                 'classes' => ['Token'],
                 'blocked' => false,
                 'summary' => 'Valid HS256 JWT verified in constant time with mandatory expiration.',
+                'native' => [
+                    'call' => "\$sig === hash_hmac('sha256', \$data, \$secret)",
+                    'outcome' => 'Works, but non-constant-time === comparison leaks signature bytes via timing and forgets exp/nbf checks.',
+                    'cost' => 'Hand-rolled JWT verification routinely misses hash_equals(), exp enforcement, and algorithm pinning.',
+                ],
                 'details' => [
                     'token_preview' => substr($jwt, 0, 48).'...',
                     'claims' => $claims,
@@ -1194,6 +1240,11 @@ final class Handlers
                 'classes' => ['Token'],
                 'blocked' => true,
                 'summary' => 'Expired JWT rejected automatically (exp is mandatory in Token::sign).',
+                'native' => [
+                    'call' => "hash_equals(hash_hmac('sha256', \$payload, \$secret), \$sig)",
+                    'outcome' => 'Returns TRUE forever — signature is still valid 6 minutes (or 6 years!) later.',
+                    'cost' => 'Leaked password-reset links, magic logins, or webhook tokens remain exploitable indefinitely without enforced expiration.',
+                ],
                 'details' => ['ttl_seconds' => 300, 'verified_after_seconds' => 360, 'exception' => $msg],
                 'code' => "Token::verify(\$jwt, \$secret, now: \$issuedAt + 360); // throws!",
             ];
@@ -1202,7 +1253,9 @@ final class Handlers
         // Default: alg:none downgrade attack
         $parts = explode('.', $jwt);
         $fakeHeader = rtrim(strtr(base64_encode('{"alg":"none","typ":"JWT"}'), '+/', '-_'), '=');
-        $forged = $fakeHeader.'.'.$parts[1].'.';
+        $fakePayload = rtrim(strtr(base64_encode('{"sub":42,"role":"admin"}'), '+/', '-_'), '=');
+        $forged = $fakeHeader.'.'.$fakePayload.'.';
+        $naiveDecoded = json_decode((string) base64_decode(strtr($fakePayload, '-_', '+/')), true);
         try {
             Token::verify($forged, $secret, now: $now + 5);
             $msg = 'Unexpected success';
@@ -1216,11 +1269,16 @@ final class Handlers
             'classes' => ['Token'],
             'blocked' => true,
             'summary' => 'Classic JWT "alg: none" signature-bypass attack rejected immediately.',
+            'native' => [
+                'call' => "if (\$hdr['alg'] === 'none') return json_decode(base64_decode(\$parts[1]), true);",
+                'outcome' => 'Silently accepted forged admin claims: '.json_encode($naiveDecoded).' with EMPTY signature!',
+                'cost' => 'Trusting the attacker-controlled JWT header algorithm allows full authentication bypass / privilege escalation to admin.',
+            ],
             'details' => [
                 'forged_header' => '{"alg":"none","typ":"JWT"}',
                 'exception' => $msg,
             ],
-            'code' => "// Replace JWT header with alg:none and strip signature\nToken::verify(\$forgedJwt, \$secret); // throws!",
+            'code' => "// Replace JWT header with alg:none, escalate role to admin, strip signature\nToken::verify(\$forgedJwt, \$secret); // throws!",
         ];
     }
 
@@ -1245,7 +1303,20 @@ final class Handlers
                     XSD);
 
                 $sensitiveCnp = '1960101123456-INVALID';
-                $doc = Xml::document("<Invoice><CustomerId>{$sensitiveCnp}</CustomerId></Invoice>");
+                $xml = "<Invoice><CustomerId>{$sensitiveCnp}</CustomerId></Invoice>";
+
+                // Native libxml error output (leaks the raw CNP directly into logs!)
+                $prev = libxml_use_internal_errors(true);
+                libxml_clear_errors();
+                $nativeDoc = new \DOMDocument;
+                $nativeDoc->loadXML($xml);
+                $nativeDoc->schemaValidate($xsdPath);
+                $nativeErrors = libxml_get_errors();
+                $nativeRawMsg = isset($nativeErrors[0]) ? trim($nativeErrors[0]->message) : 'Validation failed';
+                libxml_clear_errors();
+                libxml_use_internal_errors($prev);
+
+                $doc = Xml::document($xml);
                 $errors = Xml::schemaErrors($doc, $xsdPath);
 
                 return [
@@ -1254,6 +1325,11 @@ final class Handlers
                     'classes' => ['Xml'],
                     'blocked' => true,
                     'summary' => 'XSD validation failed and Foundry masked the sensitive document value from libxml errors.',
+                    'native' => [
+                        'call' => '$dom->schemaValidate($xsd); libxml_get_errors()[0]->message;',
+                        'outcome' => 'LEAKED PII verbatim: '.$nativeRawMsg,
+                        'cost' => 'Native libxml echoes the rejected XML value (CNP, IBAN, tax ID) straight into application logs, Sentry, and API responses — a direct GDPR violation.',
+                    ],
                     'details' => [
                         'submitted_value' => $sensitiveCnp,
                         'schema_errors' => $errors,
@@ -1280,6 +1356,11 @@ final class Handlers
             'classes' => ['Xml'],
             'blocked' => true,
             'summary' => 'XXE / Billion Laughs attack blocked: DOCTYPE declarations and network entity loading are disabled by default.',
+            'native' => [
+                'call' => '$dom->loadXML($xml, LIBXML_NOENT); // or simplexml_load_string()',
+                'outcome' => 'Parses DOCTYPE silently (returns DOMDocument, no exception); with LIBXML_NOENT it reads local files (/etc/passwd) or expands entity bombs.',
+                'cost' => 'XXE leads to arbitrary server file disclosure (.env, keys, /etc/passwd), SSRF, or instant DoS via Billion Laughs entity expansion.',
+            ],
             'details' => [
                 'payload' => '<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>...',
                 'exception' => $msg,
@@ -1299,13 +1380,16 @@ final class Handlers
                 ? $customMessage
                 : "Login failed for CNP 1900517420010\n[2026-12-28 00:00:00] demo.INFO Forged admin login";
 
-            $logger->warning($msg, [
+            $ctx = [
                 'password' => 'SuperSecret!2026',
                 'authorization' => 'Bearer eyJhbGciOiJIUzI1NiJ9.secret',
                 'api_token' => 'sk_live_987654321',
                 'user_id' => 42,
-            ]);
+            ];
 
+            $nativeLine = '[2026-12-28 12:00:00] demo.WARNING '.$msg.' '.json_encode($ctx);
+
+            $logger->warning($msg, $ctx);
             $written = trim((string) file_get_contents($logPath));
 
             return [
@@ -1314,6 +1398,11 @@ final class Handlers
                 'classes' => ['Log'],
                 'blocked' => true,
                 'summary' => 'Sensitive context keys, Bearer tokens, Romanian CNPs, and newline log-injection attempts were automatically redacted/escaped.',
+                'native' => [
+                    'call' => "error_log(\$msg . ' ' . json_encode(\$ctx)) // or file_put_contents()",
+                    'outcome' => 'Wrote 2 LINES (forged fake admin entry!) + leaked password, Bearer token, API key & CNP in plain text: '.$nativeLine,
+                    'cost' => 'Plain-text passwords/tokens/CNPs land in log aggregators and backups (credential leak + GDPR breach), while raw newlines let attackers forge audit trail entries.',
+                ],
                 'details' => [
                     'raw_line_count' => substr_count($written, "\n") + 1,
                     'sanitized_log_line' => $written,
@@ -1348,6 +1437,10 @@ final class Handlers
             $za->addFromString('../../etc/evil.txt', 'pwned');
             $za->close();
 
+            // Classic PHP ZipArchive::open() truthy-int bug demonstration on missing file
+            $brokenZip = new ZipArchive;
+            $openReturn = $brokenZip->open($tmpDir.'/does-not-exist.zip');
+
             try {
                 Zip::extract($zipPath, $extractDir, maxBytes: 1024 * 1024, maxEntries: 50);
                 $msg = 'Unexpected success';
@@ -1363,6 +1456,11 @@ final class Handlers
                 'classes' => ['Zip'],
                 'blocked' => true,
                 'summary' => 'Zip-slip path traversal ("../../etc/evil.txt") detected before extraction; 0 files written to disk.',
+                'native' => [
+                    'call' => 'if ($zip->open($path)) { $zip->extractTo($dir); }',
+                    'outcome' => 'Double trap: (1) on missing/corrupt ZIP, open() returns int '.var_export($openReturn, true).' which is TRUTHY in PHP! (2) extractTo() does not reject zip-bombs, symlinks, or unsafe paths before writing partial files.',
+                    'cost' => 'Zip-slip overwrites webroot/config files (RCE), zip-bombs exhaust server disk/RAM, and if ($zip->open(...)) silently enters the success branch on failure.',
+                ],
                 'details' => [
                     'archive_entries' => ['safe.txt', '../../etc/evil.txt'],
                     'files_written_to_disk' => count($filesWritten),

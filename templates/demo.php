@@ -255,8 +255,8 @@ INV-0003;Maria Stan;20.04.2026;499.00;PENDING;=HYPERLINK("https://evil.test","Cl
   <section class="demo-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-demo-panel="security" hidden>
     <header class="demo-panel-head">
       <div>
-        <h2>Security &amp; Defense-in-Depth Sandbox</h2>
-        <p>Launch real simulated attacks against Foundry's hardened primitives — AES-256-GCM tampering &amp; context-swap, JWT <code>alg: none</code> downgrade, XML XXE &amp; libxml PII masking, log injection + redaction, and ZIP-slip path traversal.</p>
+        <h2>Security Sandbox — Native PHP Traps vs. Foundry</h2>
+        <p>Launch real simulated attacks side-by-side: see what naive native PHP silently allows (corrupted AES-CBC plaintext, context-swap, JWT <code>alg: none</code> admin escalation, XXE, libxml PII leaks, plain-text log forging, and <code>ZipArchive::open()</code> truthy errors) versus Foundry's hardened-by-default defenses.</p>
       </div>
       <div class="demo-classes" data-classes-for="security">
         <span class="demo-classes-label">Classes used</span>

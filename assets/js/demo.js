@@ -495,7 +495,7 @@
   }
   if (formRoWork) { formRoWork.addEventListener('submit', runRoWorkdays); }
 
-  // ---- Demo 4: Security Sandbox
+  // ---- Demo 4: Security Sandbox (Native PHP vs. Foundry)
   var outSec = document.getElementById('out-security');
   function runSecurity(sub, mode) {
     setLoading(outSec, 'Executing security test (' + sub + ' / ' + mode + ')…');
@@ -508,14 +508,40 @@
           ? '<span class="demo-tag demo-tag-ok">Attack blocked / sanitized</span>'
           : '<span class="demo-tag demo-tag-ok">Verified securely</span>';
 
-        var html = '<div class="callout callout-tip"><p>' + badge + ' <strong>' + esc(d.summary) + '</strong></p>'
-          + (expectNote ? '<p class="muted-note">' + esc(expectNote) + '</p>' : '')
-          + '</div>';
+        var html = '';
+        if (d.native) {
+          var fOutcome = (d.details && d.details.exception)
+            ? d.details.exception
+            : (d.details && d.details.sanitized_log_line)
+              ? d.details.sanitized_log_line
+              : (d.details && d.details.decrypted)
+                ? 'Decrypted cleanly: ' + d.details.decrypted
+                : d.summary;
+
+          html += '<div class="demo-compare">'
+            + '<div class="demo-compare-col demo-col-native">'
+              + '<div class="demo-col-head"><h3>Native PHP (typical trap)</h3><span class="demo-tag demo-tag-warn">Vulnerability / Leak</span></div>'
+              + '<p class="muted-note">Call: <code>' + esc(d.native.call) + '</code></p>'
+              + '<p class="demo-result-val">' + esc(d.native.outcome) + '</p>'
+              + '<p class="muted-note"><strong>What it costs you:</strong> ' + esc(d.native.cost) + '</p>'
+            + '</div>'
+            + '<div class="demo-compare-col demo-col-foundry">'
+              + '<div class="demo-col-head"><h3>Foundry (hardened by default)</h3>' + badge + '</div>'
+              + '<p><strong>' + esc(d.summary) + '</strong></p>'
+              + '<p class="demo-result-val">' + esc(fOutcome) + '</p>'
+              + (expectNote ? '<p class="muted-note">' + esc(expectNote) + '</p>' : '')
+            + '</div>'
+            + '</div>';
+        } else {
+          html += '<div class="callout callout-tip"><p>' + badge + ' <strong>' + esc(d.summary) + '</strong></p>'
+            + (expectNote ? '<p class="muted-note">' + esc(expectNote) + '</p>' : '')
+            + '</div>';
+        }
 
         var details = d.details || {};
         var keys = Object.keys(details);
         if (keys.length) {
-          html += '<div class="table-wrap"><table><thead><tr><th>Check / Evidence</th><th>Observed Result</th></tr></thead><tbody>';
+          html += '<h4>Evidence &amp; verification details</h4><div class="table-wrap"><table><thead><tr><th>Check / Evidence</th><th>Observed Result</th></tr></thead><tbody>';
           keys.forEach(function (k) {
             var label = DETAIL_LABELS[k] || k;
             html += '<tr><td><strong>' + esc(label) + '</strong></td><td>' + formatDetailValue(k, details[k]) + '</td></tr>';

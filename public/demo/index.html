@@ -32,7 +32,7 @@
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script src="/assets/js/demo.js?v=ad77e01e27" defer></script>
+<script src="/assets/js/demo.js?v=c9a834dcd5" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Foundry PHP Live Demo","description":"Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…","url":"https://foundry.insightdevhub.ro/demo/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Live Demo","item":"https://foundry.insightdevhub.ro/demo/"}]}</script>
 </head>
@@ -333,8 +333,8 @@ INV-0003;Maria Stan;20.04.2026;499.00;PENDING;=HYPERLINK("https://evil.test","Cl
   <section class="demo-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-demo-panel="security" hidden>
     <header class="demo-panel-head">
       <div>
-        <h2>Security &amp; Defense-in-Depth Sandbox</h2>
-        <p>Launch real simulated attacks against Foundry's hardened primitives — AES-256-GCM tampering &amp; context-swap, JWT <code>alg: none</code> downgrade, XML XXE &amp; libxml PII masking, log injection + redaction, and ZIP-slip path traversal.</p>
+        <h2>Security Sandbox — Native PHP Traps vs. Foundry</h2>
+        <p>Launch real simulated attacks side-by-side: see what naive native PHP silently allows (corrupted AES-CBC plaintext, context-swap, JWT <code>alg: none</code> admin escalation, XXE, libxml PII leaks, plain-text log forging, and <code>ZipArchive::open()</code> truthy errors) versus Foundry's hardened-by-default defenses.</p>
       </div>
       <div class="demo-classes" data-classes-for="security">
         <span class="demo-classes-label">Classes used</span>
