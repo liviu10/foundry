@@ -46,6 +46,7 @@ return [
     'Crypt' => 'AES-256-GCM encryption in PHP',
     'Token' => 'Secure random tokens and JWT',
     'Uuid' => 'RFC 9562 UUID v4 and v7 generator',
+    'Webhook' => 'HMAC webhook signing & verification',
     'Mailer' => 'SMTP email without libraries',
     'Request' => 'Typed HTTP request in PHP',
     'Response' => 'Immutable HTTP response object',

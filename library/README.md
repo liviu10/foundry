@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](composer.json)
 
-**Foundry** is a curated suite of 52 production-grade, single-file PHP utility classes designed for modern web applications. Any issue triggers an explicit, descriptive exception — never silent `false`, unexpected `null`, or an unhandled warning.
+**Foundry** is a curated suite of 53 production-grade, single-file PHP utility classes designed for modern web applications. Any issue triggers an explicit, descriptive exception — never silent `false`, unexpected `null`, or an unhandled warning.
 
 Each utility is **a single standalone file**: copy only what you need, with zero Composer vendor trees and zero third-party dependencies in production.
 
@@ -254,6 +254,7 @@ foreach (Csv::import($files, $schema, batchSize: 5000, cursor: $cursor) as $batc
 | `Crypt` | AES-256-GCM authenticated encryption with key rotation support and HMAC validation. |
 | `Token` | Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory `exp`. |
 | `Uuid` | RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion. |
+| `Webhook` | HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (`v1`), and GitHub/Shopify raw HMAC checks. |
 | `Mailer` | Native SMTP transport (TLS, proxy support), multipart HTML/plain-text, attachments. |
 
 ### Web & HTTP
