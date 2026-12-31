@@ -37,6 +37,7 @@ bearer          string       token for "Authorization: Bearer ..."
 proxy           string       e.g. 'http://proxy.example.com:8080'
 verifySsl       bool         default true
 caInfo          string       CA bundle file path (when PHP has no curl.cainfo configured)
+blockPrivateIps bool         default false; true = block SSRF to loopback/private/reserved IPs and pin DNS via CURLOPT_RESOLVE
 throwOnError    bool         default true; false = return non-2xx responses without throwing
 ```
 

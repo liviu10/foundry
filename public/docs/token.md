@@ -108,20 +108,22 @@ Throws:
 ### verify()
 
 ```php
-public static function verify(string $token, string $secret, int $leeway = 0, ?int $now = null): array
+public static function verify(string $token, string|array $secret, int $leeway = 0, ?int $now = null): array
 ```
 
 Verifies an HS256 JWT and returns its claims.
 
+Accepts either a single secret or a non-empty list of secrets (newest first) to support zero-downtime key rotation.
+
 Parameters:
 - `$token` (`string`, required): Received JWT.
-- `$secret` (`string`, required): Same secret as used in sign().
+- `$secret` (`string|list<string>`, required): Same secret as used in sign(), or a list of accepted secrets.
 - `$leeway` (`int`, default `0`): Tolerance in seconds for unsynchronized clocks between servers.
 - `$now` (`int|null`, default `null`): Current timestamp; null = current time. Useful in tests.
 
 Returns `array<array-key, mixed>`: Claims, including iat and exp.
 
 Throws:
-- `InvalidArgumentException`: On short secret or negative $leeway.
+- `InvalidArgumentException`: On empty/short secret or negative $leeway.
 - `UnexpectedValueException`: If the token is malformed, has an unsupported algorithm, an invalid signature, has expired, or is not yet valid.
 

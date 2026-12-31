@@ -39,6 +39,12 @@ require_once __DIR__.'/lib/Utilities/Request.php';
 use Foundry\Request;
 ```
 
+## Constants
+
+| Constant | Type | Value | Description |
+| --- | --- | --- | --- |
+| `DEFAULT_MAX_BODY_BYTES` | `int` | `10_485_760` | Default maximum request body size read from php://input (10 MB). |
+
 ## Methods
 
 ### __construct()
@@ -536,28 +542,39 @@ Throws:
 ### body()
 
 ```php
-public function body(): string
+public function body(?int $maxBytes = null): string
 ```
 
 Raw request body.
 
+When reading from `php://input`, enforces `$maxBytes` (default 10 MB) to prevent memory-exhaustion DoS on unbounded payloads.
+
+Parameters:
+- `$maxBytes` (`int|null`, default `null`): Maximum allowed body size in bytes (`null` = DEFAULT_MAX_BODY_BYTES on php://input).
+
 Returns `string`.
 
 Throws:
+- `InvalidArgumentException`: If `$maxBytes` is negative.
 - `RuntimeException`: If php://input cannot be read.
+- `UnexpectedValueException`: If the body exceeds `$maxBytes`.
 
 ### json()
 
 ```php
-public function json(): array
+public function json(?int $maxBytes = null): array
 ```
 
 Decoded JSON body. Must be a JSON object or array.
 
+Parameters:
+- `$maxBytes` (`int|null`, default `null`): Optional maximum allowed body size in bytes.
+
 Returns `array<array-key, mixed>`.
 
 Throws:
-- `UnexpectedValueException`: If body is empty, invalid JSON, or a scalar.
+- `InvalidArgumentException`: If `$maxBytes` is negative.
+- `UnexpectedValueException`: If body exceeds `$maxBytes`, is empty, invalid JSON, or a scalar.
 
 ### file()
 

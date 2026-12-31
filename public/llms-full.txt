@@ -17,9 +17,9 @@ Foundry is not installed with a package manager. Every class is a single, self-c
 
 The release archive contains the 53 classes as PHP 8.3 source files, in a single `foundry/` folder, published via [GitHub Releases](https://github.com/liviu10/foundry/releases).
 
-<p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">258 KB</span></p>
+<p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">261 KB</span></p>
 
-SHA-256 checksum: `3d5c78a55fb8030330578085e7b9d45304a22845839fa74d825cbbde6fb5bef6`
+SHA-256 checksum: `89ddb5cc148a58e56f721bc2881dcb8da0d08c3e974deb170c453c931271052f`
 
 Verify the archive after downloading it:
 
@@ -7538,6 +7538,7 @@ bearer          string       token for "Authorization: Bearer ..."
 proxy           string       e.g. 'http://proxy.example.com:8080'
 verifySsl       bool         default true
 caInfo          string       CA bundle file path (when PHP has no curl.cainfo configured)
+blockPrivateIps bool         default false; true = block SSRF to loopback/private/reserved IPs and pin DNS via CURLOPT_RESOLVE
 throwOnError    bool         default true; false = return non-2xx responses without throwing
 ```
 
@@ -8364,21 +8365,23 @@ Throws:
 ### verify()
 
 ```php
-public static function verify(string $token, string $secret, int $leeway = 0, ?int $now = null): array
+public static function verify(string $token, string|array $secret, int $leeway = 0, ?int $now = null): array
 ```
 
 Verifies an HS256 JWT and returns its claims.
 
+Accepts either a single secret or a non-empty list of secrets (newest first) to support zero-downtime key rotation.
+
 Parameters:
 - `$token` (`string`, required): Received JWT.
-- `$secret` (`string`, required): Same secret as used in sign().
+- `$secret` (`string|list<string>`, required): Same secret as used in sign(), or a list of accepted secrets.
 - `$leeway` (`int`, default `0`): Tolerance in seconds for unsynchronized clocks between servers.
 - `$now` (`int|null`, default `null`): Current timestamp; null = current time. Useful in tests.
 
 Returns `array<array-key, mixed>`: Claims, including iat and exp.
 
 Throws:
-- `InvalidArgumentException`: On short secret or negative $leeway.
+- `InvalidArgumentException`: On empty/short secret or negative $leeway.
 - `UnexpectedValueException`: If the token is malformed, has an unsupported algorithm, an invalid signature, has expired, or is not yet valid.
 
 
@@ -9079,6 +9082,12 @@ require_once __DIR__.'/lib/Utilities/Request.php';
 use Foundry\Request;
 ```
 
+## Constants
+
+| Constant | Type | Value | Description |
+| --- | --- | --- | --- |
+| `DEFAULT_MAX_BODY_BYTES` | `int` | `10_485_760` | Default maximum request body size read from php://input (10 MB). |
+
 ## Methods
 
 ### __construct()
@@ -9576,28 +9585,39 @@ Throws:
 ### body()
 
 ```php
-public function body(): string
+public function body(?int $maxBytes = null): string
 ```
 
 Raw request body.
 
+When reading from `php://input`, enforces `$maxBytes` (default 10 MB) to prevent memory-exhaustion DoS on unbounded payloads.
+
+Parameters:
+- `$maxBytes` (`int|null`, default `null`): Maximum allowed body size in bytes (`null` = DEFAULT_MAX_BODY_BYTES on php://input).
+
 Returns `string`.
 
 Throws:
+- `InvalidArgumentException`: If `$maxBytes` is negative.
 - `RuntimeException`: If php://input cannot be read.
+- `UnexpectedValueException`: If the body exceeds `$maxBytes`.
 
 ### json()
 
 ```php
-public function json(): array
+public function json(?int $maxBytes = null): array
 ```
 
 Decoded JSON body. Must be a JSON object or array.
 
+Parameters:
+- `$maxBytes` (`int|null`, default `null`): Optional maximum allowed body size in bytes.
+
 Returns `array<array-key, mixed>`.
 
 Throws:
-- `UnexpectedValueException`: If body is empty, invalid JSON, or a scalar.
+- `InvalidArgumentException`: If `$maxBytes` is negative.
+- `UnexpectedValueException`: If body exceeds `$maxBytes`, is empty, invalid JSON, or a scalar.
 
 ### file()
 
