@@ -147,6 +147,9 @@ final class Xlsx
 
     private const int STYLE_DATETIME = 3;
 
+    /** @var string ASCII control bytes disallowed in XML 1.0 (0x00–0x1F except TAB, LF, CR). */
+    private const string INVALID_XML_CTRL_BYTES = "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0B\x0C\x0E\x0F\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F";
+
     /** @var list<string> Accepted rules in the import schema. */
     private const array RULES = ['required', 'type', 'format', 'scale', 'decimal', 'max', 'pattern', 'in', 'unique'];
 
@@ -1767,13 +1770,22 @@ final class Xlsx
      */
     private static function columnIndex(string $reference): int
     {
-        if (preg_match('/^([A-Z]{1,3})\d*$/D', $reference, $match) !== 1) {
+        $letters = strspn($reference, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+        if ($letters < 1 || $letters > 3) {
             throw new UnexpectedValueException('invalid cell reference', self::ERROR_CORRUPT);
         }
 
-        $index = 0;
-        foreach (str_split($match[1]) as $letter) {
-            $index = $index * 26 + ord($letter) - 64;
+        $rest = strlen($reference) - $letters;
+        if ($rest > 0 && strspn($reference, '0123456789', $letters) !== $rest) {
+            throw new UnexpectedValueException('invalid cell reference', self::ERROR_CORRUPT);
+        }
+
+        $index = ord($reference[0]) - 64;
+        if ($letters >= 2) {
+            $index = $index * 26 + ord($reference[1]) - 64;
+            if ($letters === 3) {
+                $index = $index * 26 + ord($reference[2]) - 64;
+            }
         }
 
         if ($index > self::MAX_COLUMNS) {
@@ -1786,8 +1798,13 @@ final class Xlsx
     private static function intAttribute(XMLReader $reader, string $name): ?int
     {
         $value = $reader->getAttribute($name);
+        if ($value === null) {
+            return null;
+        }
 
-        return $value !== null && preg_match('/^\d{1,9}$/D', $value) === 1 ? (int) $value : null;
+        $len = strlen($value);
+
+        return $len >= 1 && $len <= 9 && strspn($value, '0123456789') === $len ? (int) $value : null;
     }
 
     // ---------------------------------------------------------------- writing
@@ -2136,12 +2153,21 @@ final class Xlsx
             throw new InvalidArgumentException("Xlsx::{$method}(): {$where}: text is not valid UTF-8.");
         }
 
-        if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', $value) === 1) {
+        $byteLen = strlen($value);
+        if (
+            strcspn($value, self::INVALID_XML_CTRL_BYTES) < $byteLen
+            || str_contains($value, "\xEF\xBF\xBE")
+            || str_contains($value, "\xEF\xBF\xBF")
+        ) {
             throw new InvalidArgumentException("Xlsx::{$method}(): {$where}: text contains control characters not allowed in Excel.");
         }
 
-        if (mb_strlen($value) > self::MAX_CELL_LENGTH) {
+        if ($byteLen > self::MAX_CELL_LENGTH && mb_strlen($value) > self::MAX_CELL_LENGTH) {
             throw new InvalidArgumentException("Xlsx::{$method}(): {$where}: text is longer than ".self::MAX_CELL_LENGTH.' characters (Excel limit).');
+        }
+
+        if (! str_contains($value, '_x')) {
+            return $value;
         }
 
         return (string) preg_replace('/_(x[0-9A-Fa-f]{4}_)/', '_x005F_$1', $value);
@@ -2424,8 +2450,15 @@ final class Xlsx
                 }
             }
 
-            if (isset($rule['in']) && (! is_array($rule['in']) || $rule['in'] === [])) {
-                throw new InvalidArgumentException("Xlsx::{$method}(): 'in' for column '{$column}' must be a non-empty list.");
+            if (isset($rule['in'])) {
+                if (! is_array($rule['in']) || $rule['in'] === []) {
+                    throw new InvalidArgumentException("Xlsx::{$method}(): 'in' for column '{$column}' must be a non-empty list.");
+                }
+                $inMap = [];
+                foreach ($rule['in'] as $allowed) {
+                    $inMap[self::scalarKey($allowed)] = true;
+                }
+                $rule['inMap'] = $inMap;
             }
 
             $schema[$column] = $rule;
@@ -2465,7 +2498,7 @@ final class Xlsx
             return [$normalized[0], null];
         }
 
-        if (isset($rule['max']) && is_string($normalized) && mb_strlen($normalized) > $rule['max']) {
+        if (isset($rule['max']) && is_int($rule['max']) && is_string($normalized) && strlen($normalized) > $rule['max'] && mb_strlen($normalized) > $rule['max']) {
             return ['max', null];
         }
 
@@ -2473,7 +2506,7 @@ final class Xlsx
             return ['pattern', null];
         }
 
-        if (isset($rule['in']) && is_array($rule['in']) && ! in_array(self::scalarKey($normalized), array_map(self::scalarKey(...), $rule['in']), true)) {
+        if (isset($rule['inMap']) && is_array($rule['inMap']) && ! isset($rule['inMap'][self::scalarKey($normalized)])) {
             return ['in', null];
         }
 

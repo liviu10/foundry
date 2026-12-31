@@ -99,6 +99,16 @@ final class Csv
     /** @var list<string> Delimiters attempted during detection, in order of preference upon tie. */
     private const array DELIMITERS = [';', ',', "\t", '|'];
 
+    /** @var array<string, true> Leading characters that trigger Excel/Calc formula evaluation. */
+    private const array FORMULA_TRIGGERS = [
+        '=' => true,
+        '+' => true,
+        '-' => true,
+        '@' => true,
+        "\t" => true,
+        "\r" => true,
+    ];
+
     /** @var list<string> Accepted rules in the import schema. */
     private const array RULES = ['required', 'type', 'format', 'scale', 'decimal', 'max', 'pattern', 'in', 'unique'];
 
@@ -1244,7 +1254,7 @@ final class Csv
             is_float($value) => is_finite($value)
                 ? rtrim(rtrim(sprintf('%.15F', $value), '0'), '.')
                 : throw new InvalidArgumentException("Csv::{$method}(): row #{$position}, column '{$column}': number must be finite."),
-            is_string($value) => preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value,
+            is_string($value) => $value !== '' && isset(self::FORMULA_TRIGGERS[$value[0]]) ? "'".$value : $value,
             $value instanceof DateTimeInterface => $value->format($dateFormat),
             default => throw new InvalidArgumentException("Csv::{$method}(): row #{$position}, column '{$column}': unsupported type ".get_debug_type($value).'.'),
         };
@@ -1362,8 +1372,15 @@ final class Csv
                 }
             }
 
-            if (isset($rule['in']) && (! is_array($rule['in']) || $rule['in'] === [])) {
-                throw new InvalidArgumentException("Csv::{$method}(): 'in' for column '{$column}' must be a non-empty list.");
+            if (isset($rule['in'])) {
+                if (! is_array($rule['in']) || $rule['in'] === []) {
+                    throw new InvalidArgumentException("Csv::{$method}(): 'in' for column '{$column}' must be a non-empty list.");
+                }
+                $inMap = [];
+                foreach ($rule['in'] as $allowed) {
+                    $inMap[self::scalarKey($allowed)] = true;
+                }
+                $rule['inMap'] = $inMap;
             }
 
             $schema[$column] = $rule;
@@ -1403,7 +1420,7 @@ final class Csv
             return [$normalized[0], null];
         }
 
-        if (isset($rule['max']) && is_string($normalized) && mb_strlen($normalized) > $rule['max']) {
+        if (isset($rule['max']) && is_int($rule['max']) && is_string($normalized) && strlen($normalized) > $rule['max'] && mb_strlen($normalized) > $rule['max']) {
             return ['max', null];
         }
 
@@ -1411,7 +1428,7 @@ final class Csv
             return ['pattern', null];
         }
 
-        if (isset($rule['in']) && is_array($rule['in']) && ! in_array(self::scalarKey($normalized), array_map(self::scalarKey(...), $rule['in']), true)) {
+        if (isset($rule['inMap']) && is_array($rule['inMap']) && ! isset($rule['inMap'][self::scalarKey($normalized)])) {
             return ['in', null];
         }
 
