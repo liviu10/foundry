@@ -114,6 +114,18 @@ final class Xlsx
     /** @var int Maximum uncompressed size of XML files loaded entirely into memory (workbook, styles). */
     private const int MAX_XML_BYTES = 32 * 1024 * 1024;
 
+    /** @var int Maximum ZIP entries allowed inside an .xlsx workbook (anti-ZIP-bomb). */
+    private const int MAX_ARCHIVE_ENTRIES = 10_000;
+
+    /** @var int Maximum total uncompressed bytes across all ZIP entries (2 GB, supports 1M+ row sheets). */
+    private const int MAX_ARCHIVE_UNCOMPRESSED = 2 * 1024 * 1024 * 1024;
+
+    /** @var int Maximum compression ratio allowed on large (>10 MB uncompressed) ZIP entries. */
+    private const int MAX_COMPRESSION_RATIO = 200;
+
+    /** @var int Minimum uncompressed entry size before compression-ratio guard applies (10 MB). */
+    private const int RATIO_CHECK_MIN_BYTES = 10 * 1024 * 1024;
+
     /** @var int Maximum number of relevant elements kept from such a file (Excel allows 64,000 cell formats). */
     private const int MAX_ELEMENTS = 300_000;
 
@@ -1360,6 +1372,8 @@ final class Xlsx
         }
 
         try {
+            self::assertSafeArchive($method, $zip, $path);
+
             $declared = [];
             $date1904 = false;
             self::elements($method, $zip, 'xl/workbook.xml', $path, true, ['workbookPr', 'sheet'], static function (string $name, string $parent, array $attributes) use (&$declared, &$date1904): void {
@@ -1371,9 +1385,12 @@ final class Xlsx
             });
 
             $targets = [];
-            self::elements($method, $zip, 'xl/_rels/workbook.xml.rels', $path, true, ['Relationship'], static function (string $name, string $parent, array $attributes) use (&$targets): void {
+            self::elements($method, $zip, 'xl/_rels/workbook.xml.rels', $path, true, ['Relationship'], static function (string $name, string $parent, array $attributes) use (&$targets, $method, $path): void {
                 if (isset($attributes['Id'], $attributes['Target'])) {
                     $target = $attributes['Target'];
+                    if (str_contains($target, '..') || str_contains($target, "\0")) {
+                        throw new UnexpectedValueException("Xlsx::{$method}(): file '{$path}' is damaged (unsafe sheet target path).", self::ERROR_CORRUPT);
+                    }
                     $targets[$attributes['Id']] = str_starts_with($target, '/') ? ltrim($target, '/') : 'xl/'.$target;
                 }
             });
@@ -1406,6 +1423,53 @@ final class Xlsx
             $zip->close();
 
             throw $e;
+        }
+    }
+
+    /**
+     * Guards against ZIP bombs (excessive entry count, huge uncompressed size, or extreme compression ratio)
+     * before streaming any XML entry via `zip://`.
+     *
+     * @throws UnexpectedValueException If archive metadata exceeds safety limits.
+     */
+    private static function assertSafeArchive(string $method, ZipArchive $zip, string $path): void
+    {
+        $entries = $zip->numFiles;
+        if ($entries > self::MAX_ARCHIVE_ENTRIES) {
+            throw new UnexpectedValueException(
+                "Xlsx::{$method}(): file '{$path}' exceeds the maximum allowed archive entry count (".self::MAX_ARCHIVE_ENTRIES.').',
+                self::ERROR_CORRUPT
+            );
+        }
+
+        $totalUncompressed = 0;
+        for ($i = 0; $i < $entries; $i++) {
+            $stat = $zip->statIndex($i);
+            if (! is_array($stat)) {
+                throw new UnexpectedValueException("Xlsx::{$method}(): file '{$path}' is damaged (cannot inspect ZIP entry #{$i}).", self::ERROR_CORRUPT);
+            }
+
+            $size = $stat['size'];
+            $compSize = $stat['comp_size'];
+
+            if ($size < 0 || $compSize < 0) {
+                throw new UnexpectedValueException("Xlsx::{$method}(): file '{$path}' is damaged (invalid ZIP entry size).", self::ERROR_CORRUPT);
+            }
+
+            $totalUncompressed += $size;
+            if ($totalUncompressed > self::MAX_ARCHIVE_UNCOMPRESSED) {
+                throw new UnexpectedValueException(
+                    "Xlsx::{$method}(): file '{$path}' exceeds the maximum allowed uncompressed size.",
+                    self::ERROR_CORRUPT
+                );
+            }
+
+            if ($size >= self::RATIO_CHECK_MIN_BYTES && ($compSize === 0 || $size > $compSize * self::MAX_COMPRESSION_RATIO)) {
+                throw new UnexpectedValueException(
+                    "Xlsx::{$method}(): file '{$path}' has a suspicious compression ratio (possible ZIP bomb).",
+                    self::ERROR_CORRUPT
+                );
+            }
         }
     }
 

@@ -337,6 +337,7 @@ final class HttpClientTest extends TestCase
         yield 'header injection' => ['GET', 'http://x.ro', ['headers' => ['X' => "a\r\nHost: evil"]], 'without new lines'];
         yield 'ca lipsa' => ['GET', 'http://x.ro', ['caInfo' => '/nu/exista.pem'], 'CA bundle'];
         yield 'json invalid' => ['POST', 'http://x.ro', ['json' => NAN], 'option json cannot be encoded'];
+        yield 'ssrf cu proxy' => ['GET', 'http://x.ro', ['blockPrivateIps' => true, 'proxy' => 'http://127.0.0.1:8080'], "'blockPrivateIps' and 'proxy' cannot be combined"];
     }
 
     /**
@@ -349,5 +350,34 @@ final class HttpClientTest extends TestCase
         $this->expectExceptionMessage($message);
 
         HttpClient::request($method, $url, $options);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function privateAddressUrlProvider(): iterable
+    {
+        yield 'loopback v4' => ['http://127.0.0.1:8080/'];
+        yield 'localhost hostname' => ['http://localhost/'];
+        yield 'private 10/8' => ['http://10.0.0.1/'];
+        yield 'private 172.16/12' => ['http://172.16.0.1/'];
+        yield 'private 192.168/16' => ['http://192.168.1.1/'];
+        yield 'cloud metadata 169.254' => ['http://169.254.169.254/latest/meta-data/'];
+        yield 'cgnat 100.64/10' => ['http://100.64.0.1/'];
+        yield 'unspecified 0.0.0.0' => ['http://0.0.0.0/'];
+        yield 'loopback v6' => ['http://[::1]/'];
+        yield 'ula v6' => ['http://[fc00::1]/'];
+        yield 'link-local v6' => ['http://[fe80::1]/'];
+        yield 'ipv4-mapped loopback v6' => ['http://[::ffff:127.0.0.1]/'];
+        yield 'ipv4-mapped metadata v6' => ['http://[::ffff:169.254.169.254]/'];
+    }
+
+    #[DataProvider('privateAddressUrlProvider')]
+    public function test_block_private_ips_rejects_ssrf_targets(string $url): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('private or reserved IP');
+
+        HttpClient::get($url, ['blockPrivateIps' => true, 'connectTimeout' => 1]);
     }
 }

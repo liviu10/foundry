@@ -45,6 +45,7 @@ use RuntimeException;
  *   proxy           string       e.g. 'http://proxy.example.com:8080'
  *   verifySsl       bool         default true
  *   caInfo          string       CA bundle file path (when PHP has no curl.cainfo configured)
+ *   blockPrivateIps bool         default false; true = block SSRF to loopback/private/reserved IPs and pin DNS via CURLOPT_RESOLVE
  *   throwOnError    bool         default true; false = return non-2xx responses without throwing
  *
  * Usage:
@@ -84,6 +85,7 @@ final class HttpClient
         'proxy' => 'string',
         'verifySsl' => 'bool',
         'caInfo' => 'string',
+        'blockPrivateIps' => 'bool',
         'throwOnError' => 'bool',
     ];
 
@@ -249,13 +251,22 @@ final class HttpClient
      */
     private static function send(string $method, string $url, array $options, float $timeout): array
     {
+        $resolveEntry = ($options['blockPrivateIps'] ?? false) === true
+            ? self::resolvePublicAddress($method, $url)
+            : null;
+
         $handle = curl_init();
         $responseHeaders = [];
         $body = '';
         $tooLarge = false;
         $limit = is_int($options['maxBytes'] ?? null) ? $options['maxBytes'] : self::DEFAULT_MAX_BYTES;
 
-        curl_setopt_array($handle, self::curlOptions($method, $url, $options, $responseHeaders, $timeout));
+        $curlOptions = self::curlOptions($method, $url, $options, $responseHeaders, $timeout);
+        if ($resolveEntry !== null) {
+            $curlOptions[CURLOPT_RESOLVE] = [$resolveEntry];
+        }
+
+        curl_setopt_array($handle, $curlOptions);
         // Counts the bytes after decompression, so a small gzip body that expands to gigabytes is stopped too.
         curl_setopt($handle, CURLOPT_WRITEFUNCTION, static function (mixed $curl, string $chunk) use (&$body, &$tooLarge, $limit): int {
             if (strlen($body) + strlen($chunk) > $limit) {
@@ -380,6 +391,152 @@ final class HttpClient
         if (isset($options['auth'], $options['bearer'])) {
             throw new InvalidArgumentException("HttpClient: options 'auth' and 'bearer' cannot be combined.");
         }
+
+        if (($options['blockPrivateIps'] ?? false) === true && isset($options['proxy'])) {
+            throw new InvalidArgumentException("HttpClient: options 'blockPrivateIps' and 'proxy' cannot be combined.");
+        }
+    }
+
+    /**
+     * Validates that the target host resolves exclusively to public IP addresses (anti-SSRF)
+     * and returns a CURLOPT_RESOLVE entry to pin the validated IP against DNS rebinding.
+     *
+     * @throws RuntimeException If the host cannot be resolved or maps to a private/reserved IP.
+     */
+    private static function resolvePublicAddress(string $method, string $url): ?string
+    {
+        $parts = parse_url($url);
+        $rawHost = is_array($parts) && is_string($parts['host'] ?? null) ? $parts['host'] : '';
+        $host = strtolower(trim($rawHost, '[]'));
+
+        if ($host === '') {
+            throw new RuntimeException(sprintf('HttpClient: %s %s failed: missing target host.', $method, self::safeUrl($url)));
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            if (! self::isPublicIp($host)) {
+                throw new RuntimeException(sprintf(
+                    'HttpClient: %s %s failed: requests to private or reserved IP addresses are blocked.',
+                    $method,
+                    self::safeUrl($url),
+                ));
+            }
+
+            return null;
+        }
+
+        $ips = [];
+        $v4 = gethostbynamel($host);
+        if (is_array($v4)) {
+            foreach ($v4 as $ip) {
+                $ips[$ip] = true;
+            }
+        }
+
+        foreach (self::lookupDnsIps($host) as $ip) {
+            $ips[$ip] = true;
+        }
+
+        $resolved = array_keys($ips);
+        if ($resolved === []) {
+            throw new RuntimeException(sprintf('HttpClient: %s %s failed: unable to resolve host.', $method, self::safeUrl($url)));
+        }
+
+        foreach ($resolved as $ip) {
+            if (! self::isPublicIp($ip)) {
+                throw new RuntimeException(sprintf(
+                    'HttpClient: %s %s failed: requests to private or reserved IP addresses are blocked.',
+                    $method,
+                    self::safeUrl($url),
+                ));
+            }
+        }
+
+        $scheme = is_array($parts) && is_string($parts['scheme'] ?? null) ? strtolower($parts['scheme']) : 'http';
+        $port = is_array($parts) && is_int($parts['port'] ?? null) ? $parts['port'] : ($scheme === 'https' ? 443 : 80);
+        $pinnedIp = $resolved[0];
+        $formattedIp = str_contains($pinnedIp, ':') ? "[{$pinnedIp}]" : $pinnedIp;
+
+        return "{$host}:{$port}:{$formattedIp}";
+    }
+
+    /**
+     * Checks whether an IPv4 or IPv6 address is globally routable (not loopback, private,
+     * link-local, CGNAT, multicast, unspecified, or IPv4-mapped private IPv6).
+     */
+    private static function isPublicIp(string $ip): bool
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            return false;
+        }
+
+        $packed = inet_pton($ip);
+        if ($packed === false) {
+            return false;
+        }
+
+        if (strlen($packed) === 4) {
+            $b0 = ord($packed[0]);
+            $b1 = ord($packed[1]);
+
+            // 0.0.0.0/8, 100.64.0.0/10 (CGNAT RFC 6598), 224.0.0.0/4+ (multicast/reserved)
+            return ! ($b0 === 0 || ($b0 === 100 && ($b1 & 0xC0) === 64) || $b0 >= 224);
+        }
+
+        if (strlen($packed) === 16) {
+            // IPv4-mapped IPv6 (::ffff:0:0/96)
+            if (str_starts_with($packed, "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff")) {
+                $mappedV4 = inet_ntop(substr($packed, 12, 4));
+
+                return $mappedV4 !== false && self::isPublicIp($mappedV4);
+            }
+
+            $b0 = ord($packed[0]);
+            $b1 = ord($packed[1]);
+
+            // :: (unspecified), ::1 (loopback), fc00::/7 (ULA), fe80::/10 (link-local),
+            // ff00::/8 (multicast), 2002::/16 (6to4), 64:ff9b::/96 (NAT64)
+            return ! (
+                $packed === str_repeat("\x00", 16)
+                || $packed === str_repeat("\x00", 15)."\x01"
+                || ($b0 & 0xFE) === 0xFC
+                || ($b0 === 0xFE && ($b1 & 0xC0) === 0x80)
+                || $b0 === 0xFF
+                || ($b0 === 0x20 && $b1 === 0x02)
+                || str_starts_with($packed, "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00")
+            );
+        }
+
+        return false;
+    }
+
+    /**
+     * Queries A and AAAA DNS records without emitting PHP warnings on resolution failure.
+     *
+     * @return list<string>
+     */
+    private static function lookupDnsIps(string $host): array
+    {
+        set_error_handler(static fn (): bool => true);
+        try {
+            $records = dns_get_record($host, DNS_A | DNS_AAAA);
+        } finally {
+            restore_error_handler();
+        }
+
+        if (! is_array($records)) {
+            return [];
+        }
+
+        $ips = [];
+        foreach ($records as $record) {
+            $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+            if (is_string($ip) && $ip !== '') {
+                $ips[] = $ip;
+            }
+        }
+
+        return $ips;
     }
 
     /**

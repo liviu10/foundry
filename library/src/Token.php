@@ -127,19 +127,22 @@ final class Token
     /**
      * Verifies an HS256 JWT and returns its claims.
      *
+     * Accepts either a single secret or a non-empty list of secrets (newest first)
+     * to support zero-downtime key rotation.
+     *
      * @param  string  $token  Received JWT.
-     * @param  string  $secret  Same secret as used in sign().
+     * @param  string|list<string>  $secret  Same secret as used in sign(), or a list of accepted secrets.
      * @param  int  $leeway  Tolerance in seconds for unsynchronized clocks between servers.
      * @param  int|null  $now  Current timestamp; null = current time. Useful in tests.
      * @return array<array-key, mixed> Claims, including iat and exp.
      *
-     * @throws InvalidArgumentException On short secret or negative $leeway.
+     * @throws InvalidArgumentException On empty/short secret or negative $leeway.
      * @throws UnexpectedValueException If the token is malformed, has an unsupported algorithm,
      *                                  an invalid signature, has expired, or is not yet valid.
      */
-    public static function verify(string $token, string $secret, int $leeway = 0, ?int $now = null): array
+    public static function verify(string $token, string|array $secret, int $leeway = 0, ?int $now = null): array
     {
-        self::assertSecret('verify', $secret);
+        $secrets = self::resolveSecrets('verify', $secret);
 
         if ($leeway < 0) {
             throw new InvalidArgumentException('Token::verify(): $leeway cannot be negative.');
@@ -158,8 +161,17 @@ final class Token
             throw new UnexpectedValueException('Token::verify(): unsupported algorithm (only HS256 is accepted).');
         }
 
-        $expected = hash_hmac('sha256', $header.'.'.$payload, $secret, true);
-        if (! hash_equals($expected, self::base64UrlDecode($signature))) {
+        $givenSignature = self::base64UrlDecode($signature);
+        $matched = false;
+
+        foreach ($secrets as $candidate) {
+            $expected = hash_hmac('sha256', $header.'.'.$payload, $candidate, true);
+            if (hash_equals($expected, $givenSignature)) {
+                $matched = true;
+            }
+        }
+
+        if (! $matched) {
             throw new UnexpectedValueException('Token::verify(): invalid signature.');
         }
 
@@ -179,6 +191,34 @@ final class Token
         }
 
         return $claims;
+    }
+
+    /**
+     * Validates a single secret or a list of secrets for key rotation.
+     *
+     * @param  string|array<array-key, mixed>  $secret
+     * @return non-empty-list<string>
+     *
+     * @throws InvalidArgumentException If no valid secrets are provided.
+     */
+    private static function resolveSecrets(string $method, string|array $secret): array
+    {
+        $list = is_string($secret) ? [$secret] : $secret;
+
+        if ($list === []) {
+            throw new InvalidArgumentException("Token::{$method}(): at least one secret is required.");
+        }
+
+        $resolved = [];
+        foreach ($list as $candidate) {
+            if (! is_string($candidate)) {
+                throw new InvalidArgumentException("Token::{$method}(): every secret must be a string.");
+            }
+            self::assertSecret($method, $candidate);
+            $resolved[] = $candidate;
+        }
+
+        return $resolved;
     }
 
     /**

@@ -397,6 +397,27 @@ final class RequestTest extends TestCase
         }
     }
 
+    public function test_body_and_json_enforce_max_bytes(): void
+    {
+        $payload = '{"data":"'.str_repeat('a', 100).'"}';
+        $request = new Request(body: $payload);
+
+        $this->assertSame($payload, $request->body(maxBytes: strlen($payload)));
+        $this->assertSame(['data' => str_repeat('a', 100)], $request->json(maxBytes: strlen($payload)));
+
+        $this->assertThrowsMessage(
+            static fn (): string => $request->body(maxBytes: 32),
+            'Request::body(): request body exceeds the limit of 32 bytes.'
+        );
+        $this->assertThrowsMessage(
+            static fn (): array => $request->json(maxBytes: 32),
+            'Request::body(): request body exceeds the limit of 32 bytes.'
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $request->body(maxBytes: -1);
+    }
+
     /**
      * @param  callable(): mixed  $callback
      * @param  non-empty-string  $message

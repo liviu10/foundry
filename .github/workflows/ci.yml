@@ -11,7 +11,12 @@ permissions:
 
 jobs:
   check:
+    name: PHP ${{ matrix.php-version }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.3', '8.4', '8.5']
 
     steps:
       - name: Checkout repository
@@ -19,11 +24,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up PHP 8.3
+      - name: Set up PHP ${{ matrix.php-version }}
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: bcmath, curl, gd, intl, mbstring, oci8, openssl, pdo_sqlite, zip
+          php-version: ${{ matrix.php-version }}
+          extensions: bcmath, curl, gd, intl, mbstring, openssl, pdo_sqlite, zip
           coverage: none
 
       - name: Install library dev dependencies

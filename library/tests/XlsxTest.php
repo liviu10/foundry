@@ -757,4 +757,36 @@ final class XlsxTest extends TestCase
 
         $this->assertFalse($triggered);
     }
+
+    public function test_rejects_zip_bomb_with_extreme_compression_ratio(): void
+    {
+        $path = $this->dir.'/bomb.xlsx';
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>');
+        // 12 MB of spaces compresses to ~12 KB (~1000x ratio) -> blocked before XMLReader streams it.
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<worksheet>'.str_repeat(' ', 12 * 1024 * 1024).'</worksheet>');
+        $zip->close();
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('compression ratio');
+
+        Xlsx::sheets($path);
+    }
+
+    public function test_rejects_traversal_in_sheet_target(): void
+    {
+        $path = $this->dir.'/traversal.xlsx';
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="../../etc/passwd"/></Relationships>');
+        $zip->close();
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('unsafe sheet target path');
+
+        Xlsx::sheets($path);
+    }
 }

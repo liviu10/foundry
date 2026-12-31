@@ -473,20 +473,55 @@ final class Request
 
     // Body and files
 
+    /** Default maximum request body size read from php://input (10 MB). */
+    public const int DEFAULT_MAX_BODY_BYTES = 10_485_760;
+
     /**
      * Raw request body.
      *
+     * When reading from `php://input`, enforces `$maxBytes` (default 10 MB) to prevent
+     * memory-exhaustion DoS on unbounded payloads.
+     *
+     * @param  int|null  $maxBytes  Maximum allowed body size in bytes (`null` = DEFAULT_MAX_BODY_BYTES on php://input).
+     *
+     * @throws InvalidArgumentException If `$maxBytes` is negative.
      * @throws RuntimeException If php://input cannot be read.
+     * @throws UnexpectedValueException If the body exceeds `$maxBytes`.
      */
-    public function body(): string
+    public function body(?int $maxBytes = null): string
     {
+        if ($maxBytes !== null && $maxBytes < 0) {
+            throw new InvalidArgumentException('Request::body(): $maxBytes must be non-negative.');
+        }
+
         if ($this->body === null) {
-            $body = file_get_contents('php://input');
+            $limit = $maxBytes ?? self::DEFAULT_MAX_BODY_BYTES;
+            $stream = fopen('php://input', 'rb');
+            if ($stream === false) {
+                throw new RuntimeException('Request::body(): cannot read php://input.');
+            }
+
+            try {
+                $body = stream_get_contents($stream, $limit + 1);
+            } finally {
+                fclose($stream);
+            }
+
             if ($body === false) {
                 throw new RuntimeException('Request::body(): cannot read php://input.');
             }
 
+            if (strlen($body) > $limit) {
+                throw new UnexpectedValueException(
+                    sprintf('Request::body(): request body exceeds the limit of %d bytes.', $limit)
+                );
+            }
+
             $this->body = $body;
+        } elseif ($maxBytes !== null && strlen($this->body) > $maxBytes) {
+            throw new UnexpectedValueException(
+                sprintf('Request::body(): request body exceeds the limit of %d bytes.', $maxBytes)
+            );
         }
 
         return $this->body;
@@ -495,13 +530,15 @@ final class Request
     /**
      * Decoded JSON body. Must be a JSON object or array.
      *
+     * @param  int|null  $maxBytes  Optional maximum allowed body size in bytes.
      * @return array<array-key, mixed>
      *
-     * @throws UnexpectedValueException If body is empty, invalid JSON, or a scalar.
+     * @throws InvalidArgumentException If `$maxBytes` is negative.
+     * @throws UnexpectedValueException If body exceeds `$maxBytes`, is empty, invalid JSON, or a scalar.
      */
-    public function json(): array
+    public function json(?int $maxBytes = null): array
     {
-        $body = $this->body();
+        $body = $this->body($maxBytes);
         if (trim($body) === '') {
             throw new UnexpectedValueException('Request::json(): the request body is empty.');
         }

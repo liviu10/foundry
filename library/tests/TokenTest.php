@@ -198,6 +198,24 @@ final class TokenTest extends TestCase
         }
     }
 
+    public function test_verify_supports_secret_rotation(): void
+    {
+        $newSecret = 'new-rotation-secret-key-at-least-32-bytes-long!';
+        $oldJwt = Token::sign(['sub' => 42], self::SECRET, ttl: 300, now: self::NOW);
+        $newJwt = Token::sign(['sub' => 99], $newSecret, ttl: 300, now: self::NOW);
+
+        $oldClaims = Token::verify($oldJwt, [$newSecret, self::SECRET], now: self::NOW + 10);
+        $newClaims = Token::verify($newJwt, [$newSecret, self::SECRET], now: self::NOW + 10);
+
+        $this->assertSame(42, $oldClaims['sub']);
+        $this->assertSame(99, $newClaims['sub']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('at least one secret');
+
+        Token::verify($oldJwt, []);
+    }
+
     public function test_sign_parameter_validation(): void
     {
         try {
