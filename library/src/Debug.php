@@ -165,8 +165,12 @@ final class Debug
 
     private static function float(float $value): string
     {
-        if (is_nan($value) || is_infinite($value)) {
-            return (string) $value;
+        if (is_nan($value)) {
+            return 'NAN';
+        }
+
+        if (is_infinite($value)) {
+            return $value < 0 ? '-INF' : 'INF';
         }
 
         $text = var_export($value, true);

@@ -571,14 +571,25 @@ final class MySQL
         $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->database};charset={$this->charset}";
 
         try {
+            if (defined('Pdo\Mysql::ATTR_MULTI_STATEMENTS')) {
+                $attrMultiStatements = constant('Pdo\Mysql::ATTR_MULTI_STATEMENTS');
+                $attrUseBufferedQuery = constant('Pdo\Mysql::ATTR_USE_BUFFERED_QUERY');
+                if (! is_int($attrMultiStatements) || ! is_int($attrUseBufferedQuery)) {
+                    throw new RuntimeException("MySQL::{$method}(): invalid Pdo\\Mysql attribute constants.");
+                }
+            } else {
+                $attrMultiStatements = PDO::MYSQL_ATTR_MULTI_STATEMENTS;
+                $attrUseBufferedQuery = PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
+            }
+
             $pdo = new PDO($dsn, $this->username, $this->password, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
                 PDO::ATTR_STRINGIFY_FETCHES => false,
                 PDO::ATTR_TIMEOUT => $this->timeout,
-                PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
-                PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => ! $unbuffered,
+                $attrMultiStatements => false,
+                $attrUseBufferedQuery => ! $unbuffered,
             ]);
         } catch (PDOException $e) {
             throw new RuntimeException("MySQL::{$method}(): cannot connect to '{$this->host}:{$this->port}/{$this->database}': ".$e->getMessage(), 0, $e);

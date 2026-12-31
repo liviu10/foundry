@@ -119,10 +119,10 @@ final class Serializer
         }
 
         if (is_object($value)) {
-            if ($visited->contains($value)) {
+            if ($visited->offsetExists($value)) {
                 return;
             }
-            $visited->attach($value);
+            $visited->offsetSet($value, true);
             $value = (array) $value; // includes private and protected properties
         }
 
@@ -141,10 +141,10 @@ final class Serializer
     private static function findIncompleteClass(mixed $value, SplObjectStorage $visited): ?string
     {
         if (is_object($value)) {
-            if ($visited->contains($value)) {
+            if ($visited->offsetExists($value)) {
                 return null;
             }
-            $visited->attach($value);
+            $visited->offsetSet($value, true);
 
             $properties = (array) $value;
             if ($value instanceof \__PHP_Incomplete_Class) {

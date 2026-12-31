@@ -232,7 +232,12 @@ final class ErrorHandler
                 // flush
             }
 
-            http_response_code(500);
+            if (http_response_code() !== 500) {
+                $protocol = is_string($_SERVER['SERVER_PROTOCOL'] ?? null) && $_SERVER['SERVER_PROTOCOL'] !== ''
+                    ? $_SERVER['SERVER_PROTOCOL']
+                    : 'HTTP/1.1';
+                header($protocol.' 500 Internal Server Error', true, 500);
+            }
         }
 
         if (self::$renderer instanceof Closure) {

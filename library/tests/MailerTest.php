@@ -43,7 +43,11 @@ final class MailerTest extends TestCase
      */
     private function certificate(): string
     {
-        $config = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
+        $config = [
+            'digest_alg' => 'sha256',
+            'private_key_bits' => 2048,
+            'private_key_type' => OPENSSL_KEYTYPE_RSA,
+        ];
         $cnf = getenv('OPENSSL_CONF') ?: dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
         if (is_file($cnf)) {
             $config['config'] = $cnf;

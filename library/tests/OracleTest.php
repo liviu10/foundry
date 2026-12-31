@@ -178,6 +178,10 @@ final class OracleTest extends TestCase
 
     public function test_connection_failure_message_has_no_password(): void
     {
+        if (! extension_loaded('oci8')) {
+            self::markTestSkipped('The oci8 extension is not installed.');
+        }
+
         $db = $this->unreachable();
 
         try {

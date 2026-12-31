@@ -178,7 +178,7 @@ final class LogTest extends TestCase
         $this->assertIsArray($context['exception']);
         $this->assertIsArray($context['exception']['trace']);
         $this->assertIsString($context['exception']['trace'][0]);
-        $this->assertStringContainsString('{closure}()', $context['exception']['trace'][0]);
+        $this->assertMatchesRegularExpression('/\{closure[^}]*\}\(\)/', $context['exception']['trace'][0]);
     }
 
     public function test_custom_sensitive_keys(): void

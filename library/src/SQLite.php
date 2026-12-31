@@ -538,12 +538,25 @@ final class SQLite
         }
 
         try {
+            if (defined('Pdo\Sqlite::ATTR_OPEN_FLAGS')) {
+                $attrOpenFlags = constant('Pdo\Sqlite::ATTR_OPEN_FLAGS');
+                $openReadWrite = constant('Pdo\Sqlite::OPEN_READWRITE');
+                $openCreate = constant('Pdo\Sqlite::OPEN_CREATE');
+                if (! is_int($attrOpenFlags) || ! is_int($openReadWrite) || ! is_int($openCreate)) {
+                    throw new RuntimeException("SQLite::{$method}(): invalid Pdo\\Sqlite open flag constants.");
+                }
+            } else {
+                $attrOpenFlags = PDO::SQLITE_ATTR_OPEN_FLAGS;
+                $openReadWrite = PDO::SQLITE_OPEN_READWRITE;
+                $openCreate = PDO::SQLITE_OPEN_CREATE;
+            }
+
             $pdo = new PDO('sqlite:'.$this->path, null, null, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_STRINGIFY_FETCHES => false,
                 // Without CREATE: a file deleted between the existence check and open is not silently recreated.
-                PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE | ($this->create ? PDO::SQLITE_OPEN_CREATE : 0),
+                $attrOpenFlags => $openReadWrite | ($this->create ? $openCreate : 0),
             ]);
 
             $pdo->exec('PRAGMA foreign_keys = ON');
