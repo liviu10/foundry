@@ -211,7 +211,7 @@ final class SecurityHeaders
                 continue;
             }
 
-            // ';' si ',' ar incheia directiva sau politica; liniile noi ar injecta header-e.
+            // ';' and ',' would terminate the directive or policy; newlines would inject headers.
             if (! is_string($value) || preg_match('/[;,\x00-\x1F\x7F]/', $value) === 1) {
                 throw new InvalidArgumentException("SecurityHeaders: invalid value for CSP directive '{$name}' (expected a string without ';', ',' or control characters).");
             }
@@ -253,7 +253,7 @@ final class SecurityHeaders
                 continue;
             }
 
-            // Lista: () | * | (self "https://a.ro") | self
+            // List: () | * | (self "https://a.ro") | self
             if (! is_string($allowlist) || preg_match('/^(\*|self|\((\s*(self|\*|"https?:\/\/[^"\s,;]+")\s*)*\))$/', $allowlist) !== 1) {
                 throw new InvalidArgumentException("SecurityHeaders: invalid Permissions-Policy allowlist for '{$feature}' (expected e.g. '()', '(self)', '(self \"https://a.ro\")').");
             }

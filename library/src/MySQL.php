@@ -99,7 +99,7 @@ final class MySQL
         private readonly string $charset = 'utf8mb4',
         private readonly int $timeout = 5,
     ) {
-        // ';' ar permite adaugarea altor optiuni in DSN (ex: unix_socket).
+        // ';' would allow injecting extra DSN options (e.g. unix_socket).
         foreach (['host' => $host, 'database' => $database, 'charset' => $charset] as $name => $value) {
             if ($value === '' || str_contains($value, ';')) {
                 throw new InvalidArgumentException("MySQL::__construct(): {$name} must not be empty or contain ';'.");
@@ -466,7 +466,7 @@ final class MySQL
             try {
                 $pdo->rollBack();
             } catch (PDOException) {
-                // Tranzactia era deja inchisa sau conexiunea s-a pierdut: exceptia relevanta este cea originala.
+                // Transaction was already closed or the connection dropped: the original exception is the relevant one.
             }
 
             throw $e;
@@ -499,7 +499,7 @@ final class MySQL
         }
 
         $total = $this->fetchValue('SELECT COUNT(*) FROM ('.$sql.') paginate_count', $params);
-        // Fara mysqlnd (sau pe drivere vechi) numerele pot veni ca string.
+        // Without mysqlnd (or on older drivers) numeric columns may arrive as strings.
         if (is_string($total) && ctype_digit($total)) {
             $total = (int) $total;
         }
@@ -668,7 +668,7 @@ final class MySQL
             }
         } finally {
             $statement->closeCursor();
-            // Conexiunea separata a cursorului se inchide odata cu el.
+            // The cursor's dedicated connection closes when the generator finishes.
             $connection = null;
         }
     }
@@ -842,7 +842,7 @@ final class MySQL
         $code = is_array($e->errorInfo) && isset($e->errorInfo[1]) && is_int($e->errorInfo[1]) ? ', code '.$e->errorInfo[1] : '';
         $detail = is_array($e->errorInfo) && isset($e->errorInfo[2]) && is_string($e->errorInfo[2]) ? $e->errorInfo[2] : $e->getMessage();
 
-        // MySQL include valoarea in unele mesaje (ex: un email sau un CNP duplicat).
+        // MySQL includes the offending value in some messages (e.g. a duplicate email or CNP).
         // Covers "Incorrect ... value: '…' for column", "Truncated incorrect DOUBLE value: '…'" (1292, end of message)
         // and "Incorrect date value: '…' for function …".
         $detail = (string) preg_replace(

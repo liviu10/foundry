@@ -206,7 +206,7 @@ final class Url
             throw new InvalidArgumentException("Url::{$method}(): URL is empty.");
         }
 
-        // Spatiile si caracterele de control trebuie codate (%20); "\" este interpretat diferit de browsere.
+        // Spaces and control characters must be percent-encoded (%20); "\" is interpreted inconsistently across browsers.
         if (preg_match('/[\x00-\x20\x7F\\\\]/', $url) === 1) {
             throw new InvalidArgumentException("Url::{$method}(): URL contains spaces, control characters or backslashes (they must be percent-encoded).");
         }
@@ -274,7 +274,7 @@ final class Url
             }
         });
 
-        // true / false devin 1 / 0.
+        // true / false become 1 / 0.
         return http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
 

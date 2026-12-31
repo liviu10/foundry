@@ -429,7 +429,7 @@ final class Str
     {
         self::assertUtf8($method, $text);
 
-        // Granita litera mica/cifra -> litera mare ('userName'), apoi acronim -> cuvant ('XMLHttp').
+        // Boundary lowercase/digit -> uppercase ('userName'), then acronym -> word ('XMLHttp').
         $text = self::replace($method, '/(?<=[\p{Ll}\p{N}])(?=\p{Lu})/u', ' ', $text);
         $text = self::replace($method, '/(?<=\p{Lu})(?=\p{Lu}\p{Ll})/u', ' ', $text);
 

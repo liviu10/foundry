@@ -190,7 +190,7 @@ final class Date
                 default => null,
             };
 
-            // Fiecare octet al numelui este escapat, ca sa nu fie interpretat ca format.
+            // Escape every byte of the name so it is not interpreted as format specifiers.
             $result .= $name === null ? $char : '\\'.implode('\\', str_split($name));
         }
 
@@ -309,7 +309,7 @@ final class Date
         $fixed = static fn (int $month, int $day): string => sprintf('%04d-%02d-%02d', $year, $month, $day);
         $fromEaster = static fn (int $days): string => $easter->modify("{$days} days")->format(self::DB_DATE);
 
-        // [anul de la care se aplica, ziua, denumirea]
+        // [effective start year, month-day, holiday name]
         $rules = [
             [2009, $fixed(1, 1), 'Anul Nou'],
             [2009, $fixed(1, 2), 'Anul Nou'],
@@ -333,7 +333,7 @@ final class Date
         $list = [];
         foreach ($rules as [$since, $day, $name]) {
             if ($year >= $since) {
-                // Doua sarbatori in aceeasi zi (ex: Pastele si Ziua Muncii in 2016).
+                // Two holidays falling on the same day (e.g. Easter and Labor Day in 2016).
                 $list[$day] = isset($list[$day]) ? $list[$day].', '.$name : $name;
             }
         }
@@ -359,7 +359,7 @@ final class Date
         $month = intdiv($d + $e + 114, 31);
         $day = ($d + $e + 114) % 31 + 1;
 
-        // Diferenta dintre calendarul iulian si cel gregorian (13 zile intre 1900 si 2099).
+        // Offset between the Julian and Gregorian calendars (13 days between 1900 and 2099).
         $offset = intdiv($year, 100) - intdiv($year, 400) - 2;
 
         return (new DateTimeImmutable('now', $timezone))
@@ -402,7 +402,7 @@ final class Date
         $current = self::dayStart($from);
         $count = 0;
 
-        // Inainte se numara ($from, $to]; inapoi [$to, $from), simetric cu addWorkingDays().
+        // Forward counts ($from, $to]; backward counts [$to, $from), symmetric with addWorkingDays().
         for ($i = abs($days); $i > 0; $i--) {
             $current = $current->modify($step);
             if (self::isWorkingDay($current)) {
@@ -459,7 +459,7 @@ final class Date
             throw new InvalidArgumentException("Date::{$method}(): value is empty.");
         }
 
-        // '!' pune la zero tot ce nu apare in format (altfel ora lipsa ar fi ora curenta).
+        // '!' resets unspecified fields to zero (otherwise an omitted time would default to the current time).
         $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $timezone);
         $errors = DateTimeImmutable::getLastErrors();
 
@@ -467,7 +467,7 @@ final class Date
             throw new UnexpectedValueException("Date::{$method}(): value does not match the format '{$format}'.");
         }
 
-        // Avertismentele inseamna o data inexistenta corectata automat (31.02 -> 03.03, 25:00).
+        // Warnings indicate a non-existent date that was silently rolled over (31.02 -> 03.03, 25:00).
         if ($errors !== false && $errors['warning_count'] > 0) {
             throw new UnexpectedValueException("Date::{$method}(): value is not a valid calendar date or time (format '{$format}').");
         }

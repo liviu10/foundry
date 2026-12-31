@@ -70,7 +70,7 @@ final class Cast
 
         if (is_string($value)) {
             $trimmed = trim($value);
-            // filter_var: accepta "+5" si "-5", respinge "012" (zerouri in fata) si depasirile de PHP_INT_MAX.
+            // filter_var: accepts "+5" and "-5", rejects "012" (leading zeros) and PHP_INT_MAX overflows.
             $int = filter_var($trimmed, FILTER_VALIDATE_INT);
             if ($int !== false) {
                 return $int;

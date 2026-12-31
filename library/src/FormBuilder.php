@@ -96,7 +96,7 @@ final class FormBuilder
         }
     }
 
-    // Surse
+    // Sources
 
     /**
      * From SHOW [FULL] COLUMNS (Field, Type, Null, Default, Extra, Comment)
@@ -193,7 +193,7 @@ final class FormBuilder
             $first = isset($size[1]) ? (int) $size[1] : null;
             $second = isset($size[2]) ? (int) $size[2] : null;
 
-            // Afinitatea tipului, in ordinea regulilor SQLite; tipurile de data/ora si bool au prioritate.
+            // Type affinity following SQLite rules; date/time and bool types take precedence.
             if (preg_match('/^(BOOL|BOOLEAN)\b/', $declared) === 1) {
                 $column['kind'] = 'bool';
             } elseif (preg_match('/^DATETIME|^TIMESTAMP/', $declared) === 1) {
@@ -218,7 +218,7 @@ final class FormBuilder
             $primary = (int) self::rowValue($row, ['pk']) > 0;
             $column['nullable'] = (int) self::rowValue($row, ['notnull']) === 0 && ! $primary;
             $column['hasDefault'] = self::rowValue($row, ['dflt_value']) !== null;
-            // INTEGER PRIMARY KEY este rowid-ul, completat automat.
+            // INTEGER PRIMARY KEY aliases rowid and is auto-populated.
             $column['generated'] = $primary && $declared === 'INTEGER';
             $columns[$name] = $column;
         }
@@ -226,7 +226,7 @@ final class FormBuilder
         return new self($columns);
     }
 
-    // Ajustari (returneaza o copie)
+    // Adjustments (returns a copy)
 
     /**
      * Selects only these fields, in this order (can include generated columns, e.g. for display).
@@ -364,7 +364,7 @@ final class FormBuilder
         return $this->override('addRules', $name, ['rules' => [...$existing, ...$list]]);
     }
 
-    // Rezultat
+    // Output
 
     /**
      * Form fields, in order.
@@ -454,7 +454,7 @@ final class FormBuilder
         return $this->selected;
     }
 
-    // Intern
+    // Internal
 
     /**
      * @param  array{label?: string, type?: string, options?: array<string, string>, help?: string, required?: bool, rules?: list<string>}  $values

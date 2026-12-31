@@ -288,7 +288,7 @@ final class Mailer
             $this->write("CONNECT {$this->host}:{$this->port} HTTP/1.1\r\nHost: {$this->host}:{$this->port}\r\n\r\n");
             $status = $this->readLine('proxy CONNECT');
             while (($line = $this->readLine('proxy CONNECT')) !== '') {
-                // antetele raspunsului proxy sunt ignorate
+                // ignore proxy response headers
             }
             if (preg_match('#^HTTP/1\.[01] 200\b#', $status) !== 1) {
                 throw new RuntimeException("Mailer: proxy {$this->proxy} refused the tunnel: {$status}.");
@@ -330,7 +330,7 @@ final class Mailer
         }
         $this->command('DATA', [354]);
 
-        // Dot-stuffing: o linie care incepe cu "." este trimisa cu ".." (RFC 5321).
+        // Dot-stuffing: a line starting with "." is sent as ".." (RFC 5321).
         $data = (string) preg_replace('/^\./m', '..', $mime);
         $this->write($data."\r\n.\r\n");
         $this->expect('end of DATA', [250]);

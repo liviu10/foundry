@@ -256,7 +256,7 @@ final readonly class Log
         );
 
         if ($context !== []) {
-            // Iesire partiala: o valoare imposibil de codificat (ex: NAN) devine null, linia nu se pierde.
+            // Partial output: an unencodable value (e.g. NAN) becomes null so the log line is not lost.
             $json = json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
             $line .= ' '.($json === false ? '{"context_error":"'.json_last_error_msg().'"}' : $json);
         }
@@ -424,7 +424,7 @@ final readonly class Log
         $pattern = ($info['dirname'] ?? '.').'/'.$info['filename'].'-????-??-??'.$extension;
 
         $files = glob($pattern) ?: [];
-        rsort($files, SORT_STRING); // data ISO in nume: ordinea alfabetica = ordinea cronologica
+        rsort($files, SORT_STRING); // ISO date in filename: alphabetical order matches chronological order
 
         foreach (array_slice($files, $this->maxFiles) as $old) {
             $this->capture(static fn (): bool => unlink($old));

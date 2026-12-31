@@ -110,13 +110,13 @@ final class Faker
         $state = ($seed ?? random_int(1, self::MASK)) & self::MASK;
         $this->state = ($state ^ 0x9E3779B9) & self::MASK ?: 1;
 
-        // Primele valori dupa un seed mic sunt slab amestecate.
+        // Initial outputs after a small seed are poorly mixed.
         for ($i = 0; $i < 8; $i++) {
             $this->next();
         }
     }
 
-    // Valori de baza
+    // Core primitives
 
     /**
      * Integer between $min and $max (inclusive); the range spans at most 2^32 values.
@@ -130,7 +130,7 @@ final class Faker
         }
 
         $range = $max - $min + 1;
-        // Respingere: fara favorizarea valorilor mici cand 2^32 nu se imparte exact la interval.
+        // Rejection sampling: avoids modulo bias when 2^32 is not evenly divisible by the range.
         $limit = intdiv(self::MASK + 1, $range) * $range;
         do {
             $value = $this->next();
@@ -200,18 +200,18 @@ final class Faker
      */
     public function date(DateTimeInterface $from, DateTimeInterface $to): DateTimeImmutable
     {
-        // Zilele calendaristice ale celor doua date, indiferent de ora si de fusul orar.
+        // Calendar dates of both bounds, independent of time of day and timezone.
         $start = intdiv((int) strtotime($from->format('Y-m-d').' UTC'), 86400);
         $end = intdiv((int) strtotime($to->format('Y-m-d').' UTC'), 86400);
         if ($start > $end) {
             throw new InvalidArgumentException('Faker::date(): the start date is after the end date.');
         }
 
-        // Ziua in fusul orar implicit al aplicatiei, la 00:00.
+        // Calendar day in the application's default timezone, at 00:00.
         return new DateTimeImmutable(gmdate('Y-m-d', $this->int($start, $end) * 86400));
     }
 
-    // Persoane
+    // People
 
     /**
      * @param  string|null  $sex  'M' or 'F'; null = random.
@@ -267,7 +267,7 @@ final class Faker
         ];
     }
 
-    // Identificatori
+    // Identifiers
 
     /**
      * Valid CNP. Without arguments: random sex, birth date (18-80 years old), and county.
@@ -354,7 +354,7 @@ final class Faker
         return 'RO'.sprintf('%02d', 98 - $remainder).$bank.$account;
     }
 
-    // Contact si adresa
+    // Contact and address
 
     /**
      * Romanian phone number in national format ('0721234567'): mobile (07...) or landline (02.../03...).
@@ -408,7 +408,7 @@ final class Faker
         ];
     }
 
-    // Intern
+    // Internal
 
     /**
      * Address and its county code from CNP (for person()).

@@ -72,7 +72,7 @@ final class Response
         $this->assertStatus($status);
     }
 
-    // Constructori
+    // Constructors
 
     /**
      * Generic response.
@@ -196,7 +196,7 @@ final class Response
         return $response;
     }
 
-    // Modificari (returneaza o copie)
+    // Modifiers (returns a copy)
 
     /**
      * @throws InvalidArgumentException If status is not between 100 and 599.
@@ -296,7 +296,7 @@ final class Response
             ->withHeader('Expires', '0');
     }
 
-    // Citire
+    // Reading
 
     public function status(): int
     {
@@ -351,7 +351,7 @@ final class Response
         return $content;
     }
 
-    // Trimitere
+    // Sending
 
     /**
      * Sends the status code, headers, cookies, and body. Does not terminate the script.
@@ -422,7 +422,7 @@ final class Response
      */
     private static function attachment(string $method, string $name, string $mimeType, int $size): self
     {
-        // Fara cai, ghilimele si caractere de control; numele original UTF-8 merge in filename*.
+        // Strip paths, quotes, and control characters; the original UTF-8 name goes into filename*.
         $clean = trim(str_replace(['/', '\\', '"'], '_', preg_replace('/[\x00-\x1F\x7F]/', '', $name) ?? ''));
         if ($clean === '' || ! mb_check_encoding($clean, 'UTF-8')) {
             throw new InvalidArgumentException("Response::{$method}(): the file name is empty or not valid UTF-8.");
@@ -451,7 +451,7 @@ final class Response
             throw new InvalidArgumentException("Response: invalid header name '{$name}'.");
         }
 
-        // CR / LF ar permite injectarea altor header-e (sau a corpului).
+        // CR / LF would allow injecting additional headers (or body content).
         if (preg_match('/[\r\n\x00]/', $value) === 1) {
             throw new InvalidArgumentException("Response: the value of header '{$name}' contains line breaks or NUL.");
         }

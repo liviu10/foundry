@@ -181,7 +181,7 @@ final class Money
             throw new InvalidArgumentException('Money::allocate(): at least one ratio must be greater than 0.');
         }
 
-        // Fiecare parte trunchiata spre zero la $scale; restul se distribuie unitate cu unitate.
+        // Each share is truncated toward zero at $scale; the remainder is distributed unit by unit.
         $parts = [];
         $allocated = '0';
         foreach ($weights as $weight) {
@@ -226,7 +226,7 @@ final class Money
         $sign = str_starts_with($rounded, '-') ? '-' : '';
         [$integer, $fraction] = explode('.', ltrim($rounded, '-').'.');
 
-        // Grupuri de cate 3 cifre de la dreapta; separatorul inversat de doua ori ramane corect.
+        // Groups of 3 digits from the right; reversing the separator twice preserves it.
         $grouped = strrev(implode(strrev($thousandsSeparator), str_split(strrev($integer), 3)));
         $formatted = $sign.$grouped.($fraction === '' ? '' : $decimalSeparator.$fraction);
 
@@ -290,7 +290,7 @@ final class Money
             return (string) $value;
         }
 
-        // is_numeric() accepta si '1e3' sau ' 1'; tiparul le respinge.
+        // is_numeric() also accepts '1e3' or ' 1'; the regex rejects them.
         if (! is_numeric($value) || preg_match(self::AMOUNT_PATTERN, $value) !== 1) {
             throw new InvalidArgumentException(
                 "Money::{$method}(): {$label} is not a valid amount (expected a plain number like '-1234.56', length: ".strlen($value).').',
@@ -314,7 +314,7 @@ final class Money
             throw new InvalidArgumentException("Money::{$method}(): scale must be between 0 and 10, got {$scale}.");
         }
 
-        // Jumatate de unitate adaugata (sau scazuta pentru negative), apoi trunchiere de catre bcmath.
+        // Add half a unit (or subtract for negatives), then truncate via bcmath.
         $half = bcdiv('5', bcpow('10', (string) ($scale + 1)), $scale + 1);
         $rounded = str_starts_with($value, '-') ? bcsub($value, $half, $scale) : bcadd($value, $half, $scale);
 

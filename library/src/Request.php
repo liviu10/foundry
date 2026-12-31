@@ -82,7 +82,7 @@ final class Request
         return new self($_GET, $_POST, $_SERVER, $_FILES, $_COOKIE);
     }
 
-    // Metoda, adresa, header-e
+    // Method, address, headers
 
     /**
      * HTTP method in uppercase (defaults to GET).
@@ -183,7 +183,7 @@ final class Request
     {
         $key = strtoupper(str_replace('-', '_', $name));
 
-        // Content-Type si Content-Length apar in $_SERVER fara prefixul HTTP_.
+        // Content-Type and Content-Length appear in $_SERVER without the HTTP_ prefix.
         return in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $this->serverString($key) : $this->serverString('HTTP_'.$key);
     }
 
@@ -270,7 +270,7 @@ final class Request
         return $ip;
     }
 
-    // Parametri
+    // Parameters
 
     /**
      * Parameter from query string as received (string, array, or null if missing).
@@ -356,7 +356,7 @@ final class Request
         return ! $this->isBlank($this->input($key));
     }
 
-    // Getter-e tipizate
+    // Typed getters
 
     /**
      * String value (unmodified: whitespace is preserved).
@@ -471,7 +471,7 @@ final class Request
         return $value;
     }
 
-    // Corp si fisiere
+    // Body and files
 
     /**
      * Raw request body.
@@ -648,7 +648,7 @@ final class Request
             throw $invalid;
         }
 
-        // '!' pune la zero tot ce nu apare in format (altfel ora lipsa ar fi ora curenta).
+        // '!' resets unspecified fields to zero (otherwise an omitted time would default to the current time).
         $date = DateTimeImmutable::createFromFormat('!'.$format, trim($value));
         $errors = DateTimeImmutable::getLastErrors();
         if ($date === false || ($errors !== false && ($errors['error_count'] > 0 || $errors['warning_count'] > 0))) {

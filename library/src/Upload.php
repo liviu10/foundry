@@ -172,7 +172,7 @@ final class Upload
             throw new RuntimeException('Upload::validate(): the temporary upload file does not exist.');
         }
 
-        // Dimensiunea reala de pe disc; $_FILES['size'] vine din cerere.
+        // Actual file size on disk; $_FILES['size'] comes from the client request.
         $size = (int) filesize($tmpName);
 
         if ($size === 0) {

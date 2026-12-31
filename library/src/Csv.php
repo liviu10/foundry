@@ -523,7 +523,7 @@ final class Csv
                         $dataRows++;
                         [$data, $valid] = self::validateRow($row, $fields, $mapping, $schema, $report);
 
-                        // Duplicatele se raporteaza si pe randurile cu alte erori (valoarea invalida este null).
+                        // Duplicates are also reported on rows that have other errors (invalid values are null).
                         foreach ($uniqueColumns as $column) {
                             if (($data[$column] ?? null) === null) {
                                 continue;
@@ -1073,7 +1073,7 @@ final class Csv
                 }
 
                 if ($utf8) {
-                    // O secventa UTF-8 taiata la capatul bucatii se verifica impreuna cu bucata urmatoare.
+                    // A UTF-8 sequence split at the end of a chunk is validated together with the next chunk.
                     $data = $carry.$chunk;
                     $cut = self::incompleteTail($data);
                     $carry = substr($data, strlen($data) - $cut);
@@ -1258,8 +1258,8 @@ final class Csv
      */
     private function putCsv(string $method, mixed $handle, array $fields, string $delimiter): void
     {
-        // Ca fputcsv() fara caracter de escape, dar cu CRLF si pe PHP < 8.1 (al 6-lea parametru lipseste):
-        // valoarea intre ghilimele daca contine separatorul, ghilimele, spatii sau linii noi; " devine "".
+        // Like fputcsv() without an escape character, using CRLF (also compatible where the 6th parameter is absent):
+        // quote the value if it contains the delimiter, quotes, spaces, or newlines; " becomes "".
         $line = [];
         foreach ($fields as $field) {
             $line[] = strpbrk($field, $delimiter."\"\n\r\t ") === false ? $field : '"'.str_replace('"', '""', $field).'"';
@@ -1291,7 +1291,7 @@ final class Csv
     {
         [$handle, $warning] = self::capture(static fn (): mixed => fopen($uri, 'rb'));
 
-        // Un filtru de conversie care nu poate fi creat produce doar un warning, iar fisierul s-ar citi neconvertit.
+        // A conversion filter that cannot be created emits only a warning, leaving the file unconverted.
         if (is_resource($handle) && $warning !== null) {
             fclose($handle);
             $handle = false;
@@ -1463,7 +1463,7 @@ final class Csv
             if (! is_finite((float) $value)) {
                 return ['type'];
             }
-            // Un numar binar (ex: 0.1 + 0.2) are erori minuscule; peste ele, zecimalele in plus sunt eroare.
+            // A binary float (e.g. 0.1 + 0.2) has tiny rounding noise; beyond that, extra decimals are an error.
             if (abs(round((float) $value, $scale) - $value) > 1e-9) {
                 return ['scale'];
             }

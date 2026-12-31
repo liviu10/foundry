@@ -152,7 +152,7 @@ final class Token
 
         [$header, $payload, $signature] = $parts;
 
-        // Intai algoritmul: orice altceva decat HS256 (inclusiv "none") este respins.
+        // Check algorithm first: anything other than HS256 (including "none") is rejected.
         $decodedHeader = self::decodeJson($header);
         if (($decodedHeader['alg'] ?? null) !== 'HS256') {
             throw new UnexpectedValueException('Token::verify(): unsupported algorithm (only HS256 is accepted).');

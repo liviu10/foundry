@@ -170,7 +170,7 @@ final class Regex
 
         $kept = self::run('filter', $pattern, static fn (): array|false => preg_grep($pattern, $items, $flags));
 
-        // preg_grep() pastreaza cheile; rezultatul se ia din $items ca sa ramana tipizat.
+        // preg_grep() preserves keys; values are read back from $items to preserve types.
         return array_intersect_key($items, $kept);
     }
 
@@ -189,8 +189,8 @@ final class Regex
      */
     private static function run(string $method, string $pattern, Closure $operation): mixed
     {
-        // Se capteaza doar warning-urile emise de preg_*. Cele din callback-ul lui
-        // replaceCallback() (codul apelantului) merg mai departe la handler-ul anterior.
+        // Capture only warnings emitted by preg_*. Warnings from the
+        // replaceCallback() user callback are forwarded to the previous handler.
         $warning = null;
         $previous = null;
         $previous = set_error_handler(static function (int $severity, string $message, string $file = '', int $line = 0) use (&$warning, &$previous): bool {

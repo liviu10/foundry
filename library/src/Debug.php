@@ -257,7 +257,7 @@ final class Debug
             return "{$class}#{$id} \"".$value->getMessage().'" at '.$value->getFile().':'.$value->getLine();
         }
 
-        // (array) pastreaza si proprietatile protejate ("\0*\0nume") si private ("\0Clasa\0nume").
+        // (array) preserves protected ("\0*\0name") and private ("\0Class\0name") properties as well.
         $properties = (array) $value;
         if ($properties === []) {
             return "{$class}#{$id} {}";

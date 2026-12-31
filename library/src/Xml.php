@@ -181,7 +181,7 @@ final class Xml
 
         [$valid, $errors, $warning] = self::libxml(static fn (): bool => $document->schemaValidate($schema));
 
-        // O schema care nu se poate compila produce avertismentul "Invalid Schema"; erorile sunt ale schemei.
+        // A schema that fails to compile emits an "Invalid Schema" warning; the errors belong to the schema.
         if (! $valid && ($errors === [] || ($warning !== null && str_contains($warning, 'Invalid Schema')))) {
             throw new UnexpectedValueException("Xml::schemaErrors(): schema '{$schema}' is invalid: ".self::summary($errors));
         }
@@ -296,7 +296,7 @@ final class Xml
             $index = 0;
             $positioned = false;
             while (true) {
-                // Erorile sunt captate doar cat se citeste o inregistrare; intre ele, controlul este al apelantului.
+                // Errors are captured only while reading a record; between records, control belongs to the caller.
                 [$record, $errors] = self::libxml(static function () use ($reader, $element, $namespace, $allowDoctype, &$positioned): SimpleXMLElement|false|null {
                     while ($positioned || $reader->read()) {
                         $positioned = false;
@@ -318,7 +318,7 @@ final class Xml
                         $document->appendChild($document->importNode($node, true));
                         $simple = simplexml_import_dom($document);
 
-                        // Sare peste continutul elementului (deja citit) si ramane pe nodul urmator.
+                        // Skips the element subtree (already read) and leaves the reader on the next node.
                         $reader->next();
                         $positioned = true;
 
@@ -662,7 +662,7 @@ final class Xml
      */
     private static function writeData(string $method, XMLWriter $writer, array $data, string $path, array $prefixes): void
     {
-        // Atributele trebuie scrise inaintea copiilor.
+        // Attributes must be written before child elements.
         foreach ($data as $key => $value) {
             if (is_string($key) && str_starts_with($key, '@')) {
                 if ($value !== null) {

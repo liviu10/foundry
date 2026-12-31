@@ -71,7 +71,7 @@ final class Env
 
     private function __construct() {}
 
-    // Incarcare
+    // Loading
 
     /**
      * Loads a .env file into $_ENV and $_SERVER (and optionally into getenv()).
@@ -181,7 +181,7 @@ final class Env
             $quote = $trimmed[0] ?? '';
 
             if ($quote === '"' || $quote === "'") {
-                // Valoare intre ghilimele: poate continua pe liniile urmatoare.
+                // Quoted value: may span subsequent lines.
                 $body = substr($trimmed, 1);
                 while (($end = self::closingQuote($body, $quote)) === null) {
                     if (++$i >= $count) {
@@ -203,7 +203,7 @@ final class Env
                 continue;
             }
 
-            // Valoare fara ghilimele: comentariul incepe cu spatiu + "#".
+            // Unquoted value: inline comments start with whitespace + "#".
             $value = trim((string) preg_replace('/\s+#.*$/', '', $raw));
 
             if (preg_match('/\s/', $value) === 1) {
@@ -216,7 +216,7 @@ final class Env
         return $vars;
     }
 
-    // Validare
+    // Validation
 
     /**
      * Verifies that all specified variables exist (empty values are allowed).
@@ -247,7 +247,7 @@ final class Env
         }
     }
 
-    // Citire
+    // Reading
 
     /**
      * Checks whether an environment variable exists (even if empty).
@@ -388,7 +388,7 @@ final class Env
         return $value;
     }
 
-    // Intern
+    // Internal
 
     /**
      * Reads a variable from $_ENV, $_SERVER, or getenv(), in that order.

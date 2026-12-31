@@ -436,7 +436,7 @@ final class SQLite
             try {
                 $pdo->rollBack();
             } catch (PDOException) {
-                // Tranzactia era deja inchisa sau conexiunea s-a pierdut: exceptia relevanta este cea originala.
+                // Transaction was already closed or the connection dropped: the original exception is the relevant one.
             }
 
             throw $e;
@@ -469,7 +469,7 @@ final class SQLite
         }
 
         $total = $this->fetchValue('SELECT COUNT(*) FROM ('.$sql.') paginate_count', $params);
-        // pdo_sqlite pe PHP < 8.1 returneaza numerele ca string.
+        // Older pdo_sqlite builds may return numeric columns as strings.
         if (is_string($total) && ctype_digit($total)) {
             $total = (int) $total;
         }
@@ -542,7 +542,7 @@ final class SQLite
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_STRINGIFY_FETCHES => false,
-                // Fara CREATE: fisierul sters intre verificare si deschidere nu este recreat.
+                // Without CREATE: a file deleted between the existence check and open is not silently recreated.
                 PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE | ($this->create ? PDO::SQLITE_OPEN_CREATE : 0),
             ]);
 

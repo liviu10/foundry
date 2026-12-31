@@ -99,8 +99,8 @@ final readonly class View
         ob_start();
 
         try {
-            // Closure statica: template-ul nu vede $this si nici variabilele locale ale metodei
-            // (doar $__file; numele cu "__" sunt rezervate, deci datele nu il pot inlocui).
+            // Static closure: the template cannot access $this or local variables of this method
+            // (only $__file; names starting with "__" are reserved so template data cannot overwrite it).
             (static function (string $__file, array $__data): void {
                 extract($__data, EXTR_SKIP);
                 unset($__data);
@@ -114,7 +114,7 @@ final readonly class View
             throw $e;
         }
 
-        // Buffer-ele lasate deschise de template sunt incluse in rezultat, apoi inchise.
+        // Output buffers left open by the template are captured in the result, then closed.
         $output = '';
         while (ob_get_level() > $level) {
             $output = ob_get_clean().$output;
@@ -164,7 +164,7 @@ final readonly class View
             throw new RuntimeException("View::{$method}(): template '{$name}' not found in '{$this->directory}'.");
         }
 
-        // Un symlink din director poate indica in afara lui.
+        // A symlink inside the directory could point outside the base path.
         if (! str_starts_with($real, $this->directory.DIRECTORY_SEPARATOR)) {
             throw new RuntimeException("View::{$method}(): template '{$name}' resolves outside the template directory.");
         }

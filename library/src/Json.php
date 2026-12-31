@@ -133,7 +133,7 @@ final class Json
             );
         }
 
-        // Cu JSON_THROW_ON_ERROR nu se ajunge aici; verificarea ramane ca plasa de siguranta.
+        // Unreachable with JSON_THROW_ON_ERROR; kept as a defensive safeguard.
         if ($json === false) {
             throw new JsonException('Json::encode(): '.json_last_error_msg().'.');
         }

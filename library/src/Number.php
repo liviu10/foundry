@@ -91,7 +91,7 @@ final class Number
         $unit = 0;
         $last = count(self::SIZE_UNITS) - 1;
 
-        // Trecerea la unitatea urmatoare dupa rotunjire: 1048575 B este '1,0 MB', nu '1.024,0 KB'.
+        // Step up to the next unit after rounding: 1048575 B is '1,0 MB', not '1.024,0 KB'.
         while ($unit < $last && ($unit === 0 ? $value >= 1024 : round($value, $decimals) >= 1024)) {
             $value /= 1024;
             $unit++;
@@ -215,7 +215,7 @@ final class Number
             $plain = self::roundString($number, $decimals);
         }
 
-        // Fara '-0,00'.
+        // Avoid '-0,00'.
         return self::isZero($plain) ? ltrim($plain, '-') : $plain;
     }
 
@@ -231,7 +231,7 @@ final class Number
         $digits = $integer.str_pad(substr($fraction, 0, $decimals), $decimals, '0');
 
         if ($roundUp) {
-            // Adunarea unei unitati pe ultima cifra, cu transport.
+            // Add one unit to the last digit, propagating any carry.
             $i = strlen($digits) - 1;
             while ($i >= 0 && $digits[$i] === '9') {
                 $digits[$i--] = '0';
@@ -253,7 +253,7 @@ final class Number
         $sign = str_starts_with($plain, '-') ? '-' : '';
         [$integer, $fraction] = explode('.', ltrim($plain, '-').'.');
 
-        // Grupuri de cate 3 cifre de la dreapta; separatorul inversat de doua ori ramane corect.
+        // Groups of 3 digits from the right; reversing the separator twice preserves it.
         $grouped = strrev(implode(strrev($thousandsSeparator), str_split(strrev($integer), 3)));
 
         return $sign.$grouped.($fraction === '' ? '' : $decimalSeparator.$fraction);

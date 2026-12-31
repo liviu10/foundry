@@ -157,7 +157,7 @@ final class Validator
         private readonly array $labels = [],
     ) {
         foreach ($rules as $field => $fieldRules) {
-            // PHP transforma cheile numerice ('123') in int.
+            // PHP casts numeric string keys ('123') to int.
             if (! is_string($field) || $field === '') {
                 throw new InvalidArgumentException('Validator: field names must be non-empty strings, got '.get_debug_type($field).'.');
             }
@@ -288,7 +288,7 @@ final class Validator
 
         foreach ($rules as $name => $rule) {
             if ($rule['callback'] !== null) {
-                // Doar valoarea: metode ca RoValidator::iban(...) au alti parametri dupa ea.
+                // Pass only the value: methods like RoValidator::iban(...) have additional optional parameters.
                 $result = ($rule['callback'])($value);
                 if (! is_bool($result)) {
                     throw new UnexpectedValueException("Validator: custom rule '{$name}' for field '{$field}' must return bool, got ".get_debug_type($result).'.');
@@ -308,7 +308,7 @@ final class Validator
 
             if (! $this->passesRule($name, $params, $value, $field, $kind)) {
                 $sized = in_array($name, ['min', 'max', 'between'], true);
-                // O valoare care nu se poate masura (ex: bool) primeste mesajul numeric.
+                // A non-measurable value (e.g. bool) receives the numeric error message.
                 $this->fail($field, $name, $sized ? $name.'.'.($kind ?? 'number') : $name, $params);
 
                 return;
@@ -336,7 +336,7 @@ final class Validator
             'between' => $kind !== null && $this->size($value, $kind) >= (float) $params[0] && $this->size($value, $kind) <= (float) $params[1],
             'in' => (is_string($value) || is_int($value)) && in_array((string) $value, $params, true),
             'date' => is_string($value) && $this->isDate($value, $params[0]),
-            // Depasirea limitei de backtracking (false) inseamna valoare respinsa, nu eroare de server.
+            // Exceeding the backtrack limit (false) rejects the value rather than causing a server error.
             'regex' => is_string($value) && preg_match($params[0], $value) === 1,
             'confirmed' => ($this->data[$field.'_confirmation'] ?? null) === $value,
             'same' => array_key_exists($params[0], $this->data) && $this->data[$params[0]] === $value,
@@ -416,7 +416,7 @@ final class Validator
             $parsed[$name] = ['params' => $params, 'callback' => null];
         }
 
-        // Ordinea verificarii: required, tipul, apoi restul in ordinea scrisa (uksort este stabil).
+        // Evaluation order: required, type rule, then remaining rules in declared order (uksort is stable).
         uksort($parsed, static fn (string $a, string $b): int => self::priority($a) <=> self::priority($b));
 
         return $parsed;
@@ -562,7 +562,7 @@ final class Validator
             return is_finite($value) && floor($value) === $value && $value >= PHP_INT_MIN && $value < -(float) PHP_INT_MIN;
         }
 
-        // filter_var: respinge zerourile in fata si depasirile de PHP_INT_MAX.
+        // filter_var: rejects leading zeros and PHP_INT_MAX overflows.
         return is_string($value) && filter_var(trim($value), FILTER_VALIDATE_INT) !== false;
     }
 
@@ -615,7 +615,7 @@ final class Validator
      */
     private function isDate(string $value, string $format): bool
     {
-        // '!' pune la zero tot ce nu apare in format (altfel ora lipsa ar fi ora curenta).
+        // '!' resets unspecified fields to zero (otherwise an omitted time would default to the current time).
         $date = DateTimeImmutable::createFromFormat('!'.$format, $value);
         $errors = DateTimeImmutable::getLastErrors();
 

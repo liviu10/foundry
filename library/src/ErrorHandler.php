@@ -102,7 +102,7 @@ final class ErrorHandler
         set_error_handler(self::handleError(...));
         set_exception_handler(self::handleException(...));
 
-        // register_shutdown_function nu poate fi anulat: functia ramane, dar nu face nimic dupa unregister().
+        // register_shutdown_function cannot be removed: the callback stays registered but is a no-op after unregister().
         if (! self::$shutdownRegistered) {
             register_shutdown_function(self::handleShutdown(...));
             self::$shutdownRegistered = true;
@@ -140,7 +140,7 @@ final class ErrorHandler
      */
     public static function handleError(int $severity, string $message, string $file = '', int $line = 0): bool
     {
-        // Eroare dezactivata in error_reporting() sau suprimata cu @: comportamentul PHP obisnuit.
+        // Error disabled in error_reporting() or suppressed with @: standard PHP behavior.
         if ((error_reporting() & $severity) === 0) {
             return false;
         }
@@ -165,7 +165,7 @@ final class ErrorHandler
      */
     public static function handleException(Throwable $exception): void
     {
-        // O eroare in timpul tratarii nu trebuie sa porneasca o noua tratare (bucla).
+        // An error while handling an error must not trigger recursive handling.
         if (self::$handling) {
             error_log('ErrorHandler: error while handling an error: '.self::summary($exception));
 
@@ -191,7 +191,7 @@ final class ErrorHandler
             return;
         }
 
-        // Elibereaza rezerva: tratarea are nevoie de memorie dupa "Allowed memory size exhausted".
+        // Free the memory reserve: error handling needs memory after "Allowed memory size exhausted".
         if (self::$reserve !== null) {
             self::$reserve = null;
         }
@@ -213,7 +213,7 @@ final class ErrorHandler
         try {
             (self::$logger)($exception);
         } catch (Throwable $failure) {
-            // Ultima plasa: logger-ul aplicatiei a esuat, eroarea merge in log-ul PHP.
+            // Last resort: the application logger failed, fall back to the PHP error log.
             error_log('ErrorHandler: the logger failed ('.self::summary($failure).') while logging: '.self::summary($exception));
         }
     }
@@ -227,9 +227,9 @@ final class ErrorHandler
         }
 
         if (! headers_sent()) {
-            // Pagina inceputa este aruncata: raspunsul de eroare nu se amesteca cu ea.
+            // Discard any partial output so the error response is not mixed with it.
             while (ob_get_level() > 0 && ob_end_clean()) {
-                // golire
+                // flush
             }
 
             http_response_code(500);

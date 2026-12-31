@@ -275,7 +275,7 @@ final readonly class Cache
         [$content] = $this->capture(static fn (): string|false => file_get_contents($path));
 
         if ($content === false) {
-            // Sters intre is_file() si citire (alt proces): este un "miss" normal.
+            // Deleted between is_file() and read (another process): this is a normal cache miss.
             return [false, null];
         }
 

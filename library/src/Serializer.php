@@ -123,7 +123,7 @@ final class Serializer
                 return;
             }
             $visited->attach($value);
-            $value = (array) $value; // include proprietatile private/protected
+            $value = (array) $value; // includes private and protected properties
         }
 
         if (is_array($value)) {

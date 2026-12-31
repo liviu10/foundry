@@ -427,11 +427,11 @@ final class HttpClient
             CURLOPT_SSL_VERIFYPEER => ($options['verifySsl'] ?? true) === true,
             CURLOPT_SSL_VERIFYHOST => ($options['verifySsl'] ?? true) === true ? 2 : 0,
             CURLOPT_FOLLOWLOCATION => false, // redirects are followed by request(), with the rules in redirect()
-            CURLOPT_ENCODING => '', // accepta gzip/deflate si decomprima automat
+            CURLOPT_ENCODING => '', // accept gzip/deflate and decompress automatically
             CURLOPT_NOBODY => $method === 'HEAD',
             CURLOPT_HEADERFUNCTION => static function (mixed $handle, string $line) use (&$responseHeaders): int {
                 if (str_starts_with($line, 'HTTP/')) {
-                    $responseHeaders = []; // raspuns nou (dupa redirect sau 100 Continue)
+                    $responseHeaders = []; // new response (after redirect or 100 Continue)
                 } elseif (str_contains($line, ':')) {
                     [$name, $value] = explode(':', $line, 2);
                     $name = strtolower(trim($name));
@@ -479,7 +479,7 @@ final class HttpClient
             $curl[CURLOPT_CAINFO] = $options['caInfo'];
         }
 
-        // Fara "Expect: 100-continue": unele servere/proxy-uri nu il suporta si adauga o intarziere.
+        // Disable "Expect: 100-continue": some servers/proxies do not support it and add a delay.
         $headers['expect'] ??= 'Expect:';
         $curl[CURLOPT_HTTPHEADER] = array_values($headers);
 

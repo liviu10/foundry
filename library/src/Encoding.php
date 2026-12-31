@@ -228,8 +228,8 @@ final class Encoding
      */
     private static function invalidOffset(string $text): int
     {
-        // Lungimea celui mai lung prefix format din secvente UTF-8 valide (RFC 3629).
-        // Fara flag-ul /u: tiparul lucreaza pe octeti. Repetitia posesiva evita backtracking-ul.
+        // Length of the longest prefix made of valid UTF-8 sequences (RFC 3629).
+        // Without the /u flag: the pattern operates on bytes. Possessive quantifiers prevent backtracking.
         $validPrefix = '/^(?:[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}'
             .'|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})*+/';
 

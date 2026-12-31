@@ -194,7 +194,7 @@ final class Image
         $outputType = self::outputType('thumbnail', $target);
         $info = self::validate($source);
 
-        // Zona din sursa, cu proportiile miniaturii, centrata.
+        // Centered crop region from the source matching the thumbnail aspect ratio.
         $ratio = $width / $height;
         $cropWidth = $info['width'];
         $cropHeight = (int) round($cropWidth / $ratio);

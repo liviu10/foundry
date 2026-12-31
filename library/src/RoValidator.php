@@ -140,13 +140,13 @@ final class RoValidator
             return false;
         }
 
-        // Tara si cifrele de control merg la final; literele devin numere (A = 10 ... Z = 35).
+        // Move country code and check digits to the end; convert letters to numbers (A = 10 ... Z = 35).
         $numeric = '';
         foreach (str_split(substr($iban, 4).substr($iban, 0, 4)) as $char) {
             $numeric .= ctype_digit($char) ? $char : (string) (ord($char) - 55);
         }
 
-        // Restul pe bucati, ca numarul sa nu depaseasca int.
+        // Compute modulo in chunks so the number never overflows int.
         $remainder = 0;
         foreach (str_split($numeric, 7) as $chunk) {
             $remainder = (int) ($remainder.$chunk) % 97;
@@ -259,7 +259,7 @@ final class RoValidator
             return self::date($century + $yy, $month, $day);
         }
 
-        // Secol necodificat: 20xx daca data nu este in viitor, altfel 19xx.
+        // Unencoded century: use 20xx if the date is not in the future, otherwise 19xx.
         $recent = self::date(2000 + $yy, $month, $day);
 
         return $recent instanceof DateTimeImmutable && $recent <= new DateTimeImmutable('today') ? $recent : self::date(1900 + $yy, $month, $day);

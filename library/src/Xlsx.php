@@ -702,7 +702,7 @@ final class Xlsx
                     $dataRows++;
                     [$data, $valid] = self::validateRow($row, $values, $cellErrors, $mapping, $schema, $report);
 
-                    // Duplicatele se raporteaza si pe randurile cu alte erori (valoarea invalida este null).
+                    // Duplicates are also reported on rows that have other errors (invalid values are null).
                     foreach ($uniqueColumns as $column) {
                         if (($data[$column] ?? null) === null) {
                             continue;
@@ -944,7 +944,7 @@ final class Xlsx
         return '';
     }
 
-    // ---------------------------------------------------------------- citire
+    // ---------------------------------------------------------------- reading
 
     /**
      * Non-empty rows of the sheet: row number => [values by position, positions of error cells].
@@ -976,7 +976,7 @@ final class Xlsx
             $skipUntil = 0;
             $positioned = false;
             while (true) {
-                // Erorile XML sunt captate doar cat se citeste un rand; intre randuri, controlul este al apelantului.
+                // XML errors are captured only while reading a row; between rows, control belongs to the caller.
                 [$row, $warning] = self::capture(static function () use ($reader, $book, $string, &$previous, $skipUntil, &$positioned): ?array {
                     return self::nextRow($reader, $book, $string, $previous, $skipUntil, $positioned);
                 });
@@ -1175,8 +1175,8 @@ final class Xlsx
             $previous = $number;
 
             if ($number <= $skip) {
-                // next() sare peste continutul randului in libxml (fara cod PHP per celula)
-                // si lasa cititorul pe nodul urmator.
+                // next() skips the row subtree inside libxml (no PHP code per cell)
+                // and leaves the reader positioned on the next node.
                 $reader->next();
                 $positioned = true;
 
@@ -1299,8 +1299,8 @@ final class Xlsx
             $seconds -= 86400;
         }
 
-        // Sistemul 1900 include ziua inexistenta 29.02.1900 (serial 60, preluata din Lotus 1-2-3);
-        // ea este citita ca 01.03.1900, iar datele de dupa ea au baza 30.12.1899.
+        // The 1900 date system includes the non-existent 29.02.1900 (serial 60, inherited from Lotus 1-2-3);
+        // it is read as 01.03.1900, and subsequent dates use 30.12.1899 as epoch.
         $base = match (true) {
             $date1904 => '1904-01-01',
             $days < 61 => '1899-12-31',
@@ -1430,7 +1430,7 @@ final class Xlsx
 
         // 'ok', 'invalid' (cannot be parsed) or 'too-many' (more than MAX_ELEMENTS relevant elements).
         $parse = static function () use ($xml, $keep, $visit): string {
-            // Pe instanta: in PHP 7.4 XMLReader::XML() nu este statica.
+            // Called on an instance rather than statically for broad XMLReader compatibility.
             $reader = new XMLReader;
             if (! $reader->XML($xml, null, LIBXML_NONET | LIBXML_COMPACT)) {
                 return 'invalid';
@@ -1726,7 +1726,7 @@ final class Xlsx
         return $value !== null && preg_match('/^\d{1,9}$/D', $value) === 1 ? (int) $value : null;
     }
 
-    // ---------------------------------------------------------------- scriere
+    // ---------------------------------------------------------------- writing
 
     /**
      * @param  array<string, iterable<array<string, mixed>>>  $sheets
@@ -2044,7 +2044,7 @@ final class Xlsx
                 if (! is_finite($value)) {
                     throw new InvalidArgumentException("Xlsx::{$method}(): {$where}: number must be finite.");
                 }
-                // var_export() scrie cea mai scurta reprezentare exacta; (string) ar rotunji la 14 cifre.
+                // var_export() writes the shortest exact representation; (string) would round to 14 digits.
                 $writer->writeElement('v', var_export($value, true));
             } elseif ($value instanceof DateTimeInterface) {
                 [$serial, $hasTime] = self::toSerial($method, $value, $where);
@@ -2199,7 +2199,7 @@ final class Xlsx
         return $file;
     }
 
-    // ---------------------------------------------------------------- antet si schema (identice cu Csv)
+    // ---------------------------------------------------------------- header and schema (identical to Csv)
 
     /**
      * Validated header: no empty or duplicate names; trailing empty columns are removed.
@@ -2461,7 +2461,7 @@ final class Xlsx
             if (! is_finite((float) $value)) {
                 return ['type'];
             }
-            // Un numar binar (ex: 0.1 + 0.2) are erori minuscule; peste ele, zecimalele in plus sunt eroare.
+            // A binary float (e.g. 0.1 + 0.2) has tiny rounding noise; beyond that, extra decimals are an error.
             if (abs(round((float) $value, $scale) - $value) > 1e-9) {
                 return ['scale'];
             }

@@ -144,9 +144,9 @@ final class Crypt
             }
         }
 
-        self::opensslErrors(); // goleste coada de erori openssl
+        self::opensslErrors(); // drain the OpenSSL error queue
 
-        // Nu se precizeaza care conditie a esuat: un atacator nu trebuie sa afle daca a ghicit ceva.
+        // Do not reveal which check failed: an attacker must not learn whether any part matched.
         throw new UnexpectedValueException('Crypt::decrypt(): decryption failed (wrong key or context, or the data was modified).');
     }
 

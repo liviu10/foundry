@@ -78,7 +78,7 @@ final class File
      */
     public static function lines(string $path): Generator
     {
-        // Validarea si deschiderea se fac imediat, la apel, nu la prima iteratie.
+        // Validation and opening happen eagerly on call, not on first iteration.
         self::assertFile($path, 'lines');
 
         [$handle, $warning] = self::capture(static fn () => fopen($path, 'rb'));
@@ -160,7 +160,7 @@ final class File
                 fclose($handle);
             }
 
-            // stream_copy_to_stream() returneaza si o copie partiala daca sursa se intrerupe.
+            // stream_copy_to_stream() returns a partial byte count if the source is interrupted.
             if ($copied === false || ! feof($source)) {
                 throw self::failure('copyStream', $warning ?? 'the source stream ended before EOF', $path);
             }
@@ -618,7 +618,7 @@ final class File
         }
 
         if ($segments === []) {
-            // Prima bucata poate fi chiar radacina: join('/') => '/'
+            // The first segment may be the filesystem root itself: join('/') => '/'
             if (isset($parts[0]) && $parts[0] !== '' && trim($parts[0], '/\\') === '') {
                 return '/';
             }
@@ -652,7 +652,7 @@ final class File
             throw self::failure($operation, $warning ?? "cannot create a temporary file in '{$directory}'", $path);
         }
 
-        // tempnam() poate cadea pe directorul temporar al sistemului; atunci rename() nu mai e atomic.
+        // tempnam() may fall back to the system temp directory, where rename() is no longer atomic.
         if (self::normalize((string) realpath(dirname($temp))) !== self::normalize((string) realpath($directory))) {
             self::capture(static fn (): bool => unlink($temp));
             throw self::failure($operation, "cannot create a temporary file in '{$directory}'", $path);
@@ -662,7 +662,7 @@ final class File
             $fill($temp);
 
             $mode = is_file($path) ? (int) fileperms($path) & 0777 : 0666 & ~umask();
-            self::capture(static fn (): bool => chmod($temp, $mode)); // pe Windows nu are efect
+            self::capture(static fn (): bool => chmod($temp, $mode)); // no-op on Windows
 
             [$renamed, $warning] = self::capture(static fn (): bool => rename($temp, $path));
             if (! $renamed) {
