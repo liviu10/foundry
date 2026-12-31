@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation — Foundry PHP utility classes</title>
-<meta name="description" content="Reference documentation for all 52 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<meta name="description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Documentation — Foundry PHP utility classes">
-<meta property="og:description" content="Reference documentation for all 52 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<meta property="og:description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Documentation — Foundry PHP utility classes">
-<meta name="twitter:description" content="Reference documentation for all 52 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<meta name="twitter:description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -157,6 +157,7 @@
             <li><a href="/docs/crypt/">Crypt</a></li>
             <li><a href="/docs/token/">Token</a></li>
             <li><a href="/docs/uuid/">Uuid</a></li>
+            <li><a href="/docs/webhook/">Webhook</a></li>
             <li><a href="/docs/mailer/">Mailer</a></li>
           </ul>
   </div>
@@ -205,7 +206,7 @@
   <header class="doc-head">
     <p class="eyebrow">Documentation</p>
     <h1>Foundry documentation</h1>
-    <p class="lead">Foundry is a curated suite of 52 production-grade, single-file PHP utility classes. Any problem triggers an explicit, descriptive exception: never a silent <code>false</code>, an unexpected <code>null</code> or an unhandled warning.</p>
+    <p class="lead">Foundry is a curated suite of 53 production-grade, single-file PHP utility classes. Any problem triggers an explicit, descriptive exception: never a silent <code>false</code>, an unexpected <code>null</code> or an unhandled warning.</p>
   </header>
 
   <p>Each utility is <strong>a single standalone file</strong> in the <code>Foundry</code> namespace. Copy only what you need: there are no Composer vendor trees and no third-party dependencies in production. The classes are written for PHP 8.3+.</p>
@@ -443,6 +444,10 @@
           <td>RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion.</td>
         </tr>
                 <tr>
+          <td><a class="code-link" href="/docs/webhook/"><code>Webhook</code></a></td>
+          <td>HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks.</td>
+        </tr>
+                <tr>
           <td><a class="code-link" href="/docs/mailer/"><code>Mailer</code></a></td>
           <td>Native SMTP transport (TLS, proxy support), multipart HTML/plain-text, attachments.</td>
         </tr>
@@ -533,7 +538,7 @@
           </nav>
     
     <div class="page-meta">
-            <span>Last updated <time datetime="2026-12-31T10:14:10+02:00">December 31, 2026</time></span>
+            <span>Last updated <time datetime="2026-12-31T10:18:58+02:00">December 31, 2026</time></span>
                 </div>
   </main>
 

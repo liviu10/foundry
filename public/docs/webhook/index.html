@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhook — HMAC webhook signing &amp; verification | Foundry PHP</title>
+<meta name="description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<link rel="canonical" href="https://foundry.insightdevhub.ro/docs/webhook/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Foundry">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Webhook — HMAC webhook signing &amp; verification | Foundry PHP">
+<meta property="og:description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<meta property="og:url" content="https://foundry.insightdevhub.ro/docs/webhook/">
+<meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="article:modified_time" content="2026-12-31T10:18:58+02:00">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Webhook — HMAC webhook signing &amp; verification | Foundry PHP">
+<meta name="twitter:description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<link rel="alternate" type="text/markdown" href="/docs/webhook.md" title="Markdown version">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<script src="/assets/js/theme.js?v=b02059f0fb"></script>
+<script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
+<script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Webhook — PHP utility class reference","description":"PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…","url":"https://foundry.insightdevhub.ro/docs/webhook/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/webhook/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:18:58+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Webhook","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Webhook","item":"https://foundry.insightdevhub.ro/docs/webhook/"}]}</script>
+</head>
+<body class="is-docs">
+<div class="app" x-data="site" x-on:keydown.window="onKey">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+        <button type="button" class="icon-btn menu-btn" x-cloak x-on:click="toggleDrawer" aria-controls="sidebar" x-bind:aria-expanded="drawerExpanded" aria-label="Open navigation">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+        <a class="brand" href="/" aria-label="Foundry home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M10 8h13v4h-8.5v3.5H21v4h-6.5V25H10z" fill="#fff"/></svg>
+      <span>Foundry</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/docs/" aria-current="true">Docs</a>
+      <a href="/demo/">Demo</a>
+      <a href="/docs/installation/#download">Download</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="search-btn" x-cloak x-on:click="openSearch" aria-label="Search documentation" aria-keyshortcuts="Control+K Meta+K /">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="search-btn-label">Search</span>
+        <kbd class="search-btn-kbd">Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" x-cloak x-on:click="toggleTheme" x-bind:aria-label="themeLabel" x-bind:title="themeLabel">
+        <svg x-show="isDark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg x-show="isLight" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" x-bind:class="drawerClass" aria-label="Documentation navigation">
+    <nav class="nav">
+    <div class="nav-group">
+    <p class="nav-title">Getting started</p>
+    <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Installation</a></li>
+            <li><a href="/docs/usage/">Usage &amp; exceptions</a></li>
+            <li><a href="/docs/bootstrap/">Bootstrap</a></li>
+            <li><a href="/docs/design-principles/">Design principles</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Guides</p>
+    <ul>
+            <li><a href="/docs/form-handling/">Form handling</a></li>
+            <li><a href="/docs/imports-exports/">Imports &amp; exports</a></li>
+            <li><a href="/docs/databases/">Databases</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Errors &amp; Exception Handling</p>
+    <ul>
+            <li><a href="/docs/error-handler/">ErrorHandler</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Native Function Wrappers</p>
+    <ul>
+            <li><a href="/docs/json/">Json</a></li>
+            <li><a href="/docs/file/">File</a></li>
+            <li><a href="/docs/regex/">Regex</a></li>
+            <li><a href="/docs/cast/">Cast</a></li>
+            <li><a href="/docs/encoding/">Encoding</a></li>
+            <li><a href="/docs/upload/">Upload</a></li>
+            <li><a href="/docs/process/">Process</a></li>
+            <li><a href="/docs/zip/">Zip</a></li>
+            <li><a href="/docs/image/">Image</a></li>
+            <li><a href="/docs/ini/">Ini</a></li>
+            <li><a href="/docs/base64/">Base64</a></li>
+            <li><a href="/docs/serializer/">Serializer</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Text, Dates, and Numbers</p>
+    <ul>
+            <li><a href="/docs/str/">Str</a></li>
+            <li><a href="/docs/arr/">Arr</a></li>
+            <li><a href="/docs/date/">Date</a></li>
+            <li><a href="/docs/number/">Number</a></li>
+            <li><a href="/docs/money/">Money</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Validation</p>
+    <ul>
+            <li><a href="/docs/validator/">Validator</a></li>
+            <li><a href="/docs/ro-validator/">RoValidator</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Databases</p>
+    <ul>
+            <li><a href="/docs/mysql/">MySQL</a></li>
+            <li><a href="/docs/oracle/">Oracle</a></li>
+            <li><a href="/docs/sqlite/">SQLite</a></li>
+            <li><a href="/docs/paginator/">Paginator</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Import / Export</p>
+    <ul>
+            <li><a href="/docs/csv/">Csv</a></li>
+            <li><a href="/docs/xlsx/">Xlsx</a></li>
+            <li><a href="/docs/xml/">Xml</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Configuration &amp; Infrastructure</p>
+    <ul>
+            <li><a href="/docs/env/">Env</a></li>
+            <li><a href="/docs/config/">Config</a></li>
+            <li><a href="/docs/log/">Log</a></li>
+            <li><a href="/docs/http-client/">HttpClient</a></li>
+            <li><a href="/docs/cache/">Cache</a></li>
+            <li><a href="/docs/retry/">Retry</a></li>
+            <li><a href="/docs/rate-limiter/">RateLimiter</a></li>
+            <li><a href="/docs/crypt/">Crypt</a></li>
+            <li><a href="/docs/token/">Token</a></li>
+            <li><a href="/docs/uuid/">Uuid</a></li>
+            <li><a href="/docs/webhook/" aria-current="page">Webhook</a></li>
+            <li><a href="/docs/mailer/">Mailer</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Web &amp; HTTP</p>
+    <ul>
+            <li><a href="/docs/request/">Request</a></li>
+            <li><a href="/docs/response/">Response</a></li>
+            <li><a href="/docs/session/">Session</a></li>
+            <li><a href="/docs/csrf/">Csrf</a></li>
+            <li><a href="/docs/view/">View</a></li>
+            <li><a href="/docs/url/">Url</a></li>
+            <li><a href="/docs/security-headers/">SecurityHeaders</a></li>
+            <li><a href="/docs/bot-detection/">BotDetection</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">UI Rendering Helpers</p>
+    <ul>
+            <li><a href="/docs/breadcrumbs/">Breadcrumbs</a></li>
+            <li><a href="/docs/flash/">Flash</a></li>
+            <li><a href="/docs/form-builder/">FormBuilder</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Development Tools</p>
+    <ul>
+            <li><a href="/docs/debug/">Debug</a></li>
+            <li><a href="/docs/timer/">Timer</a></li>
+            <li><a href="/docs/faker/">Faker</a></li>
+          </ul>
+  </div>
+  </nav>
+  </aside>
+  <div class="drawer-backdrop" x-cloak x-show="drawerOpen" x-on:click="closeDrawer"></div>
+
+  <main id="main" class="content" tabindex="-1">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+                        <li><a href="/">Home</a></li>
+                                <li><a href="/docs/">Documentation</a></li>
+                                <li><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></li>
+                                <li><span aria-current="page">Webhook</span></li>
+                      </ol>
+    </nav>
+    
+    <article class="prose doc">
+  <header class="doc-head">
+    <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
+    <h1>Webhook</h1>
+    <p class="lead">Webhook signing, replay-protected verification, and third-party signature checks.</p>
+    <ul class="facts" aria-label="Class facts">
+      <li><span>Namespace</span><code>Foundry\Webhook</code></li>
+      <li><span>File</span><code>Webhook.php</code></li>
+      <li><span>Version</span><strong>1.0</strong></li>
+      <li><span>Requires</span><strong>PHP 8.3+</strong></li>
+      <li><span>API</span><strong>9 public members</strong></li>
+    </ul>
+  </header>
+  <p>Covers both outbound and inbound webhook security in a single standalone file:</p>
+<ul><li>Signs payloads with HMAC-SHA256 bound to a Unix timestamp and optional event ID (`t=&lt;ts&gt;,v1=&lt;hex&gt;` or `id=&lt;id&gt;,t=&lt;ts&gt;,v1=&lt;hex&gt;`, compatible with Stripe&apos;s scheme).</li><li>`<code>prepare()</code>` encodes JSON deterministically once and signs the exact wire bytes so outbound payload serialization can never diverge from the computed signature.</li><li>`<code>verify()</code>` / `<code>verifyJson()</code>` enforce timestamp freshness (anti-replay, rejecting both stale and far-future timestamps), constant-time comparison (`hash_equals`), and zero-downtime secret rotation (`string|list&lt;string&gt;`).</li><li>`<code>verifyStandard()</code>` verifies Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature` with `v1,&lt;base64&gt;` and `whsec_` base64 keys — used by Svix, Clerk, Resend, OpenAI, Supabase).</li><li>`<code>verifyHmac()</code>` / `<code>isValidHmac()</code>` verify raw-body HMAC headers (GitHub `sha256=&lt;hex&gt;`, Meta, Linear, Shopify base64 HMAC) with an allowlist of strong SHA-2 algorithms.</li></ul>
+<p>Error messages never disclose secrets, signatures, or raw payload contents.</p>
+<p>Zero external dependencies — pure PHP 8.3+.</p>
+<h2 id="installation">Installation<a class="anchor" href="#installation" aria-label="Permalink to this section">#</a></h2>
+<p>Copy <code>Webhook.php</code> from the <a href="/docs/installation/#download">download archive</a> into your project and load it (or register the <a href="/docs/installation/#loading-the-classes">autoloader</a>):</p>
+<div class="codeblock" data-lang="php"><div class="codeblock-bar"><span class="codeblock-lang">PHP</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code><span class="t-k">require_once</span> __DIR__.<span class="t-s">&apos;/lib/Utilities/Webhook.php&apos;</span>;
+
+<span class="t-k">use</span> <span class="t-C">Foundry\Webhook</span>;</code></pre></div>
+<p class="muted-note">No PHP extensions required beyond a default PHP 8.3+ installation.</p>
+<h2 id="constants">Constants<a class="anchor" href="#constants" aria-label="Permalink to this section">#</a></h2>
+<div class="table-wrap"><table class="ref-table"><thead><tr><th scope="col">Constant</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>DEFAULT_HEADER</code></td><td><code class="type">string</code></td><td><code class="value">&apos;X-Webhook-Signature&apos;</code></td><td>Default signature HTTP header name used by <code>prepare()</code>.</td></tr><tr><td><code>DEFAULT_ID_HEADER</code></td><td><code class="type">string</code></td><td><code class="value">&apos;X-Webhook-Id&apos;</code></td><td>Default event ID HTTP header name added by <code>prepare()</code> when an ID is provided.</td></tr><tr><td><code>DEFAULT_TOLERANCE</code></td><td><code class="type">int</code></td><td><code class="value">300</code></td><td>Default allowed clock skew / replay window in seconds (5 minutes).</td></tr><tr><td><code>MIN_SECRET_LENGTH</code></td><td><code class="type">int</code></td><td><code class="value">16</code></td><td>Minimum allowed secret length in bytes (128 bits).</td></tr></tbody></table></div>
+<h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Permalink to this section">#</a></h2>
+<nav class="method-index" aria-label="Webhook methods"><ul><li><a href="#method-generatesecret"><code>generateSecret()</code></a></li><li><a href="#method-sign"><code>sign()</code></a></li><li><a href="#method-prepare"><code>prepare()</code></a></li><li><a href="#method-verify"><code>verify()</code></a></li><li><a href="#method-verifyjson"><code>verifyJson()</code></a></li><li><a href="#method-isvalid"><code>isValid()</code></a></li><li><a href="#method-verifystandard"><code>verifyStandard()</code></a></li><li><a href="#method-verifyhmac"><code>verifyHmac()</code></a></li><li><a href="#method-isvalidhmac"><code>isValidHmac()</code></a></li></ul></nav>
+<section class="member" id="method-generatesecret" aria-labelledby="method-generatesecret-title"><header class="member-head"><h3 id="method-generatesecret-title"><code>Webhook::generateSecret()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-generatesecret" aria-label="Permalink to generateSecret">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">generateSecret</span>(<span class="t-t">int</span> <span class="t-v">$bytes</span> = <span class="t-n">32</span>): <span class="t-t">string</span></code></pre><p>Generates a cryptographically secure signing secret formatted as `whsec_&lt;base64&gt;`.</p><p>Can be stored directly in `.env`. Works both as a literal string with `<code>sign()</code>` / `<code>verify()</code>` and as a Standard Webhooks `whsec_` base64 secret with `<code>verifyStandard()</code>`.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$bytes</code></td><td><code class="type">int</code></td><td><code class="value">32</code></td><td>Number of random bytes of entropy (minimum 16, default 32).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Generated secret string.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If `<code>$bytes</code>` is smaller than <code>MIN_SECRET_LENGTH</code>.</li></ul></div></section>
+<section class="member" id="method-sign" aria-labelledby="method-sign-title"><header class="member-head"><h3 id="method-sign-title"><code>Webhook::sign()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-sign" aria-label="Permalink to sign">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">sign</span>(<span class="t-t">string</span> <span class="t-v">$payload</span>, <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>, ?<span class="t-t">int</span> <span class="t-v">$timestamp</span> = <span class="t-t">null</span>, ?<span class="t-t">string</span> <span class="t-v">$id</span> = <span class="t-t">null</span>): <span class="t-t">string</span></code></pre><p>Signs a raw payload with one or more secrets (supporting zero-downtime key rotation).</p><p>Produces `t=&lt;ts&gt;,v1=&lt;hex&gt;` (or `id=&lt;id&gt;,t=&lt;ts&gt;,v1=&lt;hex&gt;` when `<code>$id</code>` is given). When multiple secrets are passed, appends one `v1=&lt;hex&gt;` segment per secret.</p><p>Secrets prefixed with `base64:` are strictly base64-decoded before use; all other secrets (including literal `whsec_...` strings) are used as raw bytes.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Exact raw request body bytes to sign.</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Signing secret or non-empty list of secrets (newest first).</td></tr><tr><td><code>$timestamp</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Unix timestamp in seconds (`null` = current time).</td></tr><tr><td><code>$id</code></td><td><code class="type">string|null</code></td><td><code class="value">null</code></td><td>Optional event ID bound to the signature (`[A-Za-z0-9._:-]{1,128}`).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Formatted signature header value.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If secrets, timestamp, or event ID are invalid.</li></ul></div></section>
+<section class="member" id="method-prepare" aria-labelledby="method-prepare-title"><header class="member-head"><h3 id="method-prepare-title"><code>Webhook::prepare()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-prepare" aria-label="Permalink to prepare">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">prepare</span>(
+    <span class="t-k">array</span>|<span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$id</span> = <span class="t-t">null</span>,
+    ?<span class="t-t">int</span> <span class="t-v">$timestamp</span> = <span class="t-t">null</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span> = <span class="t-t">self</span>::<span class="t-n">DEFAULT_HEADER</span>
+): <span class="t-k">array</span></code></pre><p>Prepares an outbound webhook request body and signed HTTP headers atomically.</p><p>If `<code>$payload</code>` is an array, encodes it to JSON once (`<code>JSON_THROW_ON_ERROR</code> | <code>JSON_UNESCAPED_SLASHES</code> | <code>JSON_UNESCAPED_UNICODE</code>`) and signs those exact bytes so the HTTP client transmits the identical byte sequence.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">array&lt;array-key, mixed&gt;|string</code></td><td><span class="pill pill-req">required</span></td><td>Array to JSON-encode, or pre-encoded raw JSON/string body.</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Signing secret or non-empty list of secrets.</td></tr><tr><td><code>$id</code></td><td><code class="type">string|null</code></td><td><code class="value">null</code></td><td>Optional event ID (bound into the signature and exposed as `X-Webhook-Id`).</td></tr><tr><td><code>$timestamp</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Optional Unix timestamp (`null` = current time).</td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><code class="value">self::DEFAULT_HEADER</code></td><td>Header name for the signature (default `X-Webhook-Signature`).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{body: string, headers: array&lt;string, string&gt;, id: ?string, timestamp: int, signature: non-empty-string}</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If secrets, timestamp, ID, header name, or JSON encoding fail.</li></ul></div></section>
+<section class="member" id="method-verify" aria-labelledby="method-verify-title"><header class="member-head"><h3 id="method-verify-title"><code>Webhook::verify()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-verify" aria-label="Permalink to verify">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">verify</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">int</span> <span class="t-v">$tolerance</span> = <span class="t-t">self</span>::<span class="t-n">DEFAULT_TOLERANCE</span>,
+    ?<span class="t-t">int</span> <span class="t-v">$now</span> = <span class="t-t">null</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$expectedId</span> = <span class="t-t">null</span>
+): <span class="t-k">array</span></code></pre><p>Verifies a signed webhook header (`t=&lt;ts&gt;,v1=&lt;hex&gt;` or `id=&lt;id&gt;,t=&lt;ts&gt;,v1=&lt;hex&gt;`).</p><p>Enforces header syntax, optional event ID binding, timestamp freshness within `+/- <code>$tolerance</code>` seconds, and constant-time HMAC-SHA256 matching across all provided secrets and `v1` signatures.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Exact raw HTTP request body bytes.</td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Value of the signature header (e.g. `X-Webhook-Signature`, `Stripe-Signature`).</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Signing secret or list of accepted secrets (for rotation).</td></tr><tr><td><code>$tolerance</code></td><td><code class="type">int</code></td><td><code class="value">self::DEFAULT_TOLERANCE</code></td><td>Maximum allowed age / clock skew in seconds (must be &gt; 0, default 300).</td></tr><tr><td><code>$now</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Current Unix timestamp (`null` = `<code>time()</code>`). Useful for deterministic tests.</td></tr><tr><td><code>$expectedId</code></td><td><code class="type">string|null</code></td><td><code class="value">null</code></td><td>Optional expected event ID (e.g. from `X-Webhook-Id`) that must match header `id`.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{timestamp: int, id: ?string, age: int}</code> <span>Verified webhook metadata.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid secret configuration, non-positive tolerance, or invalid `<code>$expectedId</code>`.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If header is malformed, ID mismatches, timestamp is expired/future, or signature fails.</li></ul></div></section>
+<section class="member" id="method-verifyjson" aria-labelledby="method-verifyjson-title"><header class="member-head"><h3 id="method-verifyjson-title"><code>Webhook::verifyJson()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-verifyjson" aria-label="Permalink to verifyJson">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">verifyJson</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">int</span> <span class="t-v">$tolerance</span> = <span class="t-t">self</span>::<span class="t-n">DEFAULT_TOLERANCE</span>,
+    ?<span class="t-t">int</span> <span class="t-v">$now</span> = <span class="t-t">null</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$expectedId</span> = <span class="t-t">null</span>,
+    <span class="t-t">int</span> <span class="t-v">$maxDepth</span> = <span class="t-n">512</span>
+): <span class="t-k">array</span></code></pre><p>Verifies the signature first and only then decodes the JSON payload (verify-then-parse).</p><p>Prevents unauthenticated JSON payloads from reaching the parser and ensures the top-level decoded JSON value is an array/object.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Exact raw HTTP request body bytes.</td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Value of the signature header.</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Signing secret or list of accepted secrets.</td></tr><tr><td><code>$tolerance</code></td><td><code class="type">int</code></td><td><code class="value">self::DEFAULT_TOLERANCE</code></td><td>Maximum allowed age / clock skew in seconds (default 300).</td></tr><tr><td><code>$now</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Current Unix timestamp (`null` = `<code>time()</code>`).</td></tr><tr><td><code>$expectedId</code></td><td><code class="type">string|null</code></td><td><code class="value">null</code></td><td>Optional expected event ID.</td></tr><tr><td><code>$maxDepth</code></td><td><code class="type">int&lt;1, max&gt;</code></td><td><code class="value">512</code></td><td>Maximum JSON nesting depth (default 512).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{timestamp: int, id: ?string, age: int, payload: array&lt;array-key, mixed&gt;}</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid secrets, tolerance, expected ID, or depth.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If verification fails, JSON is invalid, or top-level JSON is not an array/object.</li></ul></div></section>
+<section class="member" id="method-isvalid" aria-labelledby="method-isvalid-title"><header class="member-head"><h3 id="method-isvalid-title"><code>Webhook::isValid()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-isvalid" aria-label="Permalink to isValid">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">isValid</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">int</span> <span class="t-v">$tolerance</span> = <span class="t-t">self</span>::<span class="t-n">DEFAULT_TOLERANCE</span>,
+    ?<span class="t-t">int</span> <span class="t-v">$now</span> = <span class="t-t">null</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$expectedId</span> = <span class="t-t">null</span>
+): <span class="t-t">bool</span></code></pre><p>Non-throwing boolean check around `<code>verify()</code>`.</p><p>Returns `false` on malformed headers, expired/future timestamps, ID mismatch, or invalid signatures, while still throwing `InvalidArgumentException` for broken caller configuration (weak secrets or invalid tolerance).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$tolerance</code></td><td><code class="type">int</code></td><td><code class="value">self::DEFAULT_TOLERANCE</code></td><td></td></tr><tr><td><code>$now</code></td><td><code class="type">?int</code></td><td><code class="value">null</code></td><td></td></tr><tr><td><code>$expectedId</code></td><td><code class="type">?string</code></td><td><code class="value">null</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid secret configuration, tolerance, or `<code>$expectedId</code>`.</li></ul></div></section>
+<section class="member" id="method-verifystandard" aria-labelledby="method-verifystandard-title"><header class="member-head"><h3 id="method-verifystandard-title"><code>Webhook::verifyStandard()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-verifystandard" aria-label="Permalink to verifyStandard">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">verifyStandard</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$webhookId</span>,
+    <span class="t-t">string</span> <span class="t-v">$webhookTimestamp</span>,
+    <span class="t-t">string</span> <span class="t-v">$webhookSignature</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">int</span> <span class="t-v">$tolerance</span> = <span class="t-t">self</span>::<span class="t-n">DEFAULT_TOLERANCE</span>,
+    ?<span class="t-t">int</span> <span class="t-v">$now</span> = <span class="t-t">null</span>
+): <span class="t-k">array</span></code></pre><p>Verifies a Standard Webhooks request (`webhook-id`, `webhook-timestamp`, `webhook-signature`).</p><p>Follows the Standard Webhooks specification (used by Svix, Clerk, Resend, OpenAI, Supabase): strips the `whsec_` prefix and base64-decodes the secret, validates the timestamp within `+/- <code>$tolerance</code>`, and checks `v1,&lt;base64&gt;` HMAC-SHA256 signatures over `&quot;{<code>$webhookId</code>}.{<code>$webhookTimestamp</code>}.{<code>$payload</code>}&quot;` in constant time.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Exact raw HTTP request body bytes.</td></tr><tr><td><code>$webhookId</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Value of the `webhook-id` header.</td></tr><tr><td><code>$webhookTimestamp</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Value of the `webhook-timestamp` header (Unix seconds).</td></tr><tr><td><code>$webhookSignature</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Value of the `webhook-signature` header (`v1,&lt;base64&gt; ...`).</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Standard Webhooks <code>secret(s)</code> (`whsec_&lt;base64&gt;` or `&lt;base64&gt;`).</td></tr><tr><td><code>$tolerance</code></td><td><code class="type">int</code></td><td><code class="value">self::DEFAULT_TOLERANCE</code></td><td>Maximum allowed age / clock skew in seconds (default 300).</td></tr><tr><td><code>$now</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Current Unix timestamp (`null` = `<code>time()</code>`).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{id: non-empty-string, timestamp: int, age: int}</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid base64 <code>secret(s)</code> or non-positive tolerance.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — On missing headers, expired/future timestamp, or invalid signature.</li></ul></div></section>
+<section class="member" id="method-verifyhmac" aria-labelledby="method-verifyhmac-title"><header class="member-head"><h3 id="method-verifyhmac-title"><code>Webhook::verifyHmac()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-verifyhmac" aria-label="Permalink to verifyHmac">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">verifyHmac</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">string</span> <span class="t-v">$algorithm</span> = <span class="t-s">&apos;sha256&apos;</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$prefix</span> = <span class="t-s">&apos;sha256=&apos;</span>,
+    <span class="t-t">string</span> <span class="t-v">$encoding</span> = <span class="t-s">&apos;hex&apos;</span>
+): <span class="t-t">void</span></code></pre><p>Verifies a raw-body HMAC signature header (e.g. GitHub `sha256=&lt;hex&gt;`, Shopify base64).</p><p>Accepts only SHA-2 family algorithms (`sha256`, `sha384`, `sha512`) and compares in constant time across one or more secrets.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Exact raw HTTP request body bytes.</td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Header value (e.g. `sha256=abcdef...` or raw base64).</td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>Signing secret or list of accepted secrets.</td></tr><tr><td><code>$algorithm</code></td><td><code class="type">string</code></td><td><code class="value">&apos;sha256&apos;</code></td><td>Hash algorithm: `sha256`, `sha384`, or `sha512`.</td></tr><tr><td><code>$prefix</code></td><td><code class="type">string|null</code></td><td><code class="value">&apos;sha256=&apos;</code></td><td>Expected prefix to strip before comparison (default `sha256=`; `null` for none).</td></tr><tr><td><code>$encoding</code></td><td><code class="type">string</code></td><td><code class="value">&apos;hex&apos;</code></td><td>Digest encoding: `hex` or `base64`.</td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid <code>secret(s)</code>, unsupported algorithm, or unsupported encoding.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the prefix is missing or the signature does not match.</li></ul></div></section>
+<section class="member" id="method-isvalidhmac" aria-labelledby="method-isvalidhmac-title"><header class="member-head"><h3 id="method-isvalidhmac-title"><code>Webhook::isValidHmac()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-isvalidhmac" aria-label="Permalink to isValidHmac">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">isValidHmac</span>(
+    <span class="t-t">string</span> <span class="t-v">$payload</span>,
+    <span class="t-t">string</span> <span class="t-v">$signatureHeader</span>,
+    <span class="t-t">string</span>|<span class="t-k">array</span> <span class="t-v">$secrets</span>,
+    <span class="t-t">string</span> <span class="t-v">$algorithm</span> = <span class="t-s">&apos;sha256&apos;</span>,
+    ?<span class="t-t">string</span> <span class="t-v">$prefix</span> = <span class="t-s">&apos;sha256=&apos;</span>,
+    <span class="t-t">string</span> <span class="t-v">$encoding</span> = <span class="t-s">&apos;hex&apos;</span>
+): <span class="t-t">bool</span></code></pre><p>Non-throwing boolean check around `<code>verifyHmac()</code>`.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$algorithm</code></td><td><code class="type">string</code></td><td><code class="value">&apos;sha256&apos;</code></td><td></td></tr><tr><td><code>$prefix</code></td><td><code class="type">?string</code></td><td><code class="value">&apos;sha256=&apos;</code></td><td></td></tr><tr><td><code>$encoding</code></td><td><code class="type">string</code></td><td><code class="value">&apos;hex&apos;</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid <code>secret(s)</code>, unsupported algorithm, or unsupported encoding.</li></ul></div></section></article>
+
+        <nav class="pager" aria-label="Previous and next pages">
+            <a class="pager-prev" href="/docs/uuid/" rel="prev"><span>Previous</span><strong>Uuid</strong></a>
+                  <a class="pager-next" href="/docs/mailer/" rel="next"><span>Next</span><strong>Mailer</strong></a>
+          </nav>
+    
+    <div class="page-meta">
+            <span>Last updated <time datetime="2026-12-31T10:18:58+02:00">December 31, 2026</time></span>
+                  <a href="/docs/webhook.md">View as Markdown</a>
+          </div>
+  </main>
+
+    <aside class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul>
+            <li class="toc-l2"><a href="#installation">Installation</a></li>
+            <li class="toc-l2"><a href="#constants">Constants</a></li>
+            <li class="toc-l2"><a href="#methods">Methods</a></li>
+            <li class="toc-l3"><a href="#method-generatesecret">generateSecret()</a></li>
+            <li class="toc-l3"><a href="#method-sign">sign()</a></li>
+            <li class="toc-l3"><a href="#method-prepare">prepare()</a></li>
+            <li class="toc-l3"><a href="#method-verify">verify()</a></li>
+            <li class="toc-l3"><a href="#method-verifyjson">verifyJson()</a></li>
+            <li class="toc-l3"><a href="#method-isvalid">isValid()</a></li>
+            <li class="toc-l3"><a href="#method-verifystandard">verifyStandard()</a></li>
+            <li class="toc-l3"><a href="#method-verifyhmac">verifyHmac()</a></li>
+            <li class="toc-l3"><a href="#method-isvalidhmac">isValidHmac()</a></li>
+          </ul>
+  </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-copy">
+      <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
+      <p class="site-footer-author">Built by Liviu Voica • <a href="https://insightdevhub.ro/en" rel="noopener">Insight Dev Hub</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/docs/">Documentation</a>
+      <a href="/demo/">Live Demo</a>
+      <a href="/docs/installation/">Installation</a>
+      <a href="https://github.com/liviu10/foundry" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="search-modal" x-cloak x-show="searchOpen" role="dialog" aria-modal="true" aria-label="Search documentation" x-on:keydown="onSearchKey">
+  <div class="search-backdrop" x-on:click="closeSearch"></div>
+  <div class="search-panel">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input x-ref="input" type="search" placeholder="Search classes, methods and guides" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="search-results" aria-autocomplete="list" x-bind:aria-activedescendant="activeId" x-on:input="onInput">
+      <button type="button" class="kbd-btn" x-on:click="closeSearch" aria-label="Close search">Esc</button>
+    </div>
+    <ul id="search-results" class="search-results" role="listbox" aria-label="Results" x-ref="list">
+      <template x-for="item in results" x-bind:key="item.id">
+        <li role="option" x-bind:id="item.id" x-bind:aria-selected="item.selected" x-bind:class="item.cls" x-bind:data-index="item.i" x-on:mousemove="hover" x-on:click="closeSearch">
+          <a x-bind:href="item.u" tabindex="-1">
+            <span class="r-kind" x-text="item.kl"></span>
+            <span class="r-main"><span class="r-title" x-text="item.t"></span><span class="r-desc" x-text="item.d"></span></span>
+            <span class="r-sec" x-text="item.s"></span>
+          </a>
+        </li>
+      </template>
+    </ul>
+    <p class="search-status" x-show="showStatus" x-text="statusText"></p>
+    <div class="search-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+</div>
+</body>
+</html>
