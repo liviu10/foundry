@@ -13,8 +13,9 @@ COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 # Copy pre-compiled static assets
 COPY public /usr/share/nginx/html
 
-# Clean default configs & fix ownership for unprivileged nginx user (UID 101)
-RUN rm -rf /etc/nginx/conf.d/* /docker-entrypoint.d/* \
+# Upgrade Alpine packages to pick up latest security patches (e.g. busybox), clean default configs & fix ownership
+RUN apk upgrade --no-cache \
+    && rm -rf /etc/nginx/conf.d/* /docker-entrypoint.d/* \
     && chown -R 101:101 /usr/share/nginx/html /etc/nginx
 
 USER 101:101

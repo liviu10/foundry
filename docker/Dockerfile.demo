@@ -6,6 +6,7 @@
 FROM docker.io/library/php:8.3-fpm-alpine
 
 RUN set -eux; \
+    apk upgrade --no-cache; \
     apk add --no-cache \
         icu-libs \
         libzip \
