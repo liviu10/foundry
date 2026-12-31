@@ -10,9 +10,9 @@ Foundry is not installed with a package manager. Every class is a single, self-c
 
 The release archive contains the 53 classes as PHP 8.3 source files, in a single `foundry/` folder, published via [GitHub Releases](https://github.com/liviu10/foundry/releases).
 
-<p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">261 KB</span></p>
+<p><a class="btn btn-primary" href="https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip" target="_blank" rel="noopener noreferrer">Download foundry-php83.zip</a> <span class="muted">262 KB</span></p>
 
-SHA-256 checksum: `89ddb5cc148a58e56f721bc2881dcb8da0d08c3e974deb170c453c931271052f`
+SHA-256 checksum: `9dcad7635ccc04e54b5f336040527744ddaab36c737f6e9ef9240b2c078be17b`
 
 Verify the archive after downloading it:
 
