@@ -6216,7 +6216,7 @@ Throws:
 
 # Xlsx
 
-> Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, batch import.
+> Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import.
 
 Canonical: https://foundry.insightdevhub.ro/docs/xlsx/  
 Namespace: `Foundry\Xlsx` · File: `Xlsx.php` · Version 1.6 · PHP 8.3+ · Extensions: mbstring, zip, xmlreader, xmlwriter
@@ -7501,7 +7501,7 @@ Returns `string`.
 
 # HttpClient
 
-> cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, default timeouts.
+> cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, optional anti-SSRF (blockPrivateIps + DNS pinning), default timeouts.
 
 Canonical: https://foundry.insightdevhub.ro/docs/http-client/  
 Namespace: `Foundry\HttpClient` · File: `HttpClient.php` · Version 1.2 · PHP 8.3+ · Extensions: curl
@@ -8257,7 +8257,7 @@ Throws:
 
 # Token
 
-> Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp.
+> Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp and key rotation support.
 
 Canonical: https://foundry.insightdevhub.ro/docs/token/  
 Namespace: `Foundry\Token` · File: `Token.php` · Version 1.1 · PHP 8.3+
@@ -9043,7 +9043,7 @@ Throws:
 
 # Request
 
-> Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), JSON body decoding, trusted proxy IP resolution.
+> Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), maxBytes-capped body/JSON decoding, trusted proxy IP resolution.
 
 Canonical: https://foundry.insightdevhub.ro/docs/request/  
 Namespace: `Foundry\Request` · File: `Request.php` · Version 1.0 · PHP 8.3+ · Extensions: mbstring

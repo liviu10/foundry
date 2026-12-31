@@ -1,6 +1,6 @@
 # HttpClient
 
-> cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, default timeouts.
+> cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, optional anti-SSRF (blockPrivateIps + DNS pinning), default timeouts.
 
 Canonical: https://foundry.insightdevhub.ro/docs/http-client/  
 Namespace: `Foundry\HttpClient` · File: `HttpClient.php` · Version 1.2 · PHP 8.3+ · Extensions: curl

@@ -1,6 +1,6 @@
 # Request
 
-> Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), JSON body decoding, trusted proxy IP resolution.
+> Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), maxBytes-capped body/JSON decoding, trusted proxy IP resolution.
 
 Canonical: https://foundry.insightdevhub.ro/docs/request/  
 Namespace: `Foundry\Request` · File: `Request.php` · Version 1.0 · PHP 8.3+ · Extensions: mbstring

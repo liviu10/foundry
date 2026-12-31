@@ -1,6 +1,6 @@
 # Xlsx
 
-> Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, batch import.
+> Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import.
 
 Canonical: https://foundry.insightdevhub.ro/docs/xlsx/  
 Namespace: `Foundry\Xlsx` · File: `Xlsx.php` · Version 1.6 · PHP 8.3+ · Extensions: mbstring, zip, xmlreader, xmlwriter

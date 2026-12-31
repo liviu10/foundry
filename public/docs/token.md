@@ -1,6 +1,6 @@
 # Token
 
-> Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp.
+> Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp and key rotation support.
 
 Canonical: https://foundry.insightdevhub.ro/docs/token/  
 Namespace: `Foundry\Token` · File: `Token.php` · Version 1.1 · PHP 8.3+

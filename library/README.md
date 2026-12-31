@@ -1,19 +1,28 @@
 # Foundry — Modern Standalone PHP Utility Library
 
-[![PHP](https://img.shields.io/badge/PHP-8.3%2B-8892BF.svg)](https://php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](composer.json)
+[![CI](https://github.com/liviu10/foundry/actions/workflows/ci.yml/badge.svg)](https://github.com/liviu10/foundry/actions/workflows/ci.yml)
+[![Security (Trivy)](https://github.com/liviu10/foundry/actions/workflows/security.yml/badge.svg)](https://github.com/liviu10/foundry/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/liviu10/foundry?color=f97316&label=release)](https://github.com/liviu10/foundry/releases/latest)
+[![PHP 8.3 | 8.4 | 8.5](https://img.shields.io/badge/PHP-8.3%20%7C%208.4%20%7C%208.5-777BB4?logo=php&logoColor=white)](https://php.net)
+[![PHPStan level max](https://img.shields.io/badge/PHPStan-level%20max%20(0%20errors)-16a34a)](phpstan.neon)
+[![PHPUnit](https://img.shields.io/badge/PHPUnit-1%2C749%20tests%20%C2%B7%2059%2C980%20assertions-16a34a)](https://github.com/liviu10/foundry/actions/workflows/ci.yml)
+[![Pint + Rector](https://img.shields.io/badge/Pint%20%2B%20Rector-passing-16a34a)](composer.json)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-16a34a)](composer.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-**Foundry** is a curated suite of 53 production-grade, single-file PHP utility classes designed for modern web applications. Any issue triggers an explicit, descriptive exception — never silent `false`, unexpected `null`, or an unhandled warning.
+**Foundry** is a curated suite of **53** production-grade, single-file PHP utility classes designed for modern web applications. Any issue triggers an explicit, descriptive exception — never silent `false`, unexpected `null`, or an unhandled warning.
+
+> **[Documentation](https://foundry.insightdevhub.ro)** · **[Live Interactive Demo](https://foundry.insightdevhub.ro/demo/)** · **[Download Release (.zip)](https://github.com/liviu10/foundry/releases/latest)**
 
 Each utility is **a single standalone file**: copy only what you need, with zero Composer vendor trees and zero third-party dependencies in production.
 
 ## Highlights
 
 - **Zero Third-Party Dependencies:** 100% native PHP.
-- **PHP 8.3+ Native:** Written for modern PHP 8.3+ with strict typing and zero legacy polyfills.
+- **PHP 8.3, 8.4 & 8.5 Tested:** Verified in CI on all three PHP versions with strict typing and zero legacy polyfills.
 - **Single-File Isolation:** Copy only the files you need into your project; zero vendor bloat.
 - **Strict Typing & Fail-Fast:** `declare(strict_types=1)` with explicit, descriptive exceptions instead of silent failures.
+- **Verified Quality:** 1,749 PHPUnit tests (59,980 assertions), PHPStan `level: max` (0 errors, 0 baselines), Laravel Pint, and Rector.
 
 ## Table of Contents
 
@@ -224,7 +233,7 @@ if ($request->isPost()) {
 | Utility | Overview |
 | --- | --- |
 | `Csv` | Streaming reader (auto-detected delimiter, BOM, Windows-1250 support), atomic writer, batch validation import. |
-| `Xlsx` | Zero-dependency `.xlsx` reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, batch import. |
+| `Xlsx` | Zero-dependency `.xlsx` reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import. |
 | `Xml` | Secure XML parsing (immune to XXE), XSD schema validation (e.g., ANAF e-Factura), XPath querying, streaming I/O. |
 
 `Csv` and `Xlsx` process millions of rows with constant $O(1)$ memory consumption. Batch transaction management and timeouts remain in application space. Imports can be resumed from stored cursors; multi-request `.xlsx` uploads are supported via `Xlsx::stage()`. Benchmark on 1,000,000 rows: CSV import 8.1s / 71 MB, `.xlsx` import 13.5s / 69 MB.
@@ -247,12 +256,12 @@ foreach (Csv::import($files, $schema, batchSize: 5000, cursor: $cursor) as $batc
 | `Env` | `.env` file loader (`phpdotenv` syntax), schema validation, and typed casting. |
 | `Config` | Nested PHP configuration arrays with dot notation; missing keys throw exceptions. |
 | `Log` | PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation. |
-| `HttpClient` | cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, default timeouts. |
+| `HttpClient` | cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, optional anti-SSRF (`blockPrivateIps` + DNS pinning), default timeouts. |
 | `Cache` | JSON file-based cache with atomic file writes and `remember()` closure caching. |
 | `Retry` | Exponential backoff retry handler with jitter for transient failures. |
 | `RateLimiter` | Sliding/fixed window rate limiting by key (e.g., client IP), concurrency-safe. |
 | `Crypt` | AES-256-GCM authenticated encryption with key rotation support and HMAC validation. |
-| `Token` | Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory `exp`. |
+| `Token` | Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory `exp` and key rotation support. |
 | `Uuid` | RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion. |
 | `Webhook` | HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (`v1`), and GitHub/Shopify raw HMAC checks. |
 | `Mailer` | Native SMTP transport (TLS, proxy support), multipart HTML/plain-text, attachments. |
@@ -261,7 +270,7 @@ foreach (Csv::import($files, $schema, batchSize: 5000, cursor: $cursor) as $batc
 
 | Utility | Overview |
 | --- | --- |
-| `Request` | Encapsulates incoming HTTP requests with typed getters (`int('id')`: missing or non-integer throws exception), JSON body decoding, trusted proxy IP resolution. |
+| `Request` | Encapsulates incoming HTTP requests with typed getters (`int('id')`: missing or non-integer throws exception), `maxBytes`-capped body/JSON decoding, trusted proxy IP resolution. |
 | `Response` | Immutable HTTP response object dispatched via `send()`: JSON, redirects, streaming downloads, secure cookies. |
 | `Session` | Explicit session initialization with hardened cookie options, flash data, `old()` form retention, idle timeout invalidation. |
 | `Csrf` | Session-bound anti-CSRF token verification for POST/PUT/PATCH/DELETE requests. |
@@ -290,13 +299,13 @@ foreach (Csv::import($files, $schema, batchSize: 5000, cursor: $cursor) as $batc
 
 ## Development
 
-Requirements: PHP 8.3+ in `PATH` and Composer, followed by `composer install`.
+Requirements: PHP 8.3+ (tested in CI on PHP 8.3, 8.4, and 8.5) in `PATH` and Composer, followed by `composer install`.
 
 | Command | Action |
 | --- | --- |
-| `composer check` | **Runs all quality checks (Pint, Rector, PHPStan max, PHPUnit); must pass before commit** |
+| `composer check` | **Runs all quality gates (Pint, Rector dry-run, PHPStan `level: max`, PHPUnit — 1,749 tests / 59,980 assertions); must pass before commit** |
 | `composer fix` | Applies Rector refactorings and Pint code style fixes |
-| `composer test` / `analyse` / `lint` | Runs individually: PHPUnit / PHPStan / Pint |
+| `composer lint` / `refactor:check` / `analyse` / `test` | Runs individually: Pint / Rector dry-run / PHPStan `max` / PHPUnit |
 
 ### Directory Structure
 

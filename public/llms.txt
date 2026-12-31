@@ -59,7 +59,7 @@ All classes live in the `Foundry` namespace and are independent of each other: c
 ## Import / Export
 
 - [Csv](https://foundry.insightdevhub.ro/docs/csv.md): Streaming reader (auto-detected delimiter, BOM, Windows-1250 support), atomic writer, batch validation import.
-- [Xlsx](https://foundry.insightdevhub.ro/docs/xlsx.md): Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, batch import.
+- [Xlsx](https://foundry.insightdevhub.ro/docs/xlsx.md): Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import.
 - [Xml](https://foundry.insightdevhub.ro/docs/xml.md): Secure XML parsing (immune to XXE), XSD schema validation (e.g., ANAF e-Factura), XPath querying, streaming I/O.
 
 ## Configuration & Infrastructure
@@ -67,19 +67,19 @@ All classes live in the `Foundry` namespace and are independent of each other: c
 - [Env](https://foundry.insightdevhub.ro/docs/env.md): .env file loader (phpdotenv syntax), schema validation, and typed casting.
 - [Config](https://foundry.insightdevhub.ro/docs/config.md): Nested PHP configuration arrays with dot notation; missing keys throw exceptions.
 - [Log](https://foundry.insightdevhub.ro/docs/log.md): PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation.
-- [HttpClient](https://foundry.insightdevhub.ro/docs/http-client.md): cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, default timeouts.
+- [HttpClient](https://foundry.insightdevhub.ro/docs/http-client.md): cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, optional anti-SSRF (blockPrivateIps + DNS pinning), default timeouts.
 - [Cache](https://foundry.insightdevhub.ro/docs/cache.md): JSON file-based cache with atomic file writes and remember() closure caching.
 - [Retry](https://foundry.insightdevhub.ro/docs/retry.md): Exponential backoff retry handler with jitter for transient failures.
 - [RateLimiter](https://foundry.insightdevhub.ro/docs/rate-limiter.md): Sliding/fixed window rate limiting by key (e.g., client IP), concurrency-safe.
 - [Crypt](https://foundry.insightdevhub.ro/docs/crypt.md): AES-256-GCM authenticated encryption with key rotation support and HMAC validation.
-- [Token](https://foundry.insightdevhub.ro/docs/token.md): Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp.
+- [Token](https://foundry.insightdevhub.ro/docs/token.md): Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp and key rotation support.
 - [Uuid](https://foundry.insightdevhub.ro/docs/uuid.md): RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion.
 - [Webhook](https://foundry.insightdevhub.ro/docs/webhook.md): HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks.
 - [Mailer](https://foundry.insightdevhub.ro/docs/mailer.md): Native SMTP transport (TLS, proxy support), multipart HTML/plain-text, attachments.
 
 ## Web & HTTP
 
-- [Request](https://foundry.insightdevhub.ro/docs/request.md): Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), JSON body decoding, trusted proxy IP resolution.
+- [Request](https://foundry.insightdevhub.ro/docs/request.md): Encapsulates incoming HTTP requests with typed getters (int('id'): missing or non-integer throws exception), maxBytes-capped body/JSON decoding, trusted proxy IP resolution.
 - [Response](https://foundry.insightdevhub.ro/docs/response.md): Immutable HTTP response object dispatched via send(): JSON, redirects, streaming downloads, secure cookies.
 - [Session](https://foundry.insightdevhub.ro/docs/session.md): Explicit session initialization with hardened cookie options, flash data, old() form retention, idle timeout invalidation.
 - [Csrf](https://foundry.insightdevhub.ro/docs/csrf.md): Session-bound anti-CSRF token verification for POST/PUT/PATCH/DELETE requests.

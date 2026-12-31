@@ -390,7 +390,7 @@
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/xlsx/"><code>Xlsx</code></a></td>
-          <td>Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, batch import.</td>
+          <td>Zero-dependency .xlsx reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import.</td>
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/xml/"><code>Xml</code></a></td>
@@ -417,7 +417,7 @@
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/http-client/"><code>HttpClient</code></a></td>
-          <td>cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, default timeouts.</td>
+          <td>cURL wrapper converting network failures and non-2xx statuses to exceptions, SSL verification enabled, optional anti-SSRF (blockPrivateIps + DNS pinning), default timeouts.</td>
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/cache/"><code>Cache</code></a></td>
@@ -437,7 +437,7 @@
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/token/"><code>Token</code></a></td>
-          <td>Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp.</td>
+          <td>Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp and key rotation support.</td>
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/uuid/"><code>Uuid</code></a></td>
@@ -460,7 +460,7 @@
       <tbody>
                 <tr>
           <td><a class="code-link" href="/docs/request/"><code>Request</code></a></td>
-          <td>Encapsulates incoming HTTP requests with typed getters (<code>int(&apos;id&apos;)</code>: missing or non-integer throws exception), JSON body decoding, trusted proxy IP resolution.</td>
+          <td>Encapsulates incoming HTTP requests with typed getters (<code>int(&apos;id&apos;)</code>: missing or non-integer throws exception), maxBytes-capped body/JSON decoding, trusted proxy IP resolution.</td>
         </tr>
                 <tr>
           <td><a class="code-link" href="/docs/response/"><code>Response</code></a></td>
