@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP</title>
+<meta name="description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<link rel="canonical" href="https://foundry.insightdevhub.ro/docs/uuid/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Foundry">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP">
+<meta property="og:description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<meta property="og:url" content="https://foundry.insightdevhub.ro/docs/uuid/">
+<meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="article:modified_time" content="2026-12-31T10:14:10+02:00">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP">
+<meta name="twitter:description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
+<link rel="alternate" type="text/markdown" href="/docs/uuid.md" title="Markdown version">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<script src="/assets/js/theme.js?v=b02059f0fb"></script>
+<script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
+<script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Uuid — PHP utility class reference","description":"PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…","url":"https://foundry.insightdevhub.ro/docs/uuid/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/uuid/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:14:10+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Uuid","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Uuid","item":"https://foundry.insightdevhub.ro/docs/uuid/"}]}</script>
+</head>
+<body class="is-docs">
+<div class="app" x-data="site" x-on:keydown.window="onKey">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+        <button type="button" class="icon-btn menu-btn" x-cloak x-on:click="toggleDrawer" aria-controls="sidebar" x-bind:aria-expanded="drawerExpanded" aria-label="Open navigation">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+        <a class="brand" href="/" aria-label="Foundry home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M10 8h13v4h-8.5v3.5H21v4h-6.5V25H10z" fill="#fff"/></svg>
+      <span>Foundry</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/docs/" aria-current="true">Docs</a>
+      <a href="/demo/">Demo</a>
+      <a href="/docs/installation/#download">Download</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="search-btn" x-cloak x-on:click="openSearch" aria-label="Search documentation" aria-keyshortcuts="Control+K Meta+K /">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="search-btn-label">Search</span>
+        <kbd class="search-btn-kbd">Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" x-cloak x-on:click="toggleTheme" x-bind:aria-label="themeLabel" x-bind:title="themeLabel">
+        <svg x-show="isDark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg x-show="isLight" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" x-bind:class="drawerClass" aria-label="Documentation navigation">
+    <nav class="nav">
+    <div class="nav-group">
+    <p class="nav-title">Getting started</p>
+    <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Installation</a></li>
+            <li><a href="/docs/usage/">Usage &amp; exceptions</a></li>
+            <li><a href="/docs/bootstrap/">Bootstrap</a></li>
+            <li><a href="/docs/design-principles/">Design principles</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Guides</p>
+    <ul>
+            <li><a href="/docs/form-handling/">Form handling</a></li>
+            <li><a href="/docs/imports-exports/">Imports &amp; exports</a></li>
+            <li><a href="/docs/databases/">Databases</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Errors &amp; Exception Handling</p>
+    <ul>
+            <li><a href="/docs/error-handler/">ErrorHandler</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Native Function Wrappers</p>
+    <ul>
+            <li><a href="/docs/json/">Json</a></li>
+            <li><a href="/docs/file/">File</a></li>
+            <li><a href="/docs/regex/">Regex</a></li>
+            <li><a href="/docs/cast/">Cast</a></li>
+            <li><a href="/docs/encoding/">Encoding</a></li>
+            <li><a href="/docs/upload/">Upload</a></li>
+            <li><a href="/docs/process/">Process</a></li>
+            <li><a href="/docs/zip/">Zip</a></li>
+            <li><a href="/docs/image/">Image</a></li>
+            <li><a href="/docs/ini/">Ini</a></li>
+            <li><a href="/docs/base64/">Base64</a></li>
+            <li><a href="/docs/serializer/">Serializer</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Text, Dates, and Numbers</p>
+    <ul>
+            <li><a href="/docs/str/">Str</a></li>
+            <li><a href="/docs/arr/">Arr</a></li>
+            <li><a href="/docs/date/">Date</a></li>
+            <li><a href="/docs/number/">Number</a></li>
+            <li><a href="/docs/money/">Money</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Validation</p>
+    <ul>
+            <li><a href="/docs/validator/">Validator</a></li>
+            <li><a href="/docs/ro-validator/">RoValidator</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Databases</p>
+    <ul>
+            <li><a href="/docs/mysql/">MySQL</a></li>
+            <li><a href="/docs/oracle/">Oracle</a></li>
+            <li><a href="/docs/sqlite/">SQLite</a></li>
+            <li><a href="/docs/paginator/">Paginator</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Import / Export</p>
+    <ul>
+            <li><a href="/docs/csv/">Csv</a></li>
+            <li><a href="/docs/xlsx/">Xlsx</a></li>
+            <li><a href="/docs/xml/">Xml</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Configuration &amp; Infrastructure</p>
+    <ul>
+            <li><a href="/docs/env/">Env</a></li>
+            <li><a href="/docs/config/">Config</a></li>
+            <li><a href="/docs/log/">Log</a></li>
+            <li><a href="/docs/http-client/">HttpClient</a></li>
+            <li><a href="/docs/cache/">Cache</a></li>
+            <li><a href="/docs/retry/">Retry</a></li>
+            <li><a href="/docs/rate-limiter/">RateLimiter</a></li>
+            <li><a href="/docs/crypt/">Crypt</a></li>
+            <li><a href="/docs/token/">Token</a></li>
+            <li><a href="/docs/uuid/" aria-current="page">Uuid</a></li>
+            <li><a href="/docs/mailer/">Mailer</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Web &amp; HTTP</p>
+    <ul>
+            <li><a href="/docs/request/">Request</a></li>
+            <li><a href="/docs/response/">Response</a></li>
+            <li><a href="/docs/session/">Session</a></li>
+            <li><a href="/docs/csrf/">Csrf</a></li>
+            <li><a href="/docs/view/">View</a></li>
+            <li><a href="/docs/url/">Url</a></li>
+            <li><a href="/docs/security-headers/">SecurityHeaders</a></li>
+            <li><a href="/docs/bot-detection/">BotDetection</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">UI Rendering Helpers</p>
+    <ul>
+            <li><a href="/docs/breadcrumbs/">Breadcrumbs</a></li>
+            <li><a href="/docs/flash/">Flash</a></li>
+            <li><a href="/docs/form-builder/">FormBuilder</a></li>
+          </ul>
+  </div>
+    <div class="nav-group">
+    <p class="nav-title">Development Tools</p>
+    <ul>
+            <li><a href="/docs/debug/">Debug</a></li>
+            <li><a href="/docs/timer/">Timer</a></li>
+            <li><a href="/docs/faker/">Faker</a></li>
+          </ul>
+  </div>
+  </nav>
+  </aside>
+  <div class="drawer-backdrop" x-cloak x-show="drawerOpen" x-on:click="closeDrawer"></div>
+
+  <main id="main" class="content" tabindex="-1">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+                        <li><a href="/">Home</a></li>
+                                <li><a href="/docs/">Documentation</a></li>
+                                <li><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></li>
+                                <li><span aria-current="page">Uuid</span></li>
+                      </ol>
+    </nav>
+    
+    <article class="prose doc">
+  <header class="doc-head">
+    <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
+    <h1>Uuid</h1>
+    <p class="lead">RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 utility.</p>
+    <ul class="facts" aria-label="Class facts">
+      <li><span>Namespace</span><code>Foundry\Uuid</code></li>
+      <li><span>File</span><code>Uuid.php</code></li>
+      <li><span>Version</span><strong>1.0</strong></li>
+      <li><span>Requires</span><strong>PHP 8.3+</strong></li>
+      <li><span>API</span><strong>9 public members</strong></li>
+    </ul>
+  </header>
+  <p>Generates cryptographically secure random UUIDs (v4) and millisecond-ordered, process-monotonic UUIDs (v7) suitable for database primary keys, distributed correlation IDs, and API resources. Supports strict RFC 9562 validation, canonical lowercase normalization, v7 timestamp extraction, 16-byte binary conversion (e.g. BINARY(16)), and constant-time equality comparison.</p>
+<p>Zero external dependencies — pure PHP 8.3+.</p>
+<h2 id="installation">Installation<a class="anchor" href="#installation" aria-label="Permalink to this section">#</a></h2>
+<p>Copy <code>Uuid.php</code> from the <a href="/docs/installation/#download">download archive</a> into your project and load it (or register the <a href="/docs/installation/#loading-the-classes">autoloader</a>):</p>
+<div class="codeblock" data-lang="php"><div class="codeblock-bar"><span class="codeblock-lang">PHP</span><button type="button" class="copy-btn" data-copy hidden>Copy</button></div><pre><code><span class="t-k">require_once</span> __DIR__.<span class="t-s">&apos;/lib/Utilities/Uuid.php&apos;</span>;
+
+<span class="t-k">use</span> <span class="t-C">Foundry\Uuid</span>;</code></pre></div>
+<p class="muted-note">No PHP extensions required beyond a default PHP 8.3+ installation.</p>
+<h2 id="constants">Constants<a class="anchor" href="#constants" aria-label="Permalink to this section">#</a></h2>
+<div class="table-wrap"><table class="ref-table"><thead><tr><th scope="col">Constant</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>NIL</code></td><td><code class="type">string</code></td><td><code class="value">&apos;00000000-0000-0000-0000-000000000000&apos;</code></td><td>RFC 9562 Nil UUID (all bits set to 0).</td></tr><tr><td><code>MAX</code></td><td><code class="type">string</code></td><td><code class="value">&apos;ffffffff-ffff-ffff-ffff-ffffffffffff&apos;</code></td><td>RFC 9562 Max UUID (all bits set to 1).</td></tr></tbody></table></div>
+<h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Permalink to this section">#</a></h2>
+<nav class="method-index" aria-label="Uuid methods"><ul><li><a href="#method-v4"><code>v4()</code></a></li><li><a href="#method-v7"><code>v7()</code></a></li><li><a href="#method-isvalid"><code>isValid()</code></a></li><li><a href="#method-normalize"><code>normalize()</code></a></li><li><a href="#method-version"><code>version()</code></a></li><li><a href="#method-timestamp"><code>timestamp()</code></a></li><li><a href="#method-tobytes"><code>toBytes()</code></a></li><li><a href="#method-frombytes"><code>fromBytes()</code></a></li><li><a href="#method-equals"><code>equals()</code></a></li></ul></nav>
+<section class="member" id="method-v4" aria-labelledby="method-v4-title"><header class="member-head"><h3 id="method-v4-title"><code>Uuid::v4()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-v4" aria-label="Permalink to v4">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">v4</span>(): <span class="t-t">string</span></code></pre><p>Generates a cryptographically secure RFC 9562 UUID v4 (random).</p><p>Sets 122 bits of CSPRNG entropy, version nibble `4`, and RFC 9562 variant `10xx`.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Canonical lowercase UUID v4 string (36 characters).</span></dd></dl></section>
+<section class="member" id="method-v7" aria-labelledby="method-v7-title"><header class="member-head"><h3 id="method-v7-title"><code>Uuid::v7()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-v7" aria-label="Permalink to v7">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">v7</span>(?<span class="t-C">DateTimeInterface</span> <span class="t-v">$at</span> = <span class="t-t">null</span>): <span class="t-t">string</span></code></pre><p>Generates a time-ordered RFC 9562 UUID v7 (Unix Epoch milliseconds + random).</p><p>When `<code>$at</code>` is omitted, uses the current wall-clock Unix time in milliseconds and applies a process-wide 12-bit monotonic counter in `rand_a` (RFC 9562 Section 6.2) so rapid calls within the same millisecond or slight backward clock adjustments remain strictly lexicographically sortable.</p><p>When `<code>$at</code>` is provided, encodes that exact timestamp (millisecond precision) with 12 random bits in `rand_a` without altering the process monotonic state.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$at</code></td><td><code class="type">DateTimeInterface|null</code></td><td><code class="value">null</code></td><td>Optional explicit timestamp (1970-01-01T00:00:00.000Z to 10889-08-02T05:31:50.655Z).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Canonical lowercase UUID v7 string (36 characters).</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If `<code>$at</code>` falls outside the 48-bit unsigned millisecond range.</li></ul></div></section>
+<section class="member" id="method-isvalid" aria-labelledby="method-isvalid-title"><header class="member-head"><h3 id="method-isvalid-title"><code>Uuid::isValid()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-isvalid" aria-label="Permalink to isValid">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">isValid</span>(<span class="t-t">mixed</span> <span class="t-v">$value</span>, ?<span class="t-t">int</span> <span class="t-v">$version</span> = <span class="t-t">null</span>): <span class="t-t">bool</span></code></pre><p>Checks whether a value is a valid canonical RFC 9562 UUID string.</p><p>Validation is strict (36 hyphenated ASCII hex characters, case-insensitive, no surrounding whitespace or braces). When `<code>$version</code>` is `null`, accepts versions 1–8 with the RFC 9562 variant (`8`, `9`, `a`, `b`) as well as the sentinel `NIL` and `MAX` UUIDs. When `<code>$version</code>` is specified (`1..8`), requires an exact version match and rejects `NIL` and `MAX`.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$value</code></td><td><code class="type">mixed</code></td><td><span class="pill pill-req">required</span></td><td>Value to validate.</td></tr><tr><td><code>$version</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Optional required UUID version (1–8).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code> <span>True if `<code>$value</code>` is a valid UUID matching the constraint.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If `<code>$version</code>` is outside 1–8.</li></ul></div></section>
+<section class="member" id="method-normalize" aria-labelledby="method-normalize-title"><header class="member-head"><h3 id="method-normalize-title"><code>Uuid::normalize()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-normalize" aria-label="Permalink to normalize">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">normalize</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): <span class="t-t">string</span></code></pre><p>Validates a UUID string and returns its canonical lowercase representation.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>UUID string (uppercase or lowercase).</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Canonical lowercase UUID string.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is not a valid RFC 9562 UUID.</li></ul></div></section>
+<section class="member" id="method-version" aria-labelledby="method-version-title"><header class="member-head"><h3 id="method-version-title"><code>Uuid::version()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-version" aria-label="Permalink to version">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">version</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): ?<span class="t-t">int</span></code></pre><p>Extracts the RFC 9562 version number (1–8) from a valid UUID string.</p><p>Returns `null` for the sentinel `NIL` and `MAX` UUIDs.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Valid UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">int|null</code> <span>Version 1–8, or `null` for `NIL` / `MAX`.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is not a valid RFC 9562 UUID.</li></ul></div></section>
+<section class="member" id="method-timestamp" aria-labelledby="method-timestamp-title"><header class="member-head"><h3 id="method-timestamp-title"><code>Uuid::timestamp()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-timestamp" aria-label="Permalink to timestamp">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">timestamp</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Extracts the UTC timestamp (millisecond precision) encoded in a UUID v7.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Valid UUID v7 string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code> <span>UTC timestamp with millisecond precision.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is invalid or not version 7.</li></ul></div></section>
+<section class="member" id="method-tobytes" aria-labelledby="method-tobytes-title"><header class="member-head"><h3 id="method-tobytes-title"><code>Uuid::toBytes()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-tobytes" aria-label="Permalink to toBytes">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">toBytes</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): <span class="t-t">string</span></code></pre><p>Converts a valid canonical UUID string to its compact 16-byte binary form.</p><p>Useful for storing UUIDs in `BINARY(16)` database columns.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Valid UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Raw 16-byte binary representation.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is not a valid RFC 9562 UUID.</li></ul></div></section>
+<section class="member" id="method-frombytes" aria-labelledby="method-frombytes-title"><header class="member-head"><h3 id="method-frombytes-title"><code>Uuid::fromBytes()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-frombytes" aria-label="Permalink to fromBytes">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">fromBytes</span>(<span class="t-t">string</span> <span class="t-v">$bytes</span>): <span class="t-t">string</span></code></pre><p>Converts a 16-byte binary UUID back to its canonical lowercase string form.</p><p>Validates that the decoded bytes represent a valid RFC 9562 UUID (versions 1–8 with RFC 9562 variant, or `NIL` / `MAX`).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$bytes</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Raw 16-byte binary UUID.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Canonical lowercase UUID string (36 characters).</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If `<code>$bytes</code>` is not exactly 16 bytes long.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the decoded bytes are not a valid RFC 9562 UUID.</li></ul></div></section>
+<section class="member" id="method-equals" aria-labelledby="method-equals-title"><header class="member-head"><h3 id="method-equals-title"><code>Uuid::equals()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-equals" aria-label="Permalink to equals">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">equals</span>(<span class="t-t">string</span> <span class="t-v">$a</span>, <span class="t-t">string</span> <span class="t-v">$b</span>): <span class="t-t">bool</span></code></pre><p>Compares two valid UUID strings for case-insensitive equality in constant time.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$a</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>First UUID string.</td></tr><tr><td><code>$b</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Second UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code> <span>True if both strings represent the same UUID.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If either string is not a valid RFC 9562 UUID.</li></ul></div></section></article>
+
+        <nav class="pager" aria-label="Previous and next pages">
+            <a class="pager-prev" href="/docs/token/" rel="prev"><span>Previous</span><strong>Token</strong></a>
+                  <a class="pager-next" href="/docs/mailer/" rel="next"><span>Next</span><strong>Mailer</strong></a>
+          </nav>
+    
+    <div class="page-meta">
+            <span>Last updated <time datetime="2026-12-31T10:14:10+02:00">December 31, 2026</time></span>
+                  <a href="/docs/uuid.md">View as Markdown</a>
+          </div>
+  </main>
+
+    <aside class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul>
+            <li class="toc-l2"><a href="#installation">Installation</a></li>
+            <li class="toc-l2"><a href="#constants">Constants</a></li>
+            <li class="toc-l2"><a href="#methods">Methods</a></li>
+            <li class="toc-l3"><a href="#method-v4">v4()</a></li>
+            <li class="toc-l3"><a href="#method-v7">v7()</a></li>
+            <li class="toc-l3"><a href="#method-isvalid">isValid()</a></li>
+            <li class="toc-l3"><a href="#method-normalize">normalize()</a></li>
+            <li class="toc-l3"><a href="#method-version">version()</a></li>
+            <li class="toc-l3"><a href="#method-timestamp">timestamp()</a></li>
+            <li class="toc-l3"><a href="#method-tobytes">toBytes()</a></li>
+            <li class="toc-l3"><a href="#method-frombytes">fromBytes()</a></li>
+            <li class="toc-l3"><a href="#method-equals">equals()</a></li>
+          </ul>
+  </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-copy">
+      <p><strong>Foundry</strong> — standalone, single-file PHP utility classes. &copy; 2026 · MIT license.</p>
+      <p class="site-footer-author">Built by Liviu Voica • <a href="https://insightdevhub.ro/en" rel="noopener">Insight Dev Hub</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/docs/">Documentation</a>
+      <a href="/demo/">Live Demo</a>
+      <a href="/docs/installation/">Installation</a>
+      <a href="https://github.com/liviu10/foundry" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="search-modal" x-cloak x-show="searchOpen" role="dialog" aria-modal="true" aria-label="Search documentation" x-on:keydown="onSearchKey">
+  <div class="search-backdrop" x-on:click="closeSearch"></div>
+  <div class="search-panel">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input x-ref="input" type="search" placeholder="Search classes, methods and guides" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="search-results" aria-autocomplete="list" x-bind:aria-activedescendant="activeId" x-on:input="onInput">
+      <button type="button" class="kbd-btn" x-on:click="closeSearch" aria-label="Close search">Esc</button>
+    </div>
+    <ul id="search-results" class="search-results" role="listbox" aria-label="Results" x-ref="list">
+      <template x-for="item in results" x-bind:key="item.id">
+        <li role="option" x-bind:id="item.id" x-bind:aria-selected="item.selected" x-bind:class="item.cls" x-bind:data-index="item.i" x-on:mousemove="hover" x-on:click="closeSearch">
+          <a x-bind:href="item.u" tabindex="-1">
+            <span class="r-kind" x-text="item.kl"></span>
+            <span class="r-main"><span class="r-title" x-text="item.t"></span><span class="r-desc" x-text="item.d"></span></span>
+            <span class="r-sec" x-text="item.s"></span>
+          </a>
+        </li>
+      </template>
+    </ul>
+    <p class="search-status" x-show="showStatus" x-text="statusText"></p>
+    <div class="search-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+</div>
+</body>
+</html>
