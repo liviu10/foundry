@@ -30,7 +30,7 @@ Zero third-party runtime dependencies · Strict typing · Explicit SPL exception
 | Metric | Value | Verified by |
 | --- | --- | --- |
 | **Standalone classes** | **53** single-file utilities (`553` methods) | [`library/src/`](library/src/) |
-| **Automated tests** | **1,749** PHPUnit tests · **59,980** assertions | [GitHub Actions CI](.github/workflows/ci.yml) (`PHP 8.3`, `8.4`, `8.5`) |
+| **Automated tests** | **1,749** PHPUnit tests (`1,742` executed in CI; `7` live MySQL/Oracle integration tests skipped without DB env vars) · **59,980** assertions | [GitHub Actions CI](.github/workflows/ci.yml) (`PHP 8.3`, `8.4`, `8.5`) |
 | **Static analysis** | **PHPStan `level: max`** — `0` errors, `0` baselines, `0` ignores | [`library/phpstan.neon`](library/phpstan.neon) |
 | **Code quality** | **Laravel Pint** + **Rector** (dry-run clean) | [`library/composer.json`](library/composer.json) |
 | **Container & supply-chain security** | **Trivy** (`fs`, `secret`, `config`, container images) | [Security Workflow](.github/workflows/security.yml) |
@@ -108,6 +108,8 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 ```
+
+> If you call global helper functions (`e()` from `Str.php`, or `dump()` / `dd()` from `Debug.php`) before referencing their classes, load those files explicitly with `require_once`.
 
 ---
 

@@ -36,14 +36,14 @@ Each utility is **a single standalone file**: copy only what you need, with zero
 
 ## Installation in Your Project
 
-**1. Copy the files** you need from `src/` into a dedicated folder within your project, for example `lib/Utilities/` (or `src/Utilities/` if your project already uses `src/`).
+**1. Copy the files** you need from `src/` into a dedicated folder within your project, for example `lib/Foundry/` (or `src/Foundry/` if your project already uses `src/`).
 
 **2. Load them** using one of the approaches below.
 
 *Without Composer*, using `require_once` for each required utility:
 
 ```php
-require_once __DIR__.'/lib/Utilities/Json.php';
+require_once __DIR__.'/lib/Foundry/Json.php';
 
 use Foundry\Json;
 ```
@@ -54,17 +54,22 @@ use Foundry\Json;
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Foundry\\';
     if (str_starts_with($class, $prefix)) {
-        require __DIR__.'/lib/Utilities/'.substr($class, strlen($prefix)).'.php';
+        $file = __DIR__.'/lib/Foundry/'.substr($class, strlen($prefix)).'.php';
+        if (is_file($file)) {
+            require $file;
+        }
     }
 });
 ```
+
+Global helper functions (`e()` in `Str.php`, `dump()` / `dd()` in `Debug.php`) are not triggered by an SPL class autoloader: if you call them before referencing `Str` or `Debug`, include those files explicitly with `require_once`.
 
 *With Composer*, in your project's `composer.json`, followed by `composer dump-autoload`:
 
 ```json
 "autoload": {
-    "psr-4": { "Foundry\\": "lib/Utilities/" },
-    "files": ["lib/Utilities/Str.php", "lib/Utilities/Debug.php"]
+    "psr-4": { "Foundry\\": "lib/Foundry/" },
+    "files": ["lib/Foundry/Str.php", "lib/Foundry/Debug.php"]
 }
 ```
 
@@ -81,7 +86,8 @@ The lines in `files` are only required if you use global helper functions like `
 | `bcmath` | `Money` |
 | `curl` | `HttpClient` |
 | `openssl` | `Crypt` (and `Mailer` for TLS) |
-| `zip`, `xmlreader`, `xmlwriter` | `Xlsx`, `Zip`, `Xml` |
+| `zip`, `xmlreader`, `xmlwriter` | `Xlsx`, `Zip` |
+| `dom`, `simplexml`, `libxml`, `xmlreader`, `xmlwriter` | `Xml` |
 | `gd` | `Image` |
 | `pdo_mysql` / `oci8` / `pdo_sqlite` | `MySQL` / `Oracle` / `SQLite` |
 
@@ -105,9 +111,10 @@ $total = Money::add('1250.50', '99.99');              // '1350.49', without floa
 
 ```php
 try {
-    $amount = Number::parse($_POST['amount']);         // '1.234,50' -> 1234.5
+    $weight = Number::parse($_POST['weight']);         // '1.234,50' -> 1234.5 (float, for measurements)
+    $amount = Money::parse($_POST['amount']);          // '1.234,50' -> '1234.50' (exact string for money)
 } catch (UnexpectedValueException $e) {
-    $errors['amount'] = 'The amount is invalid.';
+    $errors['amount'] = 'The value is invalid.';
 }
 ```
 
@@ -236,7 +243,7 @@ if ($request->isPost()) {
 | `Xlsx` | Zero-dependency `.xlsx` reader/writer: streaming generation, split-archive ZIP exports when exceeding sheet limits, anti-ZIP-bomb guard, batch import. |
 | `Xml` | Secure XML parsing (immune to XXE), XSD schema validation (e.g., ANAF e-Factura), XPath querying, streaming I/O. |
 
-`Csv` and `Xlsx` process millions of rows with constant $O(1)$ memory consumption. Batch transaction management and timeouts remain in application space. Imports can be resumed from stored cursors; multi-request `.xlsx` uploads are supported via `Xlsx::stage()`. Benchmark on 1,000,000 rows: CSV import 8.1s / 71 MB, `.xlsx` import 13.5s / 69 MB.
+`Csv` and `Xlsx` stream rows with constant $O(1)$ memory per row (proportional only to `batchSize`: ~5 MB peak PHP RAM on 100,000 rows at `batchSize: 2000` without `unique` rules). When `unique` constraints are enabled on large datasets, peak memory scales with unique-value cardinality (benchmark on 1,000,000 rows at `batchSize: 5000` with unique tracking: CSV import 8.1s / 71 MB, `.xlsx` import 13.5s / 69 MB). Batch transaction management and timeouts remain in application space. Imports can be resumed from stored cursors; multi-request `.xlsx` uploads are supported via `Xlsx::stage()`.
 
 ```php
 $start = microtime(true);
@@ -260,7 +267,7 @@ foreach (Csv::import($files, $schema, batchSize: 5000, cursor: $cursor) as $batc
 | `Cache` | JSON file-based cache with atomic file writes and `remember()` closure caching. |
 | `Retry` | Exponential backoff retry handler with jitter for transient failures. |
 | `RateLimiter` | Sliding/fixed window rate limiting by key (e.g., client IP), concurrency-safe. |
-| `Crypt` | AES-256-GCM authenticated encryption with key rotation support and HMAC validation. |
+| `Crypt` | AES-256-GCM authenticated encryption (context binding and key rotation), plus standalone HMAC-SHA256 helpers. |
 | `Token` | Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory `exp` and key rotation support. |
 | `Uuid` | RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion. |
 | `Webhook` | HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (`v1`), and GitHub/Shopify raw HMAC checks. |
@@ -303,7 +310,7 @@ Requirements: PHP 8.3+ (tested in CI on PHP 8.3, 8.4, and 8.5) in `PATH` and Com
 
 | Command | Action |
 | --- | --- |
-| `composer check` | **Runs all quality gates (Pint, Rector dry-run, PHPStan `level: max`, PHPUnit — 1,749 tests / 59,980 assertions); must pass before commit** |
+| `composer check` | **Runs all quality gates (Pint, Rector dry-run, PHPStan `level: max`, PHPUnit — 1,749 tests / 59,980 assertions; 7 live MySQL/Oracle integration tests skipped without DB env vars); must pass before commit** |
 | `composer fix` | Applies Rector refactorings and Pint code style fixes |
 | `composer lint` / `refactor:check` / `analyse` / `test` | Runs individually: Pint / Rector dry-run / PHPStan `max` / PHPUnit |
 

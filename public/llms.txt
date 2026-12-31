@@ -71,7 +71,7 @@ All classes live in the `Foundry` namespace and are independent of each other: c
 - [Cache](https://foundry.insightdevhub.ro/docs/cache.md): JSON file-based cache with atomic file writes and remember() closure caching.
 - [Retry](https://foundry.insightdevhub.ro/docs/retry.md): Exponential backoff retry handler with jitter for transient failures.
 - [RateLimiter](https://foundry.insightdevhub.ro/docs/rate-limiter.md): Sliding/fixed window rate limiting by key (e.g., client IP), concurrency-safe.
-- [Crypt](https://foundry.insightdevhub.ro/docs/crypt.md): AES-256-GCM authenticated encryption with key rotation support and HMAC validation.
+- [Crypt](https://foundry.insightdevhub.ro/docs/crypt.md): AES-256-GCM authenticated encryption (context binding and key rotation), plus standalone HMAC-SHA256 helpers.
 - [Token](https://foundry.insightdevhub.ro/docs/token.md): Cryptographically secure random tokens and HMAC-SHA256 JWTs with mandatory exp and key rotation support.
 - [Uuid](https://foundry.insightdevhub.ro/docs/uuid.md): RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion.
 - [Webhook](https://foundry.insightdevhub.ro/docs/webhook.md): HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks.

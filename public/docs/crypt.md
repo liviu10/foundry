@@ -1,6 +1,6 @@
 # Crypt
 
-> AES-256-GCM authenticated encryption with key rotation support and HMAC validation.
+> AES-256-GCM authenticated encryption (context binding and key rotation), plus standalone HMAC-SHA256 helpers.
 
 Canonical: https://foundry.insightdevhub.ro/docs/crypt/  
 Namespace: `Foundry\Crypt` · File: `Crypt.php` · Version 1.1 · PHP 8.3+ · Extensions: openssl
