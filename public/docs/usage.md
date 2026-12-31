@@ -1,6 +1,6 @@
 # Usage and exceptions
 
-> How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.
+> Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.
 
 Canonical: https://foundry.insightdevhub.ro/docs/usage/
 

@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oracle — oci8 wrapper for Oracle Database | Foundry PHP</title>
-<meta name="description" content="PHP Oracle class: oci8 with ORA errors as exceptions; targets Oracle 11.2.0.4+ (ROWNUM pagination, sequences). Standalone, single-file, zero dependencies.">
+<meta name="description" content="Strict PHP oci8 wrapper for Oracle Database 11.2+: ORA errors as exceptions, ROWNUM pagination, sequences, CLOB handling, transactions and cursors.">
+<meta name="keywords" content="PHP Oracle oci8 wrapper, PHP Oracle 11g ROWNUM pagination, PHP oci8 exceptions, PHP Oracle insertMany, PHP Oracle database class">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/oracle/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Oracle — oci8 wrapper for Oracle Database | Foundry PHP">
-<meta property="og:description" content="PHP Oracle class: oci8 with ORA errors as exceptions; targets Oracle 11.2.0.4+ (ROWNUM pagination, sequences). Standalone, single-file, zero dependencies.">
+<meta property="og:description" content="Strict PHP oci8 wrapper for Oracle Database 11.2+: ORA errors as exceptions, ROWNUM pagination, sequences, CLOB handling, transactions and cursors.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/oracle/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Oracle — oci8 wrapper for Oracle Database | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-11T00:33:35+02:00">
+<meta property="article:section" content="Databases">
+<meta property="article:tag" content="PHP Oracle oci8 wrapper">
+<meta property="article:tag" content="PHP Oracle 11g ROWNUM pagination">
+<meta property="article:tag" content="PHP oci8 exceptions">
+<meta property="article:tag" content="PHP Oracle insertMany">
+<meta property="article:tag" content="PHP Oracle database class">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Oracle — oci8 wrapper for Oracle Database | Foundry PHP">
-<meta name="twitter:description" content="PHP Oracle class: oci8 with ORA errors as exceptions; targets Oracle 11.2.0.4+ (ROWNUM pagination, sequences). Standalone, single-file, zero dependencies.">
+<meta name="twitter:description" content="Strict PHP oci8 wrapper for Oracle Database 11.2+: ORA errors as exceptions, ROWNUM pagination, sequences, CLOB handling, transactions and cursors.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/oracle.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Oracle — PHP utility class reference","description":"PHP Oracle class: oci8 with ORA errors as exceptions; targets Oracle 11.2.0.4+ (ROWNUM pagination, sequences). Standalone, single-file, zero dependencies.","url":"https://foundry.insightdevhub.ro/docs/oracle/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/oracle/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Oracle","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.1"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Oracle — oci8 wrapper for Oracle Database","description":"Strict PHP oci8 wrapper for Oracle Database 11.2+: ORA errors as exceptions, ROWNUM pagination, sequences, CLOB handling, transactions and cursors.","url":"https://foundry.insightdevhub.ro/docs/oracle/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/oracle/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP Oracle oci8 wrapper, PHP Oracle 11g ROWNUM pagination, PHP oci8 exceptions, PHP Oracle insertMany, PHP Oracle database class","datePublished":"2026-12-11T00:33:35+02:00","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Oracle","description":"Strict PHP oci8 wrapper for Oracle Database 11.2+: ORA errors as exceptions, ROWNUM pagination, sequences, CLOB handling, transactions and cursors.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Oracle.php","keywords":"PHP Oracle oci8 wrapper, PHP Oracle 11g ROWNUM pagination, PHP oci8 exceptions, PHP Oracle insertMany, PHP Oracle database class"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Databases","item":"https://foundry.insightdevhub.ro/docs/#databases"},{"@type":"ListItem","position":4,"name":"Oracle","item":"https://foundry.insightdevhub.ro/docs/oracle/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#databases">Databases</a></p>
-    <h1>Oracle</h1>
+    <h1>Oracle <span class="h1-sub">— oci8 wrapper for Oracle Database</span></h1>
     <p class="lead">Wrapper over the oci8 extension, sharing a consistent public interface with MySQL and SQLite. Target: Oracle 11.2 (no OFFSET/FETCH, no IDENTITY columns), client oci8 19.x.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Oracle</code></li>
@@ -272,7 +281,28 @@
 <section class="member" id="method-intransaction" aria-labelledby="method-intransaction-title"><header class="member-head"><h3 id="method-intransaction-title"><code>$oracle-&gt;inTransaction()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-intransaction" aria-label="Permalink to inTransaction">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">inTransaction</span>(): <span class="t-t">bool</span></code></pre><p>Checks whether a transaction is currently active.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl></section>
 <section class="member" id="method-paginate" aria-labelledby="method-paginate-title"><header class="member-head"><h3 id="method-paginate-title"><code>$oracle-&gt;paginate()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-paginate" aria-label="Permalink to paginate">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">paginate</span>(<span class="t-t">string</span> <span class="t-v">$sql</span>, <span class="t-k">array</span> <span class="t-v">$params</span>, <span class="t-t">int</span> <span class="t-v">$page</span>, <span class="t-t">int</span> <span class="t-v">$perPage</span>): <span class="t-k">array</span></code></pre><p>Paginated result page with total count: [<code>&apos;items&apos;</code> =&gt; [...], <code>&apos;total&apos;</code> =&gt; 120, <code>&apos;page&apos;</code> =&gt; 2, <code>&apos;per_page&apos;</code> =&gt; 20, <code>&apos;pages&apos;</code> =&gt; 6]. Pagination relies on ROWNUM (Oracle 11g lacks OFFSET/FETCH). <code>$sql</code> must contain an ORDER BY clause. A page beyond the last returns an empty items array.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$sql</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$params</code></td><td><code class="type">array&lt;array-key, mixed&gt;</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$page</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$perPage</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{items: list&lt;array&lt;array-key, mixed&gt;&gt;, total: int, page: int, per_page: int, pages: int}</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If <code>$page</code> or <code>$perPage</code> is less than 1.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If the query fails.</li></ul></div></section>
 <section class="member" id="method-quoteidentifier" aria-labelledby="method-quoteidentifier-title"><header class="member-head"><h3 id="method-quoteidentifier-title"><code>$oracle-&gt;quoteIdentifier()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-quoteidentifier" aria-label="Permalink to quoteIdentifier">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">quoteIdentifier</span>(<span class="t-t">string</span> <span class="t-v">$name</span>): <span class="t-t">string</span></code></pre><p>Validates and quotes an identifier (table, column, sequence) in uppercase with double quotes: users -&gt; &quot;USERS&quot;, app.users -&gt; &quot;APP&quot;.&quot;USERS&quot;. Maximum 30 characters per segment.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$name</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the name is not a valid identifier.</li></ul></div></section>
-<section class="member" id="method-onquery" aria-labelledby="method-onquery-title"><header class="member-head"><h3 id="method-onquery-title"><code>$oracle-&gt;onQuery()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-onquery" aria-label="Permalink to onQuery">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">onQuery</span>(?<span class="t-C">Closure</span> <span class="t-v">$listener</span>): <span class="t-t">void</span></code></pre><p>Listener callback invoked after each successful query: fn (string <code>$sql</code>, array <code>$params</code>, float <code>$ms</code>). Parameters may include sensitive data; the callback determines what to log. null disables the listener.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$listener</code></td><td><code class="type">(Closure(string, array&lt;array-key, mixed&gt;, float): void)|null</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div></section></article>
+<section class="member" id="method-onquery" aria-labelledby="method-onquery-title"><header class="member-head"><h3 id="method-onquery-title"><code>$oracle-&gt;onQuery()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-onquery" aria-label="Permalink to onQuery">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">onQuery</span>(?<span class="t-C">Closure</span> <span class="t-v">$listener</span>): <span class="t-t">void</span></code></pre><p>Listener callback invoked after each successful query: fn (string <code>$sql</code>, array <code>$params</code>, float <code>$ms</code>). Parameters may include sensitive data; the callback determines what to log. null disables the listener.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$listener</code></td><td><code class="type">(Closure(string, array&lt;array-key, mixed&gt;, float): void)|null</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/mysql/">
+        <strong>MySQL</strong>
+        <span>Secure PDO wrapper for MySQL</span>
+      </a>
+            <a class="related-card" href="/docs/sqlite/">
+        <strong>SQLite</strong>
+        <span>Strict PDO wrapper for SQLite</span>
+      </a>
+            <a class="related-card" href="/docs/paginator/">
+        <strong>Paginator</strong>
+        <span>Safe pagination, sorting and search</span>
+      </a>
+            <a class="related-card" href="/docs/env/">
+        <strong>Env</strong>
+        <span>Typed .env file loader</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/mysql/" rel="prev"><span>Previous</span><strong>MySQL</strong></a>

@@ -33,6 +33,17 @@ final class Site
 
     public string $buildYear;
 
+    public string $releaseVersion = '1.0.0';
+
+    /** @var array<string, mixed> */
+    private array $seo = [];
+
+    /** @var array<string, string> title => path for duplicate detection */
+    private array $seenTitles = [];
+
+    /** @var array<string, string> description => path for duplicate detection */
+    private array $seenDescriptions = [];
+
     /** @var array<string, string> asset path => version hash */
     private array $assetVersions = [];
 
@@ -87,6 +98,9 @@ final class Site
     {
         $start = microtime(true);
         $this->buildYear = date('Y');
+        $this->releaseVersion = $this->detectReleaseVersion();
+        $seoFile = $this->config['content_dir'].'/seo.php';
+        $this->seo = is_file($seoFile) ? require $seoFile : [];
 
         $this->lib = new Library($this->config);
         $this->lib->load();
@@ -152,6 +166,34 @@ final class Site
     public function classCount(): int
     {
         return count($this->lib->classes);
+    }
+
+    /** @param  array<string, mixed>  $class
+     * @return list<array<string, mixed>>
+     */
+    public function relatedClasses(array $class): array
+    {
+        $names = $this->seo['classes'][$class['name']]['related'] ?? [];
+        $related = [];
+        if (is_array($names)) {
+            foreach ($names as $name) {
+                if (is_string($name) && $name !== $class['name'] && isset($this->lib->classes[$name])) {
+                    $related[] = $this->lib->classes[$name];
+                }
+            }
+        }
+        if ($related === []) {
+            foreach ($class['category']['classes'] as $name) {
+                if ($name !== $class['name'] && isset($this->lib->classes[$name])) {
+                    $related[] = $this->lib->classes[$name];
+                    if (count($related) >= 4) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $related;
     }
 
     /** Short title fragment from a README overview: first clause, trimmed to fit. */
@@ -223,44 +265,57 @@ final class Site
     private function pageHome(): void
     {
         $content = $this->render('home');
+        $meta = $this->seo['pages']['/'] ?? [];
+        $title = is_string($meta['title'] ?? null) ? $meta['title'] : 'Foundry — Standalone, zero-dependency PHP utility classes';
+        $description = is_string($meta['description'] ?? null)
+            ? $meta['description']
+            : Support::excerpt("Foundry is a suite of {$this->classCount()} standalone, single-file PHP 8.3+ utility classes with zero dependencies.", 160);
+        $keywords = is_string($meta['keywords'] ?? null) ? $meta['keywords'] : '';
+
+        $jsonld = [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => $this->config['name'],
+                'alternateName' => 'Foundry PHP',
+                'url' => $this->url('/'),
+                'inLanguage' => $this->config['language'],
+                'description' => $description,
+                'keywords' => $keywords,
+                'sameAs' => [$this->config['repo_url']],
+                'author' => $this->authorLd(),
+                'publisher' => $this->publisherLd(),
+            ],
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'SoftwareSourceCode',
+                'name' => 'Foundry PHP utility library',
+                'description' => $description,
+                'url' => $this->url('/'),
+                'version' => $this->releaseVersion,
+                'keywords' => $keywords,
+                'author' => $this->authorLd(),
+                'publisher' => $this->publisherLd(),
+                'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => 'PHP'],
+                'runtimePlatform' => 'PHP 8.3, PHP 8.4, PHP 8.5',
+                'codeSampleType' => 'full solution',
+                'license' => 'https://opensource.org/licenses/MIT',
+                'codeRepository' => $this->config['repo_url'],
+                'downloadUrl' => $this->download['url'],
+                'sameAs' => [$this->config['repo_url']],
+            ],
+        ];
+        if (! empty($this->seo['faq']['/'])) {
+            $jsonld[] = $this->faqLd($this->seo['faq']['/']);
+        }
+
         $this->emit('/', [
-            'title' => 'Foundry — Standalone, zero-dependency PHP utility classes',
-            'description' => Support::excerpt("Foundry is a suite of {$this->classCount()} standalone, single-file PHP 8.3+ utility classes with zero dependencies: validation, CSV/XLSX import, databases, HTTP, security and more. Every error throws an explicit exception.", 160),
+            'title' => $title,
+            'description' => $description,
+            'keywords' => $keywords,
             'lastmod' => $this->latestModified(),
             'layout' => 'home',
-            'jsonld' => [
-                [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'WebSite',
-                    'name' => $this->config['name'],
-                    'url' => $this->url('/'),
-                    'inLanguage' => $this->config['language'],
-                    'description' => $this->config['tagline'],
-                    'author' => [
-                        '@type' => 'Person',
-                        'name' => $this->config['author']['name'],
-                        'url' => $this->config['author']['url'],
-                    ],
-                ],
-                [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'SoftwareSourceCode',
-                    'name' => 'Foundry PHP utility library',
-                    'description' => "{$this->classCount()} standalone, single-file PHP utility classes with zero third-party dependencies and explicit exceptions instead of silent failures.",
-                    'url' => $this->url('/'),
-                    'author' => [
-                        '@type' => 'Person',
-                        'name' => $this->config['author']['name'],
-                        'url' => $this->config['author']['url'],
-                    ],
-                    'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => 'PHP'],
-                    'runtimePlatform' => 'PHP 8.3+',
-                    'codeSampleType' => 'full solution',
-                    'license' => $this->config['license'],
-                    'codeRepository' => $this->config['repo_url'],
-                    'downloadUrl' => $this->download['url'],
-                ],
-            ],
+            'jsonld' => $jsonld,
         ], $content);
     }
 
@@ -268,30 +323,41 @@ final class Site
     {
         $content = $this->render('demo');
         $path = '/demo/';
-        $description = Support::excerpt('Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security defenses and SQLite pipelines.', 160);
+        $meta = $this->seo['pages'][$path] ?? [];
+        $title = is_string($meta['title'] ?? null) ? $meta['title'] : 'Live Demo — Foundry PHP utility classes';
+        $description = is_string($meta['description'] ?? null)
+            ? $meta['description']
+            : Support::excerpt('Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security defenses and SQLite pipelines.', 160);
+        $keywords = is_string($meta['keywords'] ?? null) ? $meta['keywords'] : '';
+
+        $jsonld = [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebApplication',
+                'name' => 'Foundry PHP Live Demo Sandbox',
+                'description' => $description,
+                'url' => $this->url($path),
+                'keywords' => $keywords,
+                'applicationCategory' => 'DeveloperApplication',
+                'operatingSystem' => 'Any',
+                'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+                'author' => $this->authorLd(),
+                'publisher' => $this->publisherLd(),
+            ],
+            $this->breadcrumbLd([['Home', '/'], ['Live Demo', $path]]),
+        ];
+        if (! empty($this->seo['faq'][$path])) {
+            $jsonld[] = $this->faqLd($this->seo['faq'][$path]);
+        }
+
         $this->emit($path, [
-            'title' => 'Live Demo — Foundry PHP utility classes',
+            'title' => $title,
             'description' => $description,
+            'keywords' => $keywords,
             'lastmod' => $this->latestModified(),
             'layout' => 'home',
             'demo' => true,
-            'jsonld' => [
-                [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'WebApplication',
-                    'name' => 'Foundry PHP Live Demo',
-                    'description' => $description,
-                    'url' => $this->url($path),
-                    'applicationCategory' => 'DeveloperApplication',
-                    'operatingSystem' => 'Any',
-                    'author' => [
-                        '@type' => 'Person',
-                        'name' => $this->config['author']['name'],
-                        'url' => $this->config['author']['url'],
-                    ],
-                ],
-                $this->breadcrumbLd([['Home', '/'], ['Live Demo', $path]]),
-            ],
+            'jsonld' => $jsonld,
         ], $content);
         $this->search[] = ['t' => 'Live Demo', 'u' => $path, 's' => 'Interactive', 'd' => 'Try Foundry PHP 8.3 classes live in an isolated 48 MB container.', 'k' => 'guide'];
     }
@@ -299,17 +365,36 @@ final class Site
     private function pageDocsIndex(): void
     {
         $content = $this->render('docs-index');
+        $meta = $this->seo['pages']['/docs/'] ?? [];
+        $title = is_string($meta['title'] ?? null) ? $meta['title'] : 'Documentation — Foundry PHP utility classes';
+        $description = is_string($meta['description'] ?? null)
+            ? $meta['description']
+            : Support::excerpt("Reference documentation for all {$this->classCount()} Foundry classes: installation, design principles, guides and a complete method reference.", 160);
+        $keywords = is_string($meta['keywords'] ?? null) ? $meta['keywords'] : '';
+
         $toc = [['id' => 'getting-started', 'text' => 'Getting started', 'level' => 2]];
         foreach ($this->lib->categories as $cat) {
             $toc[] = ['id' => $cat['slug'], 'text' => $cat['name'], 'level' => 2];
         }
         $this->emit('/docs/', [
-            'title' => 'Documentation — Foundry PHP utility classes',
-            'description' => Support::excerpt("Reference documentation for all {$this->classCount()} Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and exceptions.", 160),
+            'title' => $title,
+            'description' => $description,
+            'keywords' => $keywords,
             'toc' => $toc,
             'lastmod' => $this->latestModified(),
             'breadcrumbs' => [['Home', '/'], ['Documentation', '/docs/']],
-            'jsonld' => [$this->breadcrumbLd([['Home', '/'], ['Documentation', '/docs/']])],
+            'jsonld' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'CollectionPage',
+                    'name' => $title,
+                    'description' => $description,
+                    'url' => $this->url('/docs/'),
+                    'keywords' => $keywords,
+                    'isPartOf' => ['@type' => 'WebSite', 'name' => $this->config['name'], 'url' => $this->url('/')],
+                ],
+                $this->breadcrumbLd([['Home', '/'], ['Documentation', '/docs/']]),
+            ],
         ], $content);
         $this->search[] = ['t' => 'Documentation', 'u' => '/docs/', 's' => 'Overview', 'd' => 'All classes by category.', 'k' => 'guide'];
     }
@@ -321,16 +406,19 @@ final class Site
         $html = $md->render($guide['body']);
         $path = '/docs/'.$guide['slug'].'/';
         $crumbs = [['Home', '/'], ['Documentation', '/docs/'], [$guide['title'], $path]];
+        $keywords = is_string($guide['keywords'] ?? null) ? $guide['keywords'] : '';
 
         $this->emit($path, [
             'title' => $guide['title'].' — Foundry PHP utilities',
             'description' => $guide['description'],
+            'keywords' => $keywords,
+            'section' => $guide['group'],
             'toc' => $md->headings,
             'breadcrumbs' => $crumbs,
             'markdown' => '/docs/'.$guide['slug'].'.md',
             'type' => 'article',
             'lastmod' => $guide['lastmod'],
-            'jsonld' => [$this->articleLd($guide['title'], $guide['description'], $path, $guide['lastmod']), $this->breadcrumbLd($crumbs)],
+            'jsonld' => [$this->articleLd($guide['title'], $guide['description'], $path, $guide['lastmod'], null, $keywords), $this->breadcrumbLd($crumbs)],
         ], $this->render('guide', ['guide' => $guide, 'body' => $html]));
 
         $mdText = "# {$guide['title']}\n\n> {$guide['description']}\n\nCanonical: ".$this->url($path)."\n\n".$this->absoluteLinks($guide['body'])."\n";
@@ -349,24 +437,37 @@ final class Site
         $body = $this->renderer->classBody($class);
         $catUrl = '/docs/#'.$class['category']['slug'];
         $crumbs = [['Home', '/'], ['Documentation', '/docs/'], [$class['category']['name'], $catUrl], [$class['name'], $path]];
-        $description = Support::excerpt("PHP {$class['name']} class: ".Support::plain($class['overview']).' Standalone, single-file, zero dependencies.', 160);
+        $classSeo = $this->seo['classes'][$class['name']] ?? [];
+        $description = is_string($classSeo['description'] ?? null)
+            ? $classSeo['description']
+            : Support::excerpt("PHP {$class['name']} class: ".Support::plain($class['overview']).' Standalone, single-file, zero dependencies.', 160);
+        $keywords = is_string($classSeo['keywords'] ?? null)
+            ? $classSeo['keywords']
+            : "PHP {$class['name']}, Foundry {$class['name']}, PHP 8.3 {$class['name']} class, zero dependency PHP";
+        $repoBase = rtrim((string) $this->config['repo_url'], '/');
 
         $this->emit($path, [
             'title' => $this->classTitle($class),
             'description' => $description,
+            'keywords' => $keywords,
+            'section' => $class['category']['name'],
             'toc' => $body['toc'],
             'breadcrumbs' => $crumbs,
             'markdown' => '/docs/'.$class['slug'].'.md',
             'type' => 'article',
             'lastmod' => $class['lastmod'],
             'jsonld' => [
-                $this->articleLd($class['name'].' — PHP utility class reference', $description, $path, $class['lastmod'], [
+                $this->articleLd($class['name'].' — '.$this->phrase($class), $description, $path, $class['lastmod'], [
                     '@type' => 'SoftwareSourceCode',
                     'name' => $class['fqcn'],
-                    'programmingLanguage' => 'PHP',
-                    'runtimePlatform' => $class['since'].'+',
+                    'description' => $description,
+                    'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => 'PHP'],
+                    'runtimePlatform' => 'PHP 8.3, PHP 8.4, PHP 8.5',
                     'version' => $class['version'],
-                ]),
+                    'license' => 'https://opensource.org/licenses/MIT',
+                    'codeRepository' => "{$repoBase}/blob/master/library/src/{$class['file']}",
+                    'keywords' => $keywords,
+                ], $keywords),
                 $this->breadcrumbLd($crumbs),
             ],
         ], $this->render('class', ['class' => $class, 'body' => $body['html']]));
@@ -402,6 +503,8 @@ final class Site
             'path' => $path,
             'layout' => 'docs',
             'type' => 'website',
+            'keywords' => '',
+            'section' => null,
             'toc' => [],
             'breadcrumbs' => [],
             'markdown' => null,
@@ -409,8 +512,34 @@ final class Site
             'robots' => 'index, follow, max-snippet:-1, max-image-preview:large',
             'lastmod' => null,
         ];
-        if (mb_strlen($page['title']) > 65) {
-            $this->lib->warnings[] = "Long title ({$path}): {$page['title']}";
+        $indexable = str_starts_with($page['robots'], 'index');
+        $titleLen = mb_strlen($page['title']);
+        if ($titleLen > 65) {
+            $this->lib->warnings[] = "Long title ({$path}, {$titleLen} chars): {$page['title']}";
+        } elseif ($indexable && $titleLen < 20) {
+            $this->lib->warnings[] = "Short title ({$path}, {$titleLen} chars): {$page['title']}";
+        }
+        if ($indexable) {
+            $descLen = mb_strlen($page['description']);
+            if ($descLen > 160) {
+                $this->lib->warnings[] = "Long description ({$path}, {$descLen} chars)";
+            } elseif ($descLen < 100) {
+                $this->lib->warnings[] = "Short description ({$path}, {$descLen} chars)";
+            }
+            if (str_ends_with($page['description'], '…') || str_ends_with($page['description'], '...')) {
+                $this->lib->warnings[] = "Truncated description ({$path})";
+            }
+            if ($page['keywords'] === '') {
+                $this->lib->warnings[] = "Missing keywords ({$path})";
+            }
+            if (isset($this->seenTitles[$page['title']])) {
+                $this->lib->warnings[] = "Duplicate title ({$path} & {$this->seenTitles[$page['title']]})";
+            }
+            $this->seenTitles[$page['title']] = $path;
+            if (isset($this->seenDescriptions[$page['description']])) {
+                $this->lib->warnings[] = "Duplicate description ({$path} & {$this->seenDescriptions[$page['description']]})";
+            }
+            $this->seenDescriptions[$page['description']] = $path;
         }
         $page['canonical'] = $this->url($path === '/404.html' ? '/' : $path);
         [$page['prev'], $page['next']] = $this->neighbours($path);
@@ -493,6 +622,7 @@ final class Site
                     'title' => $meta['title'],
                     'nav' => $meta['nav'] ?? $meta['title'],
                     'description' => $meta['description'],
+                    'keywords' => $meta['keywords'] ?? '',
                     'body' => $body,
                     'lastmod' => Support::lastModified($file),
                 ];
@@ -709,8 +839,52 @@ final class Site
         return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
     }
 
+    /** @return array<string, mixed> */
+    private function authorLd(): array
+    {
+        return [
+            '@type' => 'Person',
+            'name' => $this->config['author']['name'],
+            'url' => $this->config['author']['url'],
+            'sameAs' => [$this->config['repo_url']],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function publisherLd(): array
+    {
+        return [
+            '@type' => 'Organization',
+            'name' => $this->config['author']['brand'],
+            'url' => $this->config['author']['url'],
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => $this->url($this->asset('img/icon-512.png')),
+            ],
+        ];
+    }
+
+    /** @param  list<array{q: string, a: string}>  $items
+     * @return array<string, mixed>
+     */
+    private function faqLd(array $items): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(static fn (array $item): array => [
+                '@type' => 'Question',
+                'name' => $item['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $item['a'],
+                ],
+            ], $items),
+        ];
+    }
+
     /** @param  array<string, mixed>|null  $about */
-    private function articleLd(string $headline, string $description, string $path, ?string $modified, ?array $about = null): array
+    private function articleLd(string $headline, string $description, string $path, ?string $modified, ?array $about = null, string $keywords = ''): array
     {
         $ld = [
             '@context' => 'https://schema.org',
@@ -718,13 +892,19 @@ final class Site
             'headline' => Support::excerpt($headline, 110),
             'description' => $description,
             'url' => $this->url($path),
-            'mainEntityOfPage' => $this->url($path),
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $this->url($path)],
             'inLanguage' => $this->config['language'],
             'image' => $this->url($this->asset('img/og-image.png')),
+            'author' => $this->authorLd(),
+            'publisher' => $this->publisherLd(),
             'isPartOf' => ['@type' => 'WebSite', 'name' => $this->config['name'], 'url' => $this->url('/')],
             'proficiencyLevel' => 'Expert',
         ];
+        if ($keywords !== '') {
+            $ld['keywords'] = $keywords;
+        }
         if ($modified !== null) {
+            $ld['datePublished'] = $modified;
             $ld['dateModified'] = $modified;
         }
         if ($about !== null) {
@@ -732,6 +912,23 @@ final class Site
         }
 
         return $ld;
+    }
+
+    private function detectReleaseVersion(): string
+    {
+        $root = dirname((string) $this->config['source_dir'], 2);
+        $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+        $proc = @proc_open(['git', 'describe', '--tags', '--abbrev=0'], $descriptors, $pipes, $root);
+        if (! is_resource($proc)) {
+            return '1.0.0';
+        }
+        fclose($pipes[0]);
+        $out = trim((string) stream_get_contents($pipes[1]));
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $code = proc_close($proc);
+
+        return $code === 0 && $out !== '' ? ltrim($out, 'v') : '1.0.0';
     }
 
     private function report(float $start): void

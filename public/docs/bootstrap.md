@@ -1,6 +1,6 @@
 # Application bootstrap
 
-> The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.
+> Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.
 
 Canonical: https://foundry.insightdevhub.ro/docs/bootstrap/
 

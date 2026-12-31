@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paginator — Safe pagination, sorting and search | Foundry PHP</title>
-<meta name="description" content="PHP Paginator class: URL-based pagination, sorting, and search limited strictly to whitelisted columns. Standalone, single-file, zero dependencies.">
+<meta name="description" content="Safe PHP URL pagination, sorting and search constrained to whitelisted SQL columns to block ORDER BY injection across MySQL, Oracle and SQLite.">
+<meta name="keywords" content="PHP safe pagination sorting, prevent ORDER BY SQL injection PHP, PHP URL paginator whitelist, PHP database pagination class">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/paginator/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Paginator — Safe pagination, sorting and search | Foundry PHP">
-<meta property="og:description" content="PHP Paginator class: URL-based pagination, sorting, and search limited strictly to whitelisted columns. Standalone, single-file, zero dependencies.">
+<meta property="og:description" content="Safe PHP URL pagination, sorting and search constrained to whitelisted SQL columns to block ORDER BY injection across MySQL, Oracle and SQLite.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/paginator/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Paginator — Safe pagination, sorting and search | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-11T00:33:35+02:00">
+<meta property="article:section" content="Databases">
+<meta property="article:tag" content="PHP safe pagination sorting">
+<meta property="article:tag" content="prevent ORDER BY SQL injection PHP">
+<meta property="article:tag" content="PHP URL paginator whitelist">
+<meta property="article:tag" content="PHP database pagination class">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Paginator — Safe pagination, sorting and search | Foundry PHP">
-<meta name="twitter:description" content="PHP Paginator class: URL-based pagination, sorting, and search limited strictly to whitelisted columns. Standalone, single-file, zero dependencies.">
+<meta name="twitter:description" content="Safe PHP URL pagination, sorting and search constrained to whitelisted SQL columns to block ORDER BY injection across MySQL, Oracle and SQLite.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/paginator.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Paginator — PHP utility class reference","description":"PHP Paginator class: URL-based pagination, sorting, and search limited strictly to whitelisted columns. Standalone, single-file, zero dependencies.","url":"https://foundry.insightdevhub.ro/docs/paginator/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/paginator/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Paginator","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Paginator — Safe pagination, sorting and search","description":"Safe PHP URL pagination, sorting and search constrained to whitelisted SQL columns to block ORDER BY injection across MySQL, Oracle and SQLite.","url":"https://foundry.insightdevhub.ro/docs/paginator/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/paginator/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP safe pagination sorting, prevent ORDER BY SQL injection PHP, PHP URL paginator whitelist, PHP database pagination class","datePublished":"2026-12-11T00:33:35+02:00","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Paginator","description":"Safe PHP URL pagination, sorting and search constrained to whitelisted SQL columns to block ORDER BY injection across MySQL, Oracle and SQLite.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Paginator.php","keywords":"PHP safe pagination sorting, prevent ORDER BY SQL injection PHP, PHP URL paginator whitelist, PHP database pagination class"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Databases","item":"https://foundry.insightdevhub.ro/docs/#databases"},{"@type":"ListItem","position":4,"name":"Paginator","item":"https://foundry.insightdevhub.ro/docs/paginator/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#databases">Databases</a></p>
-    <h1>Paginator</h1>
+    <h1>Paginator <span class="h1-sub">— Safe pagination, sorting and search</span></h1>
     <p class="lead">Pagination, sorting, and search parameters from the URL, validated and transformed into safe SQL fragments. Works with MySQL, Oracle, and SQLite (via the wrapper&apos;s <code>paginate()</code> method).</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Paginator</code></li>
@@ -264,7 +272,28 @@
 <section class="member" id="method-searchcondition" aria-labelledby="method-searchcondition-title"><header class="member-head"><h3 id="method-searchcondition-title"><code>$paginator-&gt;searchCondition()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-searchcondition" aria-label="Permalink to searchCondition">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">searchCondition</span>(<span class="t-k">array</span> <span class="t-v">$columns</span>, <span class="t-t">bool</span> <span class="t-v">$caseInsensitive</span> = <span class="t-t">false</span>, <span class="t-t">bool</span> <span class="t-v">$named</span> = <span class="t-t">false</span>): <span class="t-k">array</span></code></pre><p>Search condition: each word must match in at least one of the columns. With an empty search string: [<code>&apos;1 = 1&apos;</code>, []]. Parameters are positional (?), or named (:paginator_search_0, ...) when <code>$named</code> = true, to match the query style.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$columns</code></td><td><code class="type">list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td>SQL columns to search in (written by the developer).</td></tr><tr><td><code>$caseInsensitive</code></td><td><code class="type">bool</code></td><td><code class="value">false</code></td><td></td></tr><tr><td><code>$named</code></td><td><code class="type">bool</code></td><td><code class="value">false</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array{0: string, 1: array&lt;array-key, string&gt;}</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the column list is empty.</li></ul></div></section>
 <section class="member" id="method-pages" aria-labelledby="method-pages-title"><header class="member-head"><h3 id="method-pages-title"><code>$paginator-&gt;pages()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-pages" aria-label="Permalink to pages">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">pages</span>(<span class="t-t">int</span> <span class="t-v">$total</span>): <span class="t-t">int</span></code></pre><p>Total number of pages for a given record count (minimum 1).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$total</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">int</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If total is negative.</li></ul></div></section>
 <section class="member" id="method-pagenumbers" aria-labelledby="method-pagenumbers-title"><header class="member-head"><h3 id="method-pagenumbers-title"><code>$paginator-&gt;pageNumbers()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-pagenumbers" aria-label="Permalink to pageNumbers">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">pageNumbers</span>(<span class="t-t">int</span> <span class="t-v">$total</span>, <span class="t-t">int</span> <span class="t-v">$window</span> = <span class="t-n">2</span>): <span class="t-k">array</span></code></pre><p>Page numbers for navigation, with null for skipped ranges: page 6 of 20, window 2 -&gt; [1, null, 4, 5, 6, 7, 8, null, 20].</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$total</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$window</code></td><td><code class="type">int</code></td><td><code class="value">2</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">list&lt;int|null&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If total or window is negative.</li></ul></div></section>
-<section class="member" id="method-query" aria-labelledby="method-query-title"><header class="member-head"><h3 id="method-query-title"><code>$paginator-&gt;query()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-query" aria-label="Permalink to query">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">query</span>(<span class="t-t">int</span> <span class="t-v">$page</span>): <span class="t-k">array</span></code></pre><p>URL parameters for page <code>$page</code>: incoming parameters (including custom application filters) with normalized values. For links: <code>&apos;?&apos;</code>.http_build_query(<code>$pager</code>-&gt;<code>query(3)</code>).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$page</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array&lt;array-key, mixed&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If <code>$page</code> is less than 1.</li></ul></div></section></article>
+<section class="member" id="method-query" aria-labelledby="method-query-title"><header class="member-head"><h3 id="method-query-title"><code>$paginator-&gt;query()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-query" aria-label="Permalink to query">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">query</span>(<span class="t-t">int</span> <span class="t-v">$page</span>): <span class="t-k">array</span></code></pre><p>URL parameters for page <code>$page</code>: incoming parameters (including custom application filters) with normalized values. For links: <code>&apos;?&apos;</code>.http_build_query(<code>$pager</code>-&gt;<code>query(3)</code>).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$page</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array&lt;array-key, mixed&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If <code>$page</code> is less than 1.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/mysql/">
+        <strong>MySQL</strong>
+        <span>Secure PDO wrapper for MySQL</span>
+      </a>
+            <a class="related-card" href="/docs/sqlite/">
+        <strong>SQLite</strong>
+        <span>Strict PDO wrapper for SQLite</span>
+      </a>
+            <a class="related-card" href="/docs/oracle/">
+        <strong>Oracle</strong>
+        <span>oci8 wrapper for Oracle Database</span>
+      </a>
+            <a class="related-card" href="/docs/request/">
+        <strong>Request</strong>
+        <span>Typed HTTP request in PHP</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/sqlite/" rel="prev"><span>Previous</span><strong>SQLite</strong></a>

@@ -1,6 +1,7 @@
 ---
 title: Installation
-description: Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.
+description: Install Foundry PHP 8.3+ utilities with zero Composer dependencies: download the SHA-256 verified zip, copy standalone classes, or wire an SPL/PSR-4 autoloader.
+keywords: install Foundry PHP, PHP utility library without Composer, PHP SPL autoloader single file, PHP 8.3 zero dependency library, foundry-php83.zip
 ---
 
 Foundry is not installed with a package manager. Every class is a single, self-contained PHP file: you copy the files you need into your project, and they become part of your code base. There is no vendor tree to update and no third-party code to audit.

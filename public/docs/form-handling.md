@@ -1,6 +1,6 @@
 # Form handling
 
-> A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.
+> Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.
 
 Canonical: https://foundry.insightdevhub.ro/docs/form-handling/
 

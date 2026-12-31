@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retry — Retry with exponential backoff | Foundry PHP</title>
-<meta name="description" content="PHP Retry class: Exponential backoff retry handler with jitter for transient failures. Standalone, single-file, zero dependencies.">
+<meta name="description" content="Execute transient PHP operations (HTTP APIs, webhooks, SMTP, locks) with configurable exponential backoff, full jitter, max attempts and exception filtering.">
+<meta name="keywords" content="PHP retry exponential backoff jitter, PHP retry transient failures, PHP resilient HTTP retry, PHP Retry utility">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/retry/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Retry — Retry with exponential backoff | Foundry PHP">
-<meta property="og:description" content="PHP Retry class: Exponential backoff retry handler with jitter for transient failures. Standalone, single-file, zero dependencies.">
+<meta property="og:description" content="Execute transient PHP operations (HTTP APIs, webhooks, SMTP, locks) with configurable exponential backoff, full jitter, max attempts and exception filtering.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/retry/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Retry — Retry with exponential backoff | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-11T00:33:35+02:00">
+<meta property="article:section" content="Configuration &amp; Infrastructure">
+<meta property="article:tag" content="PHP retry exponential backoff jitter">
+<meta property="article:tag" content="PHP retry transient failures">
+<meta property="article:tag" content="PHP resilient HTTP retry">
+<meta property="article:tag" content="PHP Retry utility">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Retry — Retry with exponential backoff | Foundry PHP">
-<meta name="twitter:description" content="PHP Retry class: Exponential backoff retry handler with jitter for transient failures. Standalone, single-file, zero dependencies.">
+<meta name="twitter:description" content="Execute transient PHP operations (HTTP APIs, webhooks, SMTP, locks) with configurable exponential backoff, full jitter, max attempts and exception filtering.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/retry.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Retry — PHP utility class reference","description":"PHP Retry class: Exponential backoff retry handler with jitter for transient failures. Standalone, single-file, zero dependencies.","url":"https://foundry.insightdevhub.ro/docs/retry/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/retry/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Retry","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.1"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Retry — Retry with exponential backoff","description":"Execute transient PHP operations (HTTP APIs, webhooks, SMTP, locks) with configurable exponential backoff, full jitter, max attempts and exception filtering.","url":"https://foundry.insightdevhub.ro/docs/retry/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/retry/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP retry exponential backoff jitter, PHP retry transient failures, PHP resilient HTTP retry, PHP Retry utility","datePublished":"2026-12-11T00:33:35+02:00","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Retry","description":"Execute transient PHP operations (HTTP APIs, webhooks, SMTP, locks) with configurable exponential backoff, full jitter, max attempts and exception filtering.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Retry.php","keywords":"PHP retry exponential backoff jitter, PHP retry transient failures, PHP resilient HTTP retry, PHP Retry utility"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Retry","item":"https://foundry.insightdevhub.ro/docs/retry/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
-    <h1>Retry</h1>
+    <h1>Retry <span class="h1-sub">— Retry with exponential backoff</span></h1>
     <p class="lead">Retries an operation that may fail transiently (network, external API, database deadlock), with increasing delay between attempts (exponential backoff) and a random component (jitter), so multiple concurrent processes do not all retry at the exact same moment.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Retry</code></li>
@@ -251,7 +259,28 @@
     <span class="t-k">array</span> <span class="t-v">$retryOn</span> = [<span class="t-C">Throwable</span>::<span class="t-k">class</span>],
     ?<span class="t-C">Closure</span> <span class="t-v">$when</span> = <span class="t-t">null</span>,
 ): <span class="t-t">mixed</span></code></pre><p>Executes <code>$operation</code> up to <code>$times</code> times until it succeeds.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$operation</code></td><td><code class="type">Closure</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$times</code></td><td><code class="type">int</code></td><td><code class="value">3</code></td><td>Total number of attempts (minimum 1).</td></tr><tr><td><code>$delayMs</code></td><td><code class="type">int</code></td><td><code class="value">100</code></td><td>Delay after the first failed attempt, in milliseconds.</td></tr><tr><td><code>$multiplier</code></td><td><code class="type">float</code></td><td><code class="value">2.0</code></td><td>Factor by which delay increases after each failure (1 = constant).</td></tr><tr><td><code>$maxDelayMs</code></td><td><code class="type">int</code></td><td><code class="value">10000</code></td><td>Maximum delay cap, in milliseconds.</td></tr><tr><td><code>$jitter</code></td><td><code class="type">bool</code></td><td><code class="value">true</code></td><td>True: actual sleep is randomized between 50% and 100% of calculated delay.</td></tr><tr><td><code>$retryOn</code></td><td><code class="type">list&lt;class-string&lt;Throwable&gt;&gt;</code></td><td><code class="value">[…]</code></td><td>Exception classes to retry; all others are rethrown immediately.</td></tr><tr><td><code>$when</code></td><td><code class="type">(Closure(Throwable, int): bool)|null</code></td><td><code class="value">null</code></td><td>Additional filter: returning false stops retrying.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">T</code> <span>The return value of the first successful attempt.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid parameters.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.throwable.php" rel="noopener" target="_blank"><code>Throwable</code></a> — The exception from the last attempt (or first non-retried exception).</li></ul></div></section>
-<section class="member" id="method-delays" aria-labelledby="method-delays-title"><header class="member-head"><h3 id="method-delays-title"><code>Retry::delays()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-delays" aria-label="Permalink to delays">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">delays</span>(<span class="t-t">int</span> <span class="t-v">$times</span>, <span class="t-t">int</span> <span class="t-v">$delayMs</span> = <span class="t-n">100</span>, <span class="t-t">float</span> <span class="t-v">$multiplier</span> = <span class="t-n">2.0</span>, <span class="t-t">int</span> <span class="t-v">$maxDelayMs</span> = <span class="t-n">10_000</span>): <span class="t-k">array</span></code></pre><p>The delays (in milliseconds, without jitter) that would be used between attempts; useful for inspecting configuration: <a class="code-link" href="/docs/retry/#method-delays"><code>Retry::delays(4, 100)</code></a> = [100, 200, 400].</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$times</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$delayMs</code></td><td><code class="type">int</code></td><td><code class="value">100</code></td><td></td></tr><tr><td><code>$multiplier</code></td><td><code class="type">float</code></td><td><code class="value">2.0</code></td><td></td></tr><tr><td><code>$maxDelayMs</code></td><td><code class="type">int</code></td><td><code class="value">10000</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">list&lt;int&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid parameters.</li></ul></div></section></article>
+<section class="member" id="method-delays" aria-labelledby="method-delays-title"><header class="member-head"><h3 id="method-delays-title"><code>Retry::delays()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-delays" aria-label="Permalink to delays">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">delays</span>(<span class="t-t">int</span> <span class="t-v">$times</span>, <span class="t-t">int</span> <span class="t-v">$delayMs</span> = <span class="t-n">100</span>, <span class="t-t">float</span> <span class="t-v">$multiplier</span> = <span class="t-n">2.0</span>, <span class="t-t">int</span> <span class="t-v">$maxDelayMs</span> = <span class="t-n">10_000</span>): <span class="t-k">array</span></code></pre><p>The delays (in milliseconds, without jitter) that would be used between attempts; useful for inspecting configuration: <a class="code-link" href="/docs/retry/#method-delays"><code>Retry::delays(4, 100)</code></a> = [100, 200, 400].</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$times</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$delayMs</code></td><td><code class="type">int</code></td><td><code class="value">100</code></td><td></td></tr><tr><td><code>$multiplier</code></td><td><code class="type">float</code></td><td><code class="value">2.0</code></td><td></td></tr><tr><td><code>$maxDelayMs</code></td><td><code class="type">int</code></td><td><code class="value">10000</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">list&lt;int&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid parameters.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/http-client/">
+        <strong>HttpClient</strong>
+        <span>cURL HTTP client with exceptions</span>
+      </a>
+            <a class="related-card" href="/docs/webhook/">
+        <strong>Webhook</strong>
+        <span>HMAC webhook signing &amp; verification</span>
+      </a>
+            <a class="related-card" href="/docs/mailer/">
+        <strong>Mailer</strong>
+        <span>SMTP email without libraries</span>
+      </a>
+            <a class="related-card" href="/docs/timer/">
+        <strong>Timer</strong>
+        <span>Timing, memory and benchmarks</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/cache/" rel="prev"><span>Previous</span><strong>Cache</strong></a>

@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Databases — Foundry PHP utilities</title>
-<meta name="description" content="MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.">
+<meta name="description" content="Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.">
+<meta name="keywords" content="PHP unified database wrapper, PHP MySQL Oracle SQLite PDO, PHP streaming database cursor, PHP chunked insertMany transaction, PHP safe pagination">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/databases/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Databases — Foundry PHP utilities">
-<meta property="og:description" content="MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.">
+<meta property="og:description" content="Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/databases/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Databases — Foundry PHP utilities">
 <meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="PHP unified database wrapper">
+<meta property="article:tag" content="PHP MySQL Oracle SQLite PDO">
+<meta property="article:tag" content="PHP streaming database cursor">
+<meta property="article:tag" content="PHP chunked insertMany transaction">
+<meta property="article:tag" content="PHP safe pagination">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Databases — Foundry PHP utilities">
-<meta name="twitter:description" content="MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.">
+<meta name="twitter:description" content="Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/databases.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Databases","description":"MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.","url":"https://foundry.insightdevhub.ro/docs/databases/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/databases/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Databases","description":"Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.","url":"https://foundry.insightdevhub.ro/docs/databases/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/databases/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP unified database wrapper, PHP MySQL Oracle SQLite PDO, PHP streaming database cursor, PHP chunked insertMany transaction, PHP safe pagination","datePublished":"2026-11-13T08:43:28+02:00","dateModified":"2026-11-13T08:43:28+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Databases","item":"https://foundry.insightdevhub.ro/docs/databases/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
   <header class="doc-head">
     <p class="eyebrow">Guides</p>
     <h1>Databases</h1>
-    <p class="lead">MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.</p>
+    <p class="lead">Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.</p>
   </header>
   <p><a class="code-link" href="/docs/mysql/"><code>MySQL</code></a>, <a class="code-link" href="/docs/oracle/"><code>Oracle</code></a> and <a class="code-link" href="/docs/sqlite/"><code>SQLite</code></a> are thin, strict wrappers with an <strong>identical public API</strong>. Code written against one of them reads the same with the others; only the constructor changes.</p>
 <h2 id="connecting">Connecting<a class="anchor" href="#connecting" aria-label="Permalink to this section">#</a></h2>

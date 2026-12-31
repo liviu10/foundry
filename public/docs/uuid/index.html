@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP</title>
-<meta name="description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<meta name="description" content="Pure PHP 8.3+ RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generator with strict validation, v7 timestamp extraction and 16-byte binary tools.">
+<meta name="keywords" content="PHP UUID v7 generator, PHP RFC 9562 UUID v4 v7, monotonic UUID v7 PHP, PHP UUID without Ramsey, PHP UUID BINARY(16) toBytes">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/uuid/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP">
-<meta property="og:description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<meta property="og:description" content="Pure PHP 8.3+ RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generator with strict validation, v7 timestamp extraction and 16-byte binary tools.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/uuid/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T10:14:10+02:00">
+<meta property="article:section" content="Configuration &amp; Infrastructure">
+<meta property="article:tag" content="PHP UUID v7 generator">
+<meta property="article:tag" content="PHP RFC 9562 UUID v4 v7">
+<meta property="article:tag" content="monotonic UUID v7 PHP">
+<meta property="article:tag" content="PHP UUID without Ramsey">
+<meta property="article:tag" content="PHP UUID BINARY(16) toBytes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Uuid — RFC 9562 UUID v4 and v7 generator | Foundry PHP">
-<meta name="twitter:description" content="PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…">
+<meta name="twitter:description" content="Pure PHP 8.3+ RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generator with strict validation, v7 timestamp extraction and 16-byte binary tools.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/uuid.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Uuid — PHP utility class reference","description":"PHP Uuid class: RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generation, strict validation, timestamp extraction, and 16-byte binary conversion…","url":"https://foundry.insightdevhub.ro/docs/uuid/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/uuid/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:14:10+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Uuid","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Uuid — RFC 9562 UUID v4 and v7 generator","description":"Pure PHP 8.3+ RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generator with strict validation, v7 timestamp extraction and 16-byte binary tools.","url":"https://foundry.insightdevhub.ro/docs/uuid/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/uuid/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP UUID v7 generator, PHP RFC 9562 UUID v4 v7, monotonic UUID v7 PHP, PHP UUID without Ramsey, PHP UUID BINARY(16) toBytes","datePublished":"2026-12-31T10:14:10+02:00","dateModified":"2026-12-31T10:14:10+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Uuid","description":"Pure PHP 8.3+ RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 generator with strict validation, v7 timestamp extraction and 16-byte binary tools.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Uuid.php","keywords":"PHP UUID v7 generator, PHP RFC 9562 UUID v4 v7, monotonic UUID v7 PHP, PHP UUID without Ramsey, PHP UUID BINARY(16) toBytes"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Uuid","item":"https://foundry.insightdevhub.ro/docs/uuid/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
-    <h1>Uuid</h1>
+    <h1>Uuid <span class="h1-sub">— RFC 9562 UUID v4 and v7 generator</span></h1>
     <p class="lead">RFC 9562 UUID v4 and time-ordered, monotonic UUID v7 utility.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Uuid</code></li>
@@ -240,7 +249,28 @@
 <section class="member" id="method-timestamp" aria-labelledby="method-timestamp-title"><header class="member-head"><h3 id="method-timestamp-title"><code>Uuid::timestamp()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-timestamp" aria-label="Permalink to timestamp">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">timestamp</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Extracts the UTC timestamp (millisecond precision) encoded in a UUID v7.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Valid UUID v7 string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code> <span>UTC timestamp with millisecond precision.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is invalid or not version 7.</li></ul></div></section>
 <section class="member" id="method-tobytes" aria-labelledby="method-tobytes-title"><header class="member-head"><h3 id="method-tobytes-title"><code>Uuid::toBytes()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-tobytes" aria-label="Permalink to toBytes">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">toBytes</span>(<span class="t-t">string</span> <span class="t-v">$uuid</span>): <span class="t-t">string</span></code></pre><p>Converts a valid canonical UUID string to its compact 16-byte binary form.</p><p>Useful for storing UUIDs in `BINARY(16)` database columns.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$uuid</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Valid UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Raw 16-byte binary representation.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If `<code>$uuid</code>` is not a valid RFC 9562 UUID.</li></ul></div></section>
 <section class="member" id="method-frombytes" aria-labelledby="method-frombytes-title"><header class="member-head"><h3 id="method-frombytes-title"><code>Uuid::fromBytes()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-frombytes" aria-label="Permalink to fromBytes">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">fromBytes</span>(<span class="t-t">string</span> <span class="t-v">$bytes</span>): <span class="t-t">string</span></code></pre><p>Converts a 16-byte binary UUID back to its canonical lowercase string form.</p><p>Validates that the decoded bytes represent a valid RFC 9562 UUID (versions 1–8 with RFC 9562 variant, or `NIL` / `MAX`).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$bytes</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Raw 16-byte binary UUID.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">non-empty-string</code> <span>Canonical lowercase UUID string (36 characters).</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If `<code>$bytes</code>` is not exactly 16 bytes long.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the decoded bytes are not a valid RFC 9562 UUID.</li></ul></div></section>
-<section class="member" id="method-equals" aria-labelledby="method-equals-title"><header class="member-head"><h3 id="method-equals-title"><code>Uuid::equals()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-equals" aria-label="Permalink to equals">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">equals</span>(<span class="t-t">string</span> <span class="t-v">$a</span>, <span class="t-t">string</span> <span class="t-v">$b</span>): <span class="t-t">bool</span></code></pre><p>Compares two valid UUID strings for case-insensitive equality in constant time.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$a</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>First UUID string.</td></tr><tr><td><code>$b</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Second UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code> <span>True if both strings represent the same UUID.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If either string is not a valid RFC 9562 UUID.</li></ul></div></section></article>
+<section class="member" id="method-equals" aria-labelledby="method-equals-title"><header class="member-head"><h3 id="method-equals-title"><code>Uuid::equals()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-equals" aria-label="Permalink to equals">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">equals</span>(<span class="t-t">string</span> <span class="t-v">$a</span>, <span class="t-t">string</span> <span class="t-v">$b</span>): <span class="t-t">bool</span></code></pre><p>Compares two valid UUID strings for case-insensitive equality in constant time.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$a</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>First UUID string.</td></tr><tr><td><code>$b</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>Second UUID string.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code> <span>True if both strings represent the same UUID.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If either string is not a valid RFC 9562 UUID.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/token/">
+        <strong>Token</strong>
+        <span>Secure random tokens and JWT</span>
+      </a>
+            <a class="related-card" href="/docs/webhook/">
+        <strong>Webhook</strong>
+        <span>HMAC webhook signing &amp; verification</span>
+      </a>
+            <a class="related-card" href="/docs/mysql/">
+        <strong>MySQL</strong>
+        <span>Secure PDO wrapper for MySQL</span>
+      </a>
+            <a class="related-card" href="/docs/sqlite/">
+        <strong>SQLite</strong>
+        <span>Strict PDO wrapper for SQLite</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/token/" rel="prev"><span>Previous</span><strong>Token</strong></a>

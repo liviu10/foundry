@@ -1,7 +1,8 @@
 ---
 title: Large imports and exports
 nav: Imports & exports
-description: Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.
+description: Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.
+keywords: PHP stream 1 million CSV rows, PHP import Excel xlsx without PhpSpreadsheet, PHP O(1) memory batch import, PHP resumable import cursor, PHP large xlsx export
 ---
 
 `Csv` and `Xlsx` process millions of rows with constant memory. Everything is streamed inside your own loop: nothing is loaded into memory as a whole, and you decide when to write to the database and when to stop.

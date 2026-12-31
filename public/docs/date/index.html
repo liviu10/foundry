@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Date — Strict dates and Romanian holidays | Foundry PHP</title>
-<meta name="description" content="PHP Date class: Strict parsing (31.02 fails), localization formatting, Romanian public holidays, business day calculations. Standalone, single-file, zero…">
+<meta name="description" content="Strict PHP DateTimeImmutable parsing (rejects 31.02 rollovers), localized formatting, Romanian public holidays (Orthodox Easter) and business-day math.">
+<meta name="keywords" content="PHP strict date parsing, PHP Romanian public holidays, PHP Orthodox Easter algorithm, PHP business days calculator, PHP DateTimeImmutable helper">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/date/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Date — Strict dates and Romanian holidays | Foundry PHP">
-<meta property="og:description" content="PHP Date class: Strict parsing (31.02 fails), localization formatting, Romanian public holidays, business day calculations. Standalone, single-file, zero…">
+<meta property="og:description" content="Strict PHP DateTimeImmutable parsing (rejects 31.02 rollovers), localized formatting, Romanian public holidays (Orthodox Easter) and business-day math.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/date/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Date — Strict dates and Romanian holidays | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T09:47:34+02:00">
+<meta property="article:section" content="Text, Dates, and Numbers">
+<meta property="article:tag" content="PHP strict date parsing">
+<meta property="article:tag" content="PHP Romanian public holidays">
+<meta property="article:tag" content="PHP Orthodox Easter algorithm">
+<meta property="article:tag" content="PHP business days calculator">
+<meta property="article:tag" content="PHP DateTimeImmutable helper">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Date — Strict dates and Romanian holidays | Foundry PHP">
-<meta name="twitter:description" content="PHP Date class: Strict parsing (31.02 fails), localization formatting, Romanian public holidays, business day calculations. Standalone, single-file, zero…">
+<meta name="twitter:description" content="Strict PHP DateTimeImmutable parsing (rejects 31.02 rollovers), localized formatting, Romanian public holidays (Orthodox Easter) and business-day math.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/date.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Date — PHP utility class reference","description":"PHP Date class: Strict parsing (31.02 fails), localization formatting, Romanian public holidays, business day calculations. Standalone, single-file, zero…","url":"https://foundry.insightdevhub.ro/docs/date/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/date/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Date","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.2"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Date — Strict dates and Romanian holidays","description":"Strict PHP DateTimeImmutable parsing (rejects 31.02 rollovers), localized formatting, Romanian public holidays (Orthodox Easter) and business-day math.","url":"https://foundry.insightdevhub.ro/docs/date/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/date/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP strict date parsing, PHP Romanian public holidays, PHP Orthodox Easter algorithm, PHP business days calculator, PHP DateTimeImmutable helper","datePublished":"2026-12-31T09:47:34+02:00","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Date","description":"Strict PHP DateTimeImmutable parsing (rejects 31.02 rollovers), localized formatting, Romanian public holidays (Orthodox Easter) and business-day math.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.2","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Date.php","keywords":"PHP strict date parsing, PHP Romanian public holidays, PHP Orthodox Easter algorithm, PHP business days calculator, PHP DateTimeImmutable helper"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Text, Dates, and Numbers","item":"https://foundry.insightdevhub.ro/docs/#text-dates-and-numbers"},{"@type":"ListItem","position":4,"name":"Date","item":"https://foundry.insightdevhub.ro/docs/date/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#text-dates-and-numbers">Text, Dates, and Numbers</a></p>
-    <h1>Date</h1>
+    <h1>Date <span class="h1-sub">— Strict dates and Romanian holidays</span></h1>
     <p class="lead">Strict calendar dates, working days, and statutory public holidays in Romania.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Date</code></li>
@@ -265,7 +274,28 @@
 <section class="member" id="method-addworkingdays" aria-labelledby="method-addworkingdays-title"><header class="member-head"><h3 id="method-addworkingdays-title"><code>Date::addWorkingDays()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-addworkingdays" aria-label="Permalink to addWorkingDays">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">addWorkingDays</span>(<span class="t-C">DateTimeInterface</span> <span class="t-v">$date</span>, <span class="t-t">int</span> <span class="t-v">$days</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Adds <code>$days</code> working days to the date (negative to subtract). Time is preserved. Passing 0 leaves the date unchanged even if it is not a working day.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$date</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$days</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the result falls outside the supported year range.</li></ul></div></section>
 <section class="member" id="method-workingdaysbetween" aria-labelledby="method-workingdaysbetween-title"><header class="member-head"><h3 id="method-workingdaysbetween-title"><code>Date::workingDaysBetween()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-workingdaysbetween" aria-label="Permalink to workingDaysBetween">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">workingDaysBetween</span>(<span class="t-C">DateTimeInterface</span> <span class="t-v">$from</span>, <span class="t-C">DateTimeInterface</span> <span class="t-v">$to</span>): <span class="t-t">int</span></code></pre><p>Returns the number of working days after <code>$from</code> up to and including <code>$to</code> (negative if <code>$to</code> is before <code>$from</code>). For any n: workingDaysBetween(<code>$d</code>, <code>addWorkingDays($d, n)</code>) === n.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$from</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$to</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">int</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the range falls outside supported years.</li></ul></div></section>
 <section class="member" id="method-startofmonth" aria-labelledby="method-startofmonth-title"><header class="member-head"><h3 id="method-startofmonth-title"><code>Date::startOfMonth()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-startofmonth" aria-label="Permalink to startOfMonth">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">startOfMonth</span>(<span class="t-C">DateTimeInterface</span> <span class="t-v">$date</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Returns the first day of the month at 00:00:00.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$date</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code></dd></dl></section>
-<section class="member" id="method-endofmonth" aria-labelledby="method-endofmonth-title"><header class="member-head"><h3 id="method-endofmonth-title"><code>Date::endOfMonth()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-endofmonth" aria-label="Permalink to endOfMonth">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">endOfMonth</span>(<span class="t-C">DateTimeInterface</span> <span class="t-v">$date</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Returns the last day of the month at 23:59:59.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$date</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code></dd></dl></section></article>
+<section class="member" id="method-endofmonth" aria-labelledby="method-endofmonth-title"><header class="member-head"><h3 id="method-endofmonth-title"><code>Date::endOfMonth()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-endofmonth" aria-label="Permalink to endOfMonth">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">endOfMonth</span>(<span class="t-C">DateTimeInterface</span> <span class="t-v">$date</span>): <span class="t-C">DateTimeImmutable</span></code></pre><p>Returns the last day of the month at 23:59:59.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$date</code></td><td><code class="type">DateTimeInterface</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">DateTimeImmutable</code></dd></dl></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/ro-validator/">
+        <strong>RoValidator</strong>
+        <span>CNP, CUI, IBAN validation for Romania</span>
+      </a>
+            <a class="related-card" href="/docs/validator/">
+        <strong>Validator</strong>
+        <span>PHP form and API validation</span>
+      </a>
+            <a class="related-card" href="/docs/timer/">
+        <strong>Timer</strong>
+        <span>Timing, memory and benchmarks</span>
+      </a>
+            <a class="related-card" href="/docs/faker/">
+        <strong>Faker</strong>
+        <span>Romanian test data: CNP, IBAN, CUI</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/arr/" rel="prev"><span>Previous</span><strong>Arr</strong></a>

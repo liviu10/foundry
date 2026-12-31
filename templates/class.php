@@ -3,11 +3,12 @@
 /** @var array<string, mixed> $class */
 /** @var string $body */
 $methodCount = count($class['methods']) + count($class['functions']);
+$related = $site->relatedClasses($class);
 ?>
 <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#<?= esc($class['category']['slug']) ?>"><?= esc($class['category']['name']) ?></a></p>
-    <h1><?= esc($class['name']) ?></h1>
+    <h1><?= esc($class['name']) ?> <span class="h1-sub">— <?= esc($site->phrase($class)) ?></span></h1>
     <p class="lead"><?= $site->linker->prose($class['lead']) ?></p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code><?= esc($class['fqcn']) ?></code></li>
@@ -18,4 +19,17 @@ $methodCount = count($class['methods']) + count($class['functions']);
     </ul>
   </header>
   <?= $body ?>
+  <?php if ($related !== []): ?>
+  <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+      <?php foreach ($related as $rel): ?>
+      <a class="related-card" href="<?= esc($site->classPath($rel)) ?>">
+        <strong><?= esc($rel['name']) ?></strong>
+        <span><?= esc($site->phrase($rel)) ?></span>
+      </a>
+      <?php endforeach ?>
+    </div>
+  </section>
+  <?php endif ?>
 </article>

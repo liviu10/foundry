@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Config — PHP config arrays with dot notation | Foundry PHP</title>
-<meta name="description" content="PHP Config class: Nested PHP configuration arrays with dot notation; missing keys throw exceptions. Standalone, single-file, zero dependencies.">
+<meta name="description" content="Read nested PHP configuration arrays with dot notation and typed getters; missing keys or wrong types throw explicit exceptions instead of null.">
+<meta name="keywords" content="PHP config dot notation, strict PHP configuration class, PHP typed config getter, zero dependency PHP Config">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/config/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Config — PHP config arrays with dot notation | Foundry PHP">
-<meta property="og:description" content="PHP Config class: Nested PHP configuration arrays with dot notation; missing keys throw exceptions. Standalone, single-file, zero dependencies.">
+<meta property="og:description" content="Read nested PHP configuration arrays with dot notation and typed getters; missing keys or wrong types throw explicit exceptions instead of null.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/config/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Config — PHP config arrays with dot notation | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-11T00:33:35+02:00">
+<meta property="article:section" content="Configuration &amp; Infrastructure">
+<meta property="article:tag" content="PHP config dot notation">
+<meta property="article:tag" content="strict PHP configuration class">
+<meta property="article:tag" content="PHP typed config getter">
+<meta property="article:tag" content="zero dependency PHP Config">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Config — PHP config arrays with dot notation | Foundry PHP">
-<meta name="twitter:description" content="PHP Config class: Nested PHP configuration arrays with dot notation; missing keys throw exceptions. Standalone, single-file, zero dependencies.">
+<meta name="twitter:description" content="Read nested PHP configuration arrays with dot notation and typed getters; missing keys or wrong types throw explicit exceptions instead of null.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/config.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Config — PHP utility class reference","description":"PHP Config class: Nested PHP configuration arrays with dot notation; missing keys throw exceptions. Standalone, single-file, zero dependencies.","url":"https://foundry.insightdevhub.ro/docs/config/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/config/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Config","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Config — PHP config arrays with dot notation","description":"Read nested PHP configuration arrays with dot notation and typed getters; missing keys or wrong types throw explicit exceptions instead of null.","url":"https://foundry.insightdevhub.ro/docs/config/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/config/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP config dot notation, strict PHP configuration class, PHP typed config getter, zero dependency PHP Config","datePublished":"2026-12-11T00:33:35+02:00","dateModified":"2026-12-11T00:33:35+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Config","description":"Read nested PHP configuration arrays with dot notation and typed getters; missing keys or wrong types throw explicit exceptions instead of null.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Config.php","keywords":"PHP config dot notation, strict PHP configuration class, PHP typed config getter, zero dependency PHP Config"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Config","item":"https://foundry.insightdevhub.ro/docs/config/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
-    <h1>Config</h1>
+    <h1>Config <span class="h1-sub">— PHP config arrays with dot notation</span></h1>
     <p class="lead">Configuration loaded from PHP files returning arrays, with dot-notation access. The first segment of the key is the filename: <code>&apos;database.connections.mysql.host&apos;</code> reads config/database.php -&gt; [<code>&apos;connections&apos;</code>][<code>&apos;mysql&apos;</code>][<code>&apos;host&apos;</code>].</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Config</code></li>
@@ -255,7 +263,28 @@ return [
 <section class="member" id="method-bool" aria-labelledby="method-bool-title"><header class="member-head"><h3 id="method-bool-title"><code>Config::bool()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-bool" aria-label="Permalink to bool">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-t">bool</span>(<span class="t-t">string</span> <span class="t-v">$key</span>, ?<span class="t-t">bool</span> <span class="t-v">$default</span> = <span class="t-t">null</span>): <span class="t-t">bool</span></code></pre><p>Returns the value as a bool (no type conversion: &quot;true&quot; or 1 in config throws an error).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$key</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$default</code></td><td><code class="type">?bool</code></td><td><code class="value">null</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If the key is missing and no <code>$default</code> is provided.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the value is not a bool.</li></ul></div></section>
 <section class="member" id="method-array" aria-labelledby="method-array-title"><header class="member-head"><h3 id="method-array-title"><code>Config::array()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-array" aria-label="Permalink to array">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-k">array</span>(<span class="t-t">string</span> <span class="t-v">$key</span>, ?<span class="t-k">array</span> <span class="t-v">$default</span> = <span class="t-t">null</span>): <span class="t-k">array</span></code></pre><p>Returns the value as an array (e.g. a section or an entire file).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$key</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$default</code></td><td><code class="type">array&lt;array-key, mixed&gt;|null</code></td><td><code class="value">null</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">array&lt;array-key, mixed&gt;</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If the key is missing and no <code>$default</code> is provided.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the value is not an array.</li></ul></div></section>
 <section class="member" id="method-set" aria-labelledby="method-set-title"><header class="member-head"><h3 id="method-set-title"><code>Config::set()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-set" aria-label="Permalink to set">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">set</span>(<span class="t-t">string</span> <span class="t-v">$key</span>, <span class="t-t">mixed</span> <span class="t-v">$value</span>): <span class="t-t">void</span></code></pre><p>Overwrites a value in memory (e.g. during testing or dynamic configuration). The file corresponding to the first segment is loaded beforehand, if it exists.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$key</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$value</code></td><td><code class="type">mixed</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the key is invalid.</li></ul></div></section>
-<section class="member" id="method-reset" aria-labelledby="method-reset-title"><header class="member-head"><h3 id="method-reset-title"><code>Config::reset()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-reset" aria-label="Permalink to reset">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">reset</span>(): <span class="t-t">void</span></code></pre><p>Clears the configured directory and all loaded values (e.g. between tests).</p></section></article>
+<section class="member" id="method-reset" aria-labelledby="method-reset-title"><header class="member-head"><h3 id="method-reset-title"><code>Config::reset()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-reset" aria-label="Permalink to reset">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">reset</span>(): <span class="t-t">void</span></code></pre><p>Clears the configured directory and all loaded values (e.g. between tests).</p></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/env/">
+        <strong>Env</strong>
+        <span>Typed .env file loader</span>
+      </a>
+            <a class="related-card" href="/docs/arr/">
+        <strong>Arr</strong>
+        <span>Array helpers with dot notation</span>
+      </a>
+            <a class="related-card" href="/docs/ini/">
+        <strong>Ini</strong>
+        <span>Strict INI file parser</span>
+      </a>
+            <a class="related-card" href="/docs/cache/">
+        <strong>Cache</strong>
+        <span>File-based cache with remember()</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/env/" rel="prev"><span>Previous</span><strong>Env</strong></a>

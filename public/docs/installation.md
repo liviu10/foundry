@@ -1,6 +1,6 @@
 # Installation
 
-> Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.
+> Install Foundry PHP 8.3+ utilities with zero Composer dependencies: download the SHA-256 verified zip, copy standalone classes, or wire an SPL/PSR-4 autoloader.
 
 Canonical: https://foundry.insightdevhub.ro/docs/installation/
 

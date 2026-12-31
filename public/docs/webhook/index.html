@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Webhook — HMAC webhook signing &amp; verification | Foundry PHP</title>
-<meta name="description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<meta name="description" content="Sign and verify PHP webhooks with HMAC-SHA256, anti-replay timestamps, secret rotation, verify-then-parse JSON, Standard Webhooks v1 and GitHub HMAC.">
+<meta name="keywords" content="PHP webhook signature verification, PHP HMAC-SHA256 webhook anti-replay, Standard Webhooks PHP, Stripe GitHub Shopify webhook PHP, PHP Webhook class">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/webhook/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Webhook — HMAC webhook signing &amp; verification | Foundry PHP">
-<meta property="og:description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<meta property="og:description" content="Sign and verify PHP webhooks with HMAC-SHA256, anti-replay timestamps, secret rotation, verify-then-parse JSON, Standard Webhooks v1 and GitHub HMAC.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/webhook/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Webhook — HMAC webhook signing &amp; verification | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T10:18:58+02:00">
+<meta property="article:section" content="Configuration &amp; Infrastructure">
+<meta property="article:tag" content="PHP webhook signature verification">
+<meta property="article:tag" content="PHP HMAC-SHA256 webhook anti-replay">
+<meta property="article:tag" content="Standard Webhooks PHP">
+<meta property="article:tag" content="Stripe GitHub Shopify webhook PHP">
+<meta property="article:tag" content="PHP Webhook class">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Webhook — HMAC webhook signing &amp; verification | Foundry PHP">
-<meta name="twitter:description" content="PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…">
+<meta name="twitter:description" content="Sign and verify PHP webhooks with HMAC-SHA256, anti-replay timestamps, secret rotation, verify-then-parse JSON, Standard Webhooks v1 and GitHub HMAC.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/webhook.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Webhook — PHP utility class reference","description":"PHP Webhook class: HMAC-SHA256 webhook signing, replay-protected verification, secret rotation, Standard Webhooks (v1), and GitHub/Shopify raw HMAC checks…","url":"https://foundry.insightdevhub.ro/docs/webhook/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/webhook/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:18:58+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Webhook","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Webhook — HMAC webhook signing & verification","description":"Sign and verify PHP webhooks with HMAC-SHA256, anti-replay timestamps, secret rotation, verify-then-parse JSON, Standard Webhooks v1 and GitHub HMAC.","url":"https://foundry.insightdevhub.ro/docs/webhook/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/webhook/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP webhook signature verification, PHP HMAC-SHA256 webhook anti-replay, Standard Webhooks PHP, Stripe GitHub Shopify webhook PHP, PHP Webhook class","datePublished":"2026-12-31T10:18:58+02:00","dateModified":"2026-12-31T10:18:58+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Webhook","description":"Sign and verify PHP webhooks with HMAC-SHA256, anti-replay timestamps, secret rotation, verify-then-parse JSON, Standard Webhooks v1 and GitHub HMAC.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Webhook.php","keywords":"PHP webhook signature verification, PHP HMAC-SHA256 webhook anti-replay, Standard Webhooks PHP, Stripe GitHub Shopify webhook PHP, PHP Webhook class"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Webhook","item":"https://foundry.insightdevhub.ro/docs/webhook/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
-    <h1>Webhook</h1>
+    <h1>Webhook <span class="h1-sub">— HMAC webhook signing &amp; verification</span></h1>
     <p class="lead">Webhook signing, replay-protected verification, and third-party signature checks.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Webhook</code></li>
@@ -292,7 +301,28 @@
     <span class="t-t">string</span> <span class="t-v">$algorithm</span> = <span class="t-s">&apos;sha256&apos;</span>,
     ?<span class="t-t">string</span> <span class="t-v">$prefix</span> = <span class="t-s">&apos;sha256=&apos;</span>,
     <span class="t-t">string</span> <span class="t-v">$encoding</span> = <span class="t-s">&apos;hex&apos;</span>
-): <span class="t-t">bool</span></code></pre><p>Non-throwing boolean check around `<code>verifyHmac()</code>`.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$algorithm</code></td><td><code class="type">string</code></td><td><code class="value">&apos;sha256&apos;</code></td><td></td></tr><tr><td><code>$prefix</code></td><td><code class="type">?string</code></td><td><code class="value">&apos;sha256=&apos;</code></td><td></td></tr><tr><td><code>$encoding</code></td><td><code class="type">string</code></td><td><code class="value">&apos;hex&apos;</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid <code>secret(s)</code>, unsupported algorithm, or unsupported encoding.</li></ul></div></section></article>
+): <span class="t-t">bool</span></code></pre><p>Non-throwing boolean check around `<code>verifyHmac()</code>`.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$payload</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$signatureHeader</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$secrets</code></td><td><code class="type">string|list&lt;string&gt;</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$algorithm</code></td><td><code class="type">string</code></td><td><code class="value">&apos;sha256&apos;</code></td><td></td></tr><tr><td><code>$prefix</code></td><td><code class="type">?string</code></td><td><code class="value">&apos;sha256=&apos;</code></td><td></td></tr><tr><td><code>$encoding</code></td><td><code class="type">string</code></td><td><code class="value">&apos;hex&apos;</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">bool</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — On invalid <code>secret(s)</code>, unsupported algorithm, or unsupported encoding.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/crypt/">
+        <strong>Crypt</strong>
+        <span>AES-256-GCM encryption in PHP</span>
+      </a>
+            <a class="related-card" href="/docs/http-client/">
+        <strong>HttpClient</strong>
+        <span>cURL HTTP client with exceptions</span>
+      </a>
+            <a class="related-card" href="/docs/request/">
+        <strong>Request</strong>
+        <span>Typed HTTP request in PHP</span>
+      </a>
+            <a class="related-card" href="/docs/retry/">
+        <strong>Retry</strong>
+        <span>Retry with exponential backoff</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/uuid/" rel="prev"><span>Previous</span><strong>Uuid</strong></a>

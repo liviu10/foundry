@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Application bootstrap — Foundry PHP utilities</title>
-<meta name="description" content="The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.">
+<meta name="description" content="Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.">
+<meta name="keywords" content="PHP application bootstrap, PHP security headers CSP setup, PHP ErrorHandler register, PHP PSR-3 log bootstrap, hardened PHP 8.3 entrypoint">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/bootstrap/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Application bootstrap — Foundry PHP utilities">
-<meta property="og:description" content="The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.">
+<meta property="og:description" content="Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/bootstrap/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Application bootstrap — Foundry PHP utilities">
 <meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:section" content="Getting started">
+<meta property="article:tag" content="PHP application bootstrap">
+<meta property="article:tag" content="PHP security headers CSP setup">
+<meta property="article:tag" content="PHP ErrorHandler register">
+<meta property="article:tag" content="PHP PSR-3 log bootstrap">
+<meta property="article:tag" content="hardened PHP 8.3 entrypoint">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Application bootstrap — Foundry PHP utilities">
-<meta name="twitter:description" content="The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.">
+<meta name="twitter:description" content="Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/bootstrap.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Application bootstrap","description":"The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.","url":"https://foundry.insightdevhub.ro/docs/bootstrap/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/bootstrap/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Application bootstrap","description":"Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.","url":"https://foundry.insightdevhub.ro/docs/bootstrap/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/bootstrap/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP application bootstrap, PHP security headers CSP setup, PHP ErrorHandler register, PHP PSR-3 log bootstrap, hardened PHP 8.3 entrypoint","datePublished":"2026-11-13T08:43:28+02:00","dateModified":"2026-11-13T08:43:28+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Application bootstrap","item":"https://foundry.insightdevhub.ro/docs/bootstrap/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
   <header class="doc-head">
     <p class="eyebrow">Getting started</p>
     <h1>Application bootstrap</h1>
-    <p class="lead">The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.</p>
+    <p class="lead">Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.</p>
   </header>
   <p>Including a Foundry file never changes global state. Classes that do change it (<a class="code-link" href="/docs/error-handler/"><code>ErrorHandler</code></a>, <a class="code-link" href="/docs/session/"><code>Session</code></a>, <a class="code-link" href="/docs/security-headers/"><code>SecurityHeaders</code></a>) only act when you call them explicitly, once, at the start of each request.</p>
 <h2 id="a-typical-entry-point">A typical entry point<a class="anchor" href="#a-typical-entry-point" aria-label="Permalink to this section">#</a></h2>

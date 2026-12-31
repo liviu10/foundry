@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live Demo — Foundry PHP utility classes</title>
-<meta name="description" content="Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<title>Live PHP 8.3 Sandbox Demo — 100k CSV/XLSX &amp; Security | Foundry</title>
+<meta name="description" content="Run Foundry PHP 8.3 live in a 48 MB RAM sandbox: benchmark 100k-row CSV &amp; Excel .xlsx streaming in ~5 MB RAM and test Native PHP vs Foundry security traps.">
+<meta name="keywords" content="PHP live demo, PHP xlsx streaming benchmark, PHP 100k rows Excel 5MB RAM, PHP security sandbox, Native PHP vs Foundry, Romanian CNP CUI IBAN demo">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/demo/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -13,28 +16,29 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Live Demo — Foundry PHP utility classes">
-<meta property="og:description" content="Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<meta property="og:title" content="Live PHP 8.3 Sandbox Demo — 100k CSV/XLSX &amp; Security | Foundry">
+<meta property="og:description" content="Run Foundry PHP 8.3 live in a 48 MB RAM sandbox: benchmark 100k-row CSV &amp; Excel .xlsx streaming in ~5 MB RAM and test Native PHP vs Foundry security traps.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/demo/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Live PHP 8.3 Sandbox Demo — 100k CSV/XLSX &amp; Security | Foundry">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Live Demo — Foundry PHP utility classes">
-<meta name="twitter:description" content="Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…">
+<meta name="twitter:title" content="Live PHP 8.3 Sandbox Demo — 100k CSV/XLSX &amp; Security | Foundry">
+<meta name="twitter:description" content="Run Foundry PHP 8.3 live in a 48 MB RAM sandbox: benchmark 100k-row CSV &amp; Excel .xlsx streaming in ~5 MB RAM and test Native PHP vs Foundry security traps.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
 <script src="/assets/js/demo.js?v=8495185033" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Foundry PHP Live Demo","description":"Try Foundry PHP 8.3 classes live in an isolated 48 MB RAM container: O(1) 100k-row CSV/XLSX streaming, fail-loudly checks, Romanian validators, security…","url":"https://foundry.insightdevhub.ro/demo/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Foundry PHP Live Demo Sandbox","description":"Run Foundry PHP 8.3 live in a 48 MB RAM sandbox: benchmark 100k-row CSV & Excel .xlsx streaming in ~5 MB RAM and test Native PHP vs Foundry security traps.","url":"https://foundry.insightdevhub.ro/demo/","keywords":"PHP live demo, PHP xlsx streaming benchmark, PHP 100k rows Excel 5MB RAM, PHP security sandbox, Native PHP vs Foundry, Romanian CNP CUI IBAN demo","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Live Demo","item":"https://foundry.insightdevhub.ro/demo/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much RAM does Foundry\\Xlsx use to process 100,000 Excel rows?","acceptedAnswer":{"@type":"Answer","text":"In the live Foundry sandbox capped at 48 MB container RAM and PHP memory_limit=24M, generating, writing and batch-validating 100,000 CSV or Excel .xlsx rows peaks at around 5 MB of PHP memory."}},{"@type":"Question","name":"Is the live demo sandbox isolated from the host server?","acceptedAnswer":{"@type":"Answer","text":"Yes. The demo runs inside an unprivileged, read-only PHP 8.3-FPM Alpine container with 48 MB RAM, 0.5 CPU, all Linux capabilities dropped, and an internal-only Docker network with zero outbound internet access."}}]}</script>
 </head>
 <body class="is-home">
 <div class="app" x-data="site" x-on:keydown.window="onKey">

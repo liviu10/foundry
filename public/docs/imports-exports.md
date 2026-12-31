@@ -1,6 +1,6 @@
 # Large imports and exports
 
-> Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.
+> Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.
 
 Canonical: https://foundry.insightdevhub.ro/docs/imports-exports/
 

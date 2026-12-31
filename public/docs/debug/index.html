@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debug — Safe dump() and dd() for PHP | Foundry PHP</title>
-<meta name="description" content="PHP Debug class: Safe dump() / dd() utilities disabled by default (Debug::enable() required), with automated sensitive data redaction. Standalone…">
+<meta name="description" content="Safe PHP dump() and dd() debugging utilities disabled by default in production (requires Debug::enable()) with automatic password and token redaction.">
+<meta name="keywords" content="PHP safe dump dd, PHP var_dump mask passwords, production-safe PHP debug helper, PHP Debug class">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/debug/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Debug — Safe dump() and dd() for PHP | Foundry PHP">
-<meta property="og:description" content="PHP Debug class: Safe dump() / dd() utilities disabled by default (Debug::enable() required), with automated sensitive data redaction. Standalone…">
+<meta property="og:description" content="Safe PHP dump() and dd() debugging utilities disabled by default in production (requires Debug::enable()) with automatic password and token redaction.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/debug/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Debug — Safe dump() and dd() for PHP | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T10:34:24+02:00">
+<meta property="article:section" content="Development Tools">
+<meta property="article:tag" content="PHP safe dump dd">
+<meta property="article:tag" content="PHP var_dump mask passwords">
+<meta property="article:tag" content="production-safe PHP debug helper">
+<meta property="article:tag" content="PHP Debug class">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Debug — Safe dump() and dd() for PHP | Foundry PHP">
-<meta name="twitter:description" content="PHP Debug class: Safe dump() / dd() utilities disabled by default (Debug::enable() required), with automated sensitive data redaction. Standalone…">
+<meta name="twitter:description" content="Safe PHP dump() and dd() debugging utilities disabled by default in production (requires Debug::enable()) with automatic password and token redaction.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/debug.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Debug — PHP utility class reference","description":"PHP Debug class: Safe dump() / dd() utilities disabled by default (Debug::enable() required), with automated sensitive data redaction. Standalone…","url":"https://foundry.insightdevhub.ro/docs/debug/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/debug/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:34:24+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Debug","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Debug — Safe dump() and dd() for PHP","description":"Safe PHP dump() and dd() debugging utilities disabled by default in production (requires Debug::enable()) with automatic password and token redaction.","url":"https://foundry.insightdevhub.ro/docs/debug/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/debug/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP safe dump dd, PHP var_dump mask passwords, production-safe PHP debug helper, PHP Debug class","datePublished":"2026-12-31T10:34:24+02:00","dateModified":"2026-12-31T10:34:24+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Debug","description":"Safe PHP dump() and dd() debugging utilities disabled by default in production (requires Debug::enable()) with automatic password and token redaction.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Debug.php","keywords":"PHP safe dump dd, PHP var_dump mask passwords, production-safe PHP debug helper, PHP Debug class"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Development Tools","item":"https://foundry.insightdevhub.ro/docs/#development-tools"},{"@type":"ListItem","position":4,"name":"Debug","item":"https://foundry.insightdevhub.ro/docs/debug/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#development-tools">Development Tools</a></p>
-    <h1>Debug</h1>
+    <h1>Debug <span class="h1-sub">— Safe dump() and dd() for PHP</span></h1>
     <p class="lead"><code>dump()</code> and <code>dd()</code> for development: displays the exact type of each value, caller file and line number, plain text in CLI and &lt;pre&gt; formatted in browser. Disabled by default: an accidental <code>dump()</code> left in code throws an exception in production rather than leaking data.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Debug</code></li>
@@ -250,7 +258,28 @@
 <h2 id="functions">Functions<a class="anchor" href="#functions" aria-label="Permalink to this section">#</a></h2>
 <p>Global helpers defined in the <code>Foundry</code> namespace by <code>Debug.php</code>. Import them with <code>use function</code>.</p>
 <section class="member" id="function-dump" aria-labelledby="function-dump-title"><header class="member-head"><h3 id="function-dump-title"><code>dump()</code></h3><span class="badge badge-function">Function</span><a class="anchor" href="#function-dump" aria-label="Permalink to dump">#</a></header><pre class="signature"><code><span class="t-k">function</span> <span class="t-f">dump</span>(<span class="t-t">mixed</span> ...<span class="t-v">$values</span>): <span class="t-t">void</span></code></pre><p>Shortcut for <a class="code-link" href="/docs/debug/#method-dump"><code>Debug::dump()</code></a>.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$values</code></td><td><code class="type">mixed</code></td><td><span class="pill">variadic</span></td><td></td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.logicexception.php" rel="noopener" target="_blank"><code>LogicException</code></a> — If Debug is not enabled.</li></ul></div></section>
-<section class="member" id="function-dd" aria-labelledby="function-dd-title"><header class="member-head"><h3 id="function-dd-title"><code>dd()</code></h3><span class="badge badge-function">Function</span><a class="anchor" href="#function-dd" aria-label="Permalink to dd">#</a></header><pre class="signature"><code><span class="t-k">function</span> <span class="t-f">dd</span>(<span class="t-t">mixed</span> ...<span class="t-v">$values</span>): <span class="t-t">never</span></code></pre><p>Shortcut for <a class="code-link" href="/docs/debug/#method-dd"><code>Debug::dd()</code></a>.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$values</code></td><td><code class="type">mixed</code></td><td><span class="pill">variadic</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">never</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.logicexception.php" rel="noopener" target="_blank"><code>LogicException</code></a> — If Debug is not enabled.</li></ul></div></section></article>
+<section class="member" id="function-dd" aria-labelledby="function-dd-title"><header class="member-head"><h3 id="function-dd-title"><code>dd()</code></h3><span class="badge badge-function">Function</span><a class="anchor" href="#function-dd" aria-label="Permalink to dd">#</a></header><pre class="signature"><code><span class="t-k">function</span> <span class="t-f">dd</span>(<span class="t-t">mixed</span> ...<span class="t-v">$values</span>): <span class="t-t">never</span></code></pre><p>Shortcut for <a class="code-link" href="/docs/debug/#method-dd"><code>Debug::dd()</code></a>.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$values</code></td><td><code class="type">mixed</code></td><td><span class="pill">variadic</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">never</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.logicexception.php" rel="noopener" target="_blank"><code>LogicException</code></a> — If Debug is not enabled.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/log/">
+        <strong>Log</strong>
+        <span>PSR-3 file logger with masking</span>
+      </a>
+            <a class="related-card" href="/docs/error-handler/">
+        <strong>ErrorHandler</strong>
+        <span>PHP error and exception handler</span>
+      </a>
+            <a class="related-card" href="/docs/timer/">
+        <strong>Timer</strong>
+        <span>Timing, memory and benchmarks</span>
+      </a>
+            <a class="related-card" href="/docs/serializer/">
+        <strong>Serializer</strong>
+        <span>Safe unserialize() wrapper</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/form-builder/" rel="prev"><span>Previous</span><strong>FormBuilder</strong></a>

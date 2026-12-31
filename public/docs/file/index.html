@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>File — Safe file reads and atomic writes | Foundry PHP</title>
-<meta name="description" content="PHP File class: Streaming reads, atomic writes, stream-based copying, safe directory creation (concurrency-safe), MIME detection from file bytes. Standalone…">
+<meta name="description" content="Safe PHP file utility for streaming reads, atomic writes via tempnam and rename, safe mkdir, realpath checks and finfo MIME detection without warnings.">
+<meta name="keywords" content="PHP atomic file write, PHP safe file read, PHP stream file copy, PHP finfo MIME type, PHP mkdir race condition, PHP File helper">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/file/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="File — Safe file reads and atomic writes | Foundry PHP">
-<meta property="og:description" content="PHP File class: Streaming reads, atomic writes, stream-based copying, safe directory creation (concurrency-safe), MIME detection from file bytes. Standalone…">
+<meta property="og:description" content="Safe PHP file utility for streaming reads, atomic writes via tempnam and rename, safe mkdir, realpath checks and finfo MIME detection without warnings.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/file/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="File — Safe file reads and atomic writes | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T09:47:34+02:00">
+<meta property="article:section" content="Native Function Wrappers">
+<meta property="article:tag" content="PHP atomic file write">
+<meta property="article:tag" content="PHP safe file read">
+<meta property="article:tag" content="PHP stream file copy">
+<meta property="article:tag" content="PHP finfo MIME type">
+<meta property="article:tag" content="PHP mkdir race condition">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="File — Safe file reads and atomic writes | Foundry PHP">
-<meta name="twitter:description" content="PHP File class: Streaming reads, atomic writes, stream-based copying, safe directory creation (concurrency-safe), MIME detection from file bytes. Standalone…">
+<meta name="twitter:description" content="Safe PHP file utility for streaming reads, atomic writes via tempnam and rename, safe mkdir, realpath checks and finfo MIME detection without warnings.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/file.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"File — PHP utility class reference","description":"PHP File class: Streaming reads, atomic writes, stream-based copying, safe directory creation (concurrency-safe), MIME detection from file bytes. Standalone…","url":"https://foundry.insightdevhub.ro/docs/file/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/file/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\File","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.1"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"File — Safe file reads and atomic writes","description":"Safe PHP file utility for streaming reads, atomic writes via tempnam and rename, safe mkdir, realpath checks and finfo MIME detection without warnings.","url":"https://foundry.insightdevhub.ro/docs/file/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/file/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP atomic file write, PHP safe file read, PHP stream file copy, PHP finfo MIME type, PHP mkdir race condition, PHP File helper","datePublished":"2026-12-31T09:47:34+02:00","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\File","description":"Safe PHP file utility for streaming reads, atomic writes via tempnam and rename, safe mkdir, realpath checks and finfo MIME detection without warnings.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/File.php","keywords":"PHP atomic file write, PHP safe file read, PHP stream file copy, PHP finfo MIME type, PHP mkdir race condition, PHP File helper"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Native Function Wrappers","item":"https://foundry.insightdevhub.ro/docs/#native-function-wrappers"},{"@type":"ListItem","position":4,"name":"File","item":"https://foundry.insightdevhub.ro/docs/file/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#native-function-wrappers">Native Function Wrappers</a></p>
-    <h1>File</h1>
+    <h1>File <span class="h1-sub">— Safe file reads and atomic writes</span></h1>
     <p class="lead">File and directory operations. Native PHP functions return false and emit warnings; here any error throws a RuntimeException with a clear message (operation, path, cause).</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\File</code></li>
@@ -259,7 +268,28 @@
 <section class="member" id="method-touch" aria-labelledby="method-touch-title"><header class="member-head"><h3 id="method-touch-title"><code>File::touch()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-touch" aria-label="Permalink to touch">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">touch</span>(<span class="t-t">string</span> <span class="t-v">$path</span>, ?<span class="t-t">int</span> <span class="t-v">$time</span> = <span class="t-t">null</span>): <span class="t-t">void</span></code></pre><p>Creates an empty file or updates the modification timestamp of an existing one.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$path</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>The file path; the directory must exist.</td></tr><tr><td><code>$time</code></td><td><code class="type">int|null</code></td><td><code class="value">null</code></td><td>Modification timestamp; null = current time.</td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If the directory does not exist or the operation fails.</li></ul></div></section>
 <section class="member" id="method-chmod" aria-labelledby="method-chmod-title"><header class="member-head"><h3 id="method-chmod-title"><code>File::chmod()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-chmod" aria-label="Permalink to chmod">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">chmod</span>(<span class="t-t">string</span> <span class="t-v">$path</span>, <span class="t-t">int</span> <span class="t-v">$mode</span>): <span class="t-t">void</span></code></pre><p>Changes permissions of a file or directory (e.g. 0644, 0755). On Windows, only affects the read-only attribute (0444 / 0666).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$path</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$mode</code></td><td><code class="type">int</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If <code>$mode</code> is not between 0 and 07777.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If the file does not exist or the operation fails.</li></ul></div></section>
 <section class="member" id="method-assertwritable" aria-labelledby="method-assertwritable-title"><header class="member-head"><h3 id="method-assertwritable-title"><code>File::assertWritable()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-assertwritable" aria-label="Permalink to assertWritable">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">assertWritable</span>(<span class="t-t">string</span> <span class="t-v">$path</span>): <span class="t-t">void</span></code></pre><p>Verifies that <code>$path</code> is writable and throws an exception with the exact reason if not: - existing directory: must be writable; - existing file: must be writable; - non-existent path: parent directory must exist and be writable.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$path</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — Explaining why the path is not writable.</li></ul></div></section>
-<section class="member" id="method-join" aria-labelledby="method-join-title"><header class="member-head"><h3 id="method-join-title"><code>File::join()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-join" aria-label="Permalink to join">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">join</span>(<span class="t-t">string</span> ...<span class="t-v">$parts</span>): <span class="t-t">string</span></code></pre><p>Joins path segments with <code>&apos;/&apos;</code>, avoiding duplicate separators. E.g.: <a class="code-link" href="/docs/file/#method-join"><code>File::join(&apos;/var/www/&apos;, &apos;/storage&apos;, &apos;logs/&apos;)</code></a> =&gt; <code>&apos;/var/www/storage/logs&apos;</code></p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$parts</code></td><td><code class="type">string</code></td><td><span class="pill">variadic</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If no non-empty path segment is provided.</li></ul></div></section></article>
+<section class="member" id="method-join" aria-labelledby="method-join-title"><header class="member-head"><h3 id="method-join-title"><code>File::join()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-join" aria-label="Permalink to join">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">join</span>(<span class="t-t">string</span> ...<span class="t-v">$parts</span>): <span class="t-t">string</span></code></pre><p>Joins path segments with <code>&apos;/&apos;</code>, avoiding duplicate separators. E.g.: <a class="code-link" href="/docs/file/#method-join"><code>File::join(&apos;/var/www/&apos;, &apos;/storage&apos;, &apos;logs/&apos;)</code></a> =&gt; <code>&apos;/var/www/storage/logs&apos;</code></p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$parts</code></td><td><code class="type">string</code></td><td><span class="pill">variadic</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If no non-empty path segment is provided.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/upload/">
+        <strong>Upload</strong>
+        <span>Secure PHP file uploads</span>
+      </a>
+            <a class="related-card" href="/docs/json/">
+        <strong>Json</strong>
+        <span>Strict JSON encode and decode</span>
+      </a>
+            <a class="related-card" href="/docs/zip/">
+        <strong>Zip</strong>
+        <span>Safe ZIP creation and extraction</span>
+      </a>
+            <a class="related-card" href="/docs/cache/">
+        <strong>Cache</strong>
+        <span>File-based cache with remember()</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/json/" rel="prev"><span>Previous</span><strong>Json</strong></a>

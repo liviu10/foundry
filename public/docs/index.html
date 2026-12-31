@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation — Foundry PHP utility classes</title>
-<meta name="description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<title>Documentation — 53 Standalone PHP 8.3+ Classes | Foundry</title>
+<meta name="description" content="Complete API reference and guides for 53 Foundry PHP 8.3+ utility classes: installation, strict exceptions, streaming CSV/XLSX, databases and security.">
+<meta name="keywords" content="Foundry PHP documentation, PHP 8.3 class reference, zero-dependency PHP docs, standalone PHP API reference, PHP utility catalog">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -13,25 +16,26 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Documentation — Foundry PHP utility classes">
-<meta property="og:description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<meta property="og:title" content="Documentation — 53 Standalone PHP 8.3+ Classes | Foundry">
+<meta property="og:description" content="Complete API reference and guides for 53 Foundry PHP 8.3+ utility classes: installation, strict exceptions, streaming CSV/XLSX, databases and security.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Documentation — 53 Standalone PHP 8.3+ Classes | Foundry">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Documentation — Foundry PHP utility classes">
-<meta name="twitter:description" content="Reference documentation for all 53 Foundry classes: installation, design principles, guides and a complete method reference with parameters, return types and…">
+<meta name="twitter:title" content="Documentation — 53 Standalone PHP 8.3+ Classes | Foundry">
+<meta name="twitter:description" content="Complete API reference and guides for 53 Foundry PHP 8.3+ utility classes: installation, strict exceptions, streaming CSV/XLSX, databases and security.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Documentation — 53 Standalone PHP 8.3+ Classes | Foundry","description":"Complete API reference and guides for 53 Foundry PHP 8.3+ utility classes: installation, strict exceptions, streaming CSV/XLSX, databases and security.","url":"https://foundry.insightdevhub.ro/docs/","keywords":"Foundry PHP documentation, PHP 8.3 class reference, zero-dependency PHP docs, standalone PHP API reference, PHP utility catalog","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"}]}</script>
 </head>
 <body class="is-docs">
@@ -215,37 +219,37 @@
         <a class="card" href="/docs/installation/">
       <span class="card-kicker">Getting started</span>
       <strong>Installation</strong>
-      <span>Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.</span>
+      <span>Install Foundry PHP 8.3+ utilities with zero Composer dependencies: download the SHA-256 verified zip, copy standalone classes, or wire an SPL/PSR-4 autoloader.</span>
     </a>
         <a class="card" href="/docs/usage/">
       <span class="card-kicker">Getting started</span>
       <strong>Usage and exceptions</strong>
-      <span>How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.</span>
+      <span>Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.</span>
     </a>
         <a class="card" href="/docs/bootstrap/">
       <span class="card-kicker">Getting started</span>
       <strong>Application bootstrap</strong>
-      <span>The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.</span>
+      <span>Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.</span>
     </a>
         <a class="card" href="/docs/design-principles/">
       <span class="card-kicker">Getting started</span>
       <strong>Design principles</strong>
-      <span>The rules every Foundry class follows - explicit errors, one file per tool, pure native PHP, no personal data in error messages - and what is deliberately left out.</span>
+      <span>Foundry PHP design rules: zero third-party dependencies, one file per utility, explicit SPL exceptions, warning capture and zero PII in error messages.</span>
     </a>
         <a class="card" href="/docs/form-handling/">
       <span class="card-kicker">Guides</span>
       <strong>Form handling</strong>
-      <span>A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.</span>
+      <span>Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.</span>
     </a>
         <a class="card" href="/docs/imports-exports/">
       <span class="card-kicker">Guides</span>
       <strong>Large imports and exports</strong>
-      <span>Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.</span>
+      <span>Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.</span>
     </a>
         <a class="card" href="/docs/databases/">
       <span class="card-kicker">Guides</span>
       <strong>Databases</strong>
-      <span>MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.</span>
+      <span>Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.</span>
     </a>
       </div>
 

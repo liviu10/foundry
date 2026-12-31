@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serializer — Safe unserialize() wrapper | Foundry PHP</title>
-<meta name="description" content="PHP Serializer class: Secure unserialize wrapper disabling arbitrary class instantiation and enforcing max_depth; prefer Json for new data. Standalone…">
+<meta name="description" content="Hardened PHP unserialize() wrapper blocking arbitrary object instantiation (allowed_classes: false), enforcing max_depth and stopping object injection.">
+<meta name="keywords" content="PHP safe unserialize, prevent PHP object injection, PHP unserialize allowed_classes, PHP max_depth serialize, secure Serializer PHP">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/serializer/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Serializer — Safe unserialize() wrapper | Foundry PHP">
-<meta property="og:description" content="PHP Serializer class: Secure unserialize wrapper disabling arbitrary class instantiation and enforcing max_depth; prefer Json for new data. Standalone…">
+<meta property="og:description" content="Hardened PHP unserialize() wrapper blocking arbitrary object instantiation (allowed_classes: false), enforcing max_depth and stopping object injection.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/serializer/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Serializer — Safe unserialize() wrapper | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T10:34:24+02:00">
+<meta property="article:section" content="Native Function Wrappers">
+<meta property="article:tag" content="PHP safe unserialize">
+<meta property="article:tag" content="prevent PHP object injection">
+<meta property="article:tag" content="PHP unserialize allowed_classes">
+<meta property="article:tag" content="PHP max_depth serialize">
+<meta property="article:tag" content="secure Serializer PHP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Serializer — Safe unserialize() wrapper | Foundry PHP">
-<meta name="twitter:description" content="PHP Serializer class: Secure unserialize wrapper disabling arbitrary class instantiation and enforcing max_depth; prefer Json for new data. Standalone…">
+<meta name="twitter:description" content="Hardened PHP unserialize() wrapper blocking arbitrary object instantiation (allowed_classes: false), enforcing max_depth and stopping object injection.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/serializer.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Serializer — PHP utility class reference","description":"PHP Serializer class: Secure unserialize wrapper disabling arbitrary class instantiation and enforcing max_depth; prefer Json for new data. Standalone…","url":"https://foundry.insightdevhub.ro/docs/serializer/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/serializer/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T10:34:24+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Serializer","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Serializer — Safe unserialize() wrapper","description":"Hardened PHP unserialize() wrapper blocking arbitrary object instantiation (allowed_classes: false), enforcing max_depth and stopping object injection.","url":"https://foundry.insightdevhub.ro/docs/serializer/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/serializer/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP safe unserialize, prevent PHP object injection, PHP unserialize allowed_classes, PHP max_depth serialize, secure Serializer PHP","datePublished":"2026-12-31T10:34:24+02:00","dateModified":"2026-12-31T10:34:24+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Serializer","description":"Hardened PHP unserialize() wrapper blocking arbitrary object instantiation (allowed_classes: false), enforcing max_depth and stopping object injection.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Serializer.php","keywords":"PHP safe unserialize, prevent PHP object injection, PHP unserialize allowed_classes, PHP max_depth serialize, secure Serializer PHP"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Native Function Wrappers","item":"https://foundry.insightdevhub.ro/docs/#native-function-wrappers"},{"@type":"ListItem","position":4,"name":"Serializer","item":"https://foundry.insightdevhub.ro/docs/serializer/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#native-function-wrappers">Native Function Wrappers</a></p>
-    <h1>Serializer</h1>
+    <h1>Serializer <span class="h1-sub">— Safe unserialize() wrapper</span></h1>
     <p class="lead">Secure <code>serialize()</code> and <code>unserialize()</code>. For new data, prefer Json: it is portable and cannot instantiate objects. Serializer is intended for existing data (sessions, cache, legacy columns).</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Serializer</code></li>
@@ -240,7 +249,28 @@
 <h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Permalink to this section">#</a></h2>
 <nav class="method-index" aria-label="Serializer methods"><ul><li><a href="#method-serialize"><code>serialize()</code></a></li><li><a href="#method-unserialize"><code>unserialize()</code></a></li></ul></nav>
 <section class="member" id="method-serialize" aria-labelledby="method-serialize-title"><header class="member-head"><h3 id="method-serialize-title"><code>Serializer::serialize()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-serialize" aria-label="Permalink to serialize">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">serialize</span>(<span class="t-t">mixed</span> <span class="t-v">$value</span>): <span class="t-t">string</span></code></pre><p>Serializes a value.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$value</code></td><td><code class="type">mixed</code></td><td><span class="pill pill-req">required</span></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the value contains resources, closures, or other non-serializable values.</li></ul></div></section>
-<section class="member" id="method-unserialize" aria-labelledby="method-unserialize-title"><header class="member-head"><h3 id="method-unserialize-title"><code>Serializer::unserialize()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-unserialize" aria-label="Permalink to unserialize">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">unserialize</span>(<span class="t-t">string</span> <span class="t-v">$data</span>, <span class="t-k">array</span> <span class="t-v">$allowedClasses</span> = [], <span class="t-t">int</span> <span class="t-v">$maxDepth</span> = <span class="t-t">self</span>::<span class="t-C">DEPTH</span>): <span class="t-t">mixed</span></code></pre><p>Unserializes data. By default, no classes are allowed.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$data</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>The serialized string.</td></tr><tr><td><code>$allowedClasses</code></td><td><code class="type">list&lt;class-string&gt;</code></td><td><code class="value">[]</code></td><td>Classes allowed to be instantiated.</td></tr><tr><td><code>$maxDepth</code></td><td><code class="type">int</code></td><td><code class="value">self::DEPTH</code></td><td>Maximum depth of the data structure.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">mixed</code> <span>The unserialized value.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the data is invalid, contains trailing data, or contains a disallowed class.</li></ul></div></section></article>
+<section class="member" id="method-unserialize" aria-labelledby="method-unserialize-title"><header class="member-head"><h3 id="method-unserialize-title"><code>Serializer::unserialize()</code></h3><span class="badge badge-static">Static</span><a class="anchor" href="#method-unserialize" aria-label="Permalink to unserialize">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">static</span> <span class="t-k">function</span> <span class="t-f">unserialize</span>(<span class="t-t">string</span> <span class="t-v">$data</span>, <span class="t-k">array</span> <span class="t-v">$allowedClasses</span> = [], <span class="t-t">int</span> <span class="t-v">$maxDepth</span> = <span class="t-t">self</span>::<span class="t-C">DEPTH</span>): <span class="t-t">mixed</span></code></pre><p>Unserializes data. By default, no classes are allowed.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$data</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>The serialized string.</td></tr><tr><td><code>$allowedClasses</code></td><td><code class="type">list&lt;class-string&gt;</code></td><td><code class="value">[]</code></td><td>Classes allowed to be instantiated.</td></tr><tr><td><code>$maxDepth</code></td><td><code class="type">int</code></td><td><code class="value">self::DEPTH</code></td><td>Maximum depth of the data structure.</td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">mixed</code> <span>The unserialized value.</span></dd></dl><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.unexpectedvalueexception.php" rel="noopener" target="_blank"><code>UnexpectedValueException</code></a> — If the data is invalid, contains trailing data, or contains a disallowed class.</li></ul></div></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/json/">
+        <strong>Json</strong>
+        <span>Strict JSON encode and decode</span>
+      </a>
+            <a class="related-card" href="/docs/cache/">
+        <strong>Cache</strong>
+        <span>File-based cache with remember()</span>
+      </a>
+            <a class="related-card" href="/docs/session/">
+        <strong>Session</strong>
+        <span>Secure PHP sessions and flash data</span>
+      </a>
+            <a class="related-card" href="/docs/crypt/">
+        <strong>Crypt</strong>
+        <span>AES-256-GCM encryption in PHP</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/base64/" rel="prev"><span>Previous</span><strong>Base64</strong></a>

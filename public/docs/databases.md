@@ -1,6 +1,6 @@
 # Databases
 
-> MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.
+> Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.
 
 Canonical: https://foundry.insightdevhub.ro/docs/databases/
 

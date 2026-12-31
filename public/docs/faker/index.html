@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faker — Romanian test data: CNP, IBAN, CUI | Foundry PHP</title>
-<meta name="description" content="PHP Faker class: Generates realistic Romanian test data (valid CNP, CUI, IBAN, physical addresses), with optional deterministic seeding. Standalone…">
+<meta name="description" content="Zero-dependency PHP test data generator for Romania: mathematically valid CNP, CUI/CIF, IBAN, phone numbers, counties, names and seeded deterministic sequences.">
+<meta name="keywords" content="PHP fake Romanian CNP CUI IBAN, PHP test data generator without FakerPHP, deterministic seeded Faker PHP, PHP Faker Romania">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/faker/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Faker — Romanian test data: CNP, IBAN, CUI | Foundry PHP">
-<meta property="og:description" content="PHP Faker class: Generates realistic Romanian test data (valid CNP, CUI, IBAN, physical addresses), with optional deterministic seeding. Standalone…">
+<meta property="og:description" content="Zero-dependency PHP test data generator for Romania: mathematically valid CNP, CUI/CIF, IBAN, phone numbers, counties, names and seeded deterministic sequences.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/faker/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Faker — Romanian test data: CNP, IBAN, CUI | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T09:47:34+02:00">
+<meta property="article:section" content="Development Tools">
+<meta property="article:tag" content="PHP fake Romanian CNP CUI IBAN">
+<meta property="article:tag" content="PHP test data generator without FakerPHP">
+<meta property="article:tag" content="deterministic seeded Faker PHP">
+<meta property="article:tag" content="PHP Faker Romania">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Faker — Romanian test data: CNP, IBAN, CUI | Foundry PHP">
-<meta name="twitter:description" content="PHP Faker class: Generates realistic Romanian test data (valid CNP, CUI, IBAN, physical addresses), with optional deterministic seeding. Standalone…">
+<meta name="twitter:description" content="Zero-dependency PHP test data generator for Romania: mathematically valid CNP, CUI/CIF, IBAN, phone numbers, counties, names and seeded deterministic sequences.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/faker.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Faker — PHP utility class reference","description":"PHP Faker class: Generates realistic Romanian test data (valid CNP, CUI, IBAN, physical addresses), with optional deterministic seeding. Standalone…","url":"https://foundry.insightdevhub.ro/docs/faker/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/faker/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Faker","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Faker — Romanian test data: CNP, IBAN, CUI","description":"Zero-dependency PHP test data generator for Romania: mathematically valid CNP, CUI/CIF, IBAN, phone numbers, counties, names and seeded deterministic sequences.","url":"https://foundry.insightdevhub.ro/docs/faker/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/faker/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP fake Romanian CNP CUI IBAN, PHP test data generator without FakerPHP, deterministic seeded Faker PHP, PHP Faker Romania","datePublished":"2026-12-31T09:47:34+02:00","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Faker","description":"Zero-dependency PHP test data generator for Romania: mathematically valid CNP, CUI/CIF, IBAN, phone numbers, counties, names and seeded deterministic sequences.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Faker.php","keywords":"PHP fake Romanian CNP CUI IBAN, PHP test data generator without FakerPHP, deterministic seeded Faker PHP, PHP Faker Romania"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Development Tools","item":"https://foundry.insightdevhub.ro/docs/#development-tools"},{"@type":"ListItem","position":4,"name":"Faker","item":"https://foundry.insightdevhub.ro/docs/faker/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#development-tools">Development Tools</a></p>
-    <h1>Faker</h1>
+    <h1>Faker <span class="h1-sub">— Romanian test data: CNP, IBAN, CUI</span></h1>
     <p class="lead">Romanian test data generator: names, CNP, CUI, IBAN, phone numbers, emails, addresses, companies, and calendar dates. Identifiers are valid (accurate check digits) and internally consistent: a person&apos;s CNP matches their gender and birth date. Names and addresses include Romanian diacritics to test UTF-8 encoding.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Faker</code></li>
@@ -255,7 +263,28 @@
 <section class="member" id="method-phone" aria-labelledby="method-phone-title"><header class="member-head"><h3 id="method-phone-title"><code>$faker-&gt;phone()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-phone" aria-label="Permalink to phone">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">phone</span>(<span class="t-t">bool</span> <span class="t-v">$mobile</span> = <span class="t-t">true</span>): <span class="t-t">string</span></code></pre><p>Romanian phone number in national format (<code>&apos;0721234567&apos;</code>): mobile (07...) or landline (02.../03...).</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$mobile</code></td><td><code class="type">bool</code></td><td><code class="value">true</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl></section>
 <section class="member" id="method-email" aria-labelledby="method-email-title"><header class="member-head"><h3 id="method-email-title"><code>$faker-&gt;email()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-email" aria-label="Permalink to email">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">email</span>(?<span class="t-t">string</span> <span class="t-v">$name</span> = <span class="t-t">null</span>): <span class="t-t">string</span></code></pre><p>Email on example.com (reserved for testing): derived from the given name or a random name.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$name</code></td><td><code class="type">?string</code></td><td><code class="value">null</code></td><td></td></tr></tbody></table></div><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl></section>
 <section class="member" id="method-address" aria-labelledby="method-address-title"><header class="member-head"><h3 id="method-address-title"><code>$faker-&gt;address()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-address" aria-label="Permalink to address">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">address</span>(): <span class="t-k">array</span></code></pre><p>Address: street, number, city (county seat), county, postal code, and full formatted string.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">array{street: string, number: string, city: string, county: string, postalCode: string, full: string}</code></dd></dl></section>
-<section class="member" id="method-company" aria-labelledby="method-company-title"><header class="member-head"><h3 id="method-company-title"><code>$faker-&gt;company()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-company" aria-label="Permalink to company">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">company</span>(): <span class="t-k">array</span></code></pre><p>Company: name and valid CUI.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">array{name: string, cui: string}</code></dd></dl></section></article>
+<section class="member" id="method-company" aria-labelledby="method-company-title"><header class="member-head"><h3 id="method-company-title"><code>$faker-&gt;company()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-company" aria-label="Permalink to company">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">company</span>(): <span class="t-k">array</span></code></pre><p>Company: name and valid CUI.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">array{name: string, cui: string}</code></dd></dl></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/ro-validator/">
+        <strong>RoValidator</strong>
+        <span>CNP, CUI, IBAN validation for Romania</span>
+      </a>
+            <a class="related-card" href="/docs/date/">
+        <strong>Date</strong>
+        <span>Strict dates and Romanian holidays</span>
+      </a>
+            <a class="related-card" href="/docs/csv/">
+        <strong>Csv</strong>
+        <span>Streaming CSV import and export</span>
+      </a>
+            <a class="related-card" href="/docs/xlsx/">
+        <strong>Xlsx</strong>
+        <span>Excel .xlsx read and write, no deps</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/timer/" rel="prev"><span>Previous</span><strong>Timer</strong></a>

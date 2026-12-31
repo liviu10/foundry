@@ -1,7 +1,8 @@
 ---
 title: Application bootstrap
 nav: Bootstrap
-description: The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.
+description: Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.
+keywords: PHP application bootstrap, PHP security headers CSP setup, PHP ErrorHandler register, PHP PSR-3 log bootstrap, hardened PHP 8.3 entrypoint
 ---
 
 Including a Foundry file never changes global state. Classes that do change it (`ErrorHandler`, `Session`, `SecurityHeaders`) only act when you call them explicitly, once, at the start of each request.

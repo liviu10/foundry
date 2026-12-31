@@ -12,6 +12,11 @@ $og = $site->url($site->asset('img/og-image.png'));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= esc($page['title']) ?></title>
 <meta name="description" content="<?= esc($page['description']) ?>">
+<?php if (! empty($page['keywords'])): ?>
+<meta name="keywords" content="<?= esc($page['keywords']) ?>">
+<?php endif ?>
+<meta name="author" content="<?= esc($site->config['author']['name']) ?>">
+<link rel="author" href="<?= esc($site->config['author']['url']) ?>">
 <link rel="canonical" href="<?= esc($page['canonical']) ?>">
 <meta name="robots" content="<?= esc($page['robots']) ?>">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -26,9 +31,19 @@ $og = $site->url($site->asset('img/og-image.png'));
 <meta property="og:image" content="<?= esc($og) ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
-<?php if ($page['type'] === 'article' && $page['lastmod'] !== null): ?>
+<meta property="og:image:alt" content="<?= esc($page['title']) ?>">
+<?php if ($page['type'] === 'article'): ?>
+<?php if ($page['lastmod'] !== null): ?>
 <meta property="article:modified_time" content="<?= esc($page['lastmod']) ?>">
+<?php endif ?>
+<?php if (! empty($page['section'])): ?>
+<meta property="article:section" content="<?= esc($page['section']) ?>">
+<?php endif ?>
+<?php if (! empty($page['keywords'])): ?>
+<?php foreach (array_slice(array_map('trim', explode(',', (string) $page['keywords'])), 0, 5) as $tag): ?>
+<meta property="article:tag" content="<?= esc($tag) ?>">
+<?php endforeach ?>
+<?php endif ?>
 <?php endif ?>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= esc($page['title']) ?>">

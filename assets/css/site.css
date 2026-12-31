@@ -251,6 +251,7 @@ kbd {
 :is(h2, h3, h4):hover > .anchor, .member-head:hover > .anchor, .anchor:focus { opacity: 1; }
 
 .doc-head { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.doc-head h1 .h1-sub { font-weight: 400; font-size: 0.58em; color: var(--text-soft); letter-spacing: -0.01em; }
 .eyebrow { margin: 0 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .eyebrow a { color: inherit; text-decoration: none; }
 .lead { font-size: 1.15rem; line-height: 1.6; color: var(--text-soft); margin: 0 0 18px; }
@@ -345,6 +346,14 @@ td code.type, td code.value { white-space: normal; overflow-wrap: break-word; wo
 .card-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 
 /* ------------------------------------------------------------------ pager, meta */
+
+.related-classes { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+.related-classes h2 { margin-top: 0; font-size: 1.1rem; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+.related-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); text-decoration: none; transition: border-color 0.15s; }
+.related-card:hover { border-color: var(--accent); text-decoration: none; }
+.related-card strong { color: var(--text); font-size: 0.95rem; }
+.related-card span { color: var(--text-soft); font-size: 0.84rem; line-height: 1.4; }
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; }
 .pager a { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; }

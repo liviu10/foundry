@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usage and exceptions — Foundry PHP utilities</title>
-<meta name="description" content="How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.">
+<meta name="description" content="Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.">
+<meta name="keywords" content="PHP SPL exceptions best practices, PHP fail loudly error handling, Foundry PHP usage guide, PHP no PII in exceptions, UnexpectedValueException PHP">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/usage/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Usage and exceptions — Foundry PHP utilities">
-<meta property="og:description" content="How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.">
+<meta property="og:description" content="Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/usage/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Usage and exceptions — Foundry PHP utilities">
 <meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:section" content="Getting started">
+<meta property="article:tag" content="PHP SPL exceptions best practices">
+<meta property="article:tag" content="PHP fail loudly error handling">
+<meta property="article:tag" content="Foundry PHP usage guide">
+<meta property="article:tag" content="PHP no PII in exceptions">
+<meta property="article:tag" content="UnexpectedValueException PHP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Usage and exceptions — Foundry PHP utilities">
-<meta name="twitter:description" content="How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.">
+<meta name="twitter:description" content="Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/usage.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Usage and exceptions","description":"How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.","url":"https://foundry.insightdevhub.ro/docs/usage/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/usage/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Usage and exceptions","description":"Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.","url":"https://foundry.insightdevhub.ro/docs/usage/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/usage/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP SPL exceptions best practices, PHP fail loudly error handling, Foundry PHP usage guide, PHP no PII in exceptions, UnexpectedValueException PHP","datePublished":"2026-11-13T08:43:28+02:00","dateModified":"2026-11-13T08:43:28+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Usage and exceptions","item":"https://foundry.insightdevhub.ro/docs/usage/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
   <header class="doc-head">
     <p class="eyebrow">Getting started</p>
     <h1>Usage and exceptions</h1>
-    <p class="lead">How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.</p>
+    <p class="lead">Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.</p>
   </header>
   <h2 id="calling-the-classes">Calling the classes<a class="anchor" href="#calling-the-classes" aria-label="Permalink to this section">#</a></h2>
 <p>All classes live in the <code>Foundry</code> namespace. Most utilities are static (<a class="code-link" href="/docs/json/"><code>Json</code></a>, <a class="code-link" href="/docs/str/"><code>Str</code></a>, <a class="code-link" href="/docs/cast/"><code>Cast</code></a>, <a class="code-link" href="/docs/date/"><code>Date</code></a>, <a class="code-link" href="/docs/money/"><code>Money</code></a>); stateful ones are objects you create (<a class="code-link" href="/docs/validator/"><code>Validator</code></a>, <a class="code-link" href="/docs/log/"><code>Log</code></a>, <a class="code-link" href="/docs/mysql/"><code>MySQL</code></a>, <a class="code-link" href="/docs/view/"><code>View</code></a>). Each file header documents the purpose and rules of the class, and every public method has a docblock listing what it throws. The same information appears on the reference page of each class.</p>

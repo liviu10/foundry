@@ -1,6 +1,7 @@
 ---
 title: Databases
-description: MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.
+description: Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.
+keywords: PHP unified database wrapper, PHP MySQL Oracle SQLite PDO, PHP streaming database cursor, PHP chunked insertMany transaction, PHP safe pagination
 ---
 
 `MySQL`, `Oracle` and `SQLite` are thin, strict wrappers with an **identical public API**. Code written against one of them reads the same with the others; only the constructor changes.

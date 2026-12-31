@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Form handling — Foundry PHP utilities</title>
-<meta name="description" content="A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.">
+<meta name="description" content="Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.">
+<meta name="keywords" content="PHP POST Redirect GET workflow, PHP form validation CSRF flash, PHP secure form handling without framework, PHP Request Validator Csrf Session">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/form-handling/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,32 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Form handling — Foundry PHP utilities">
-<meta property="og:description" content="A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.">
+<meta property="og:description" content="Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/form-handling/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Form handling — Foundry PHP utilities">
 <meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="PHP POST Redirect GET workflow">
+<meta property="article:tag" content="PHP form validation CSRF flash">
+<meta property="article:tag" content="PHP secure form handling without framework">
+<meta property="article:tag" content="PHP Request Validator Csrf Session">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Form handling — Foundry PHP utilities">
-<meta name="twitter:description" content="A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.">
+<meta name="twitter:description" content="Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/form-handling.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Form handling","description":"A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.","url":"https://foundry.insightdevhub.ro/docs/form-handling/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/form-handling/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Form handling","description":"Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.","url":"https://foundry.insightdevhub.ro/docs/form-handling/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/form-handling/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP POST Redirect GET workflow, PHP form validation CSRF flash, PHP secure form handling without framework, PHP Request Validator Csrf Session","datePublished":"2026-11-13T08:43:28+02:00","dateModified":"2026-11-13T08:43:28+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Form handling","item":"https://foundry.insightdevhub.ro/docs/form-handling/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +218,7 @@
   <header class="doc-head">
     <p class="eyebrow">Guides</p>
     <h1>Form handling</h1>
-    <p class="lead">A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.</p>
+    <p class="lead">Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.</p>
   </header>
   <p>This guide puts together <a class="code-link" href="/docs/request/"><code>Request</code></a>, <a class="code-link" href="/docs/csrf/"><code>Csrf</code></a>, <a class="code-link" href="/docs/validator/"><code>Validator</code></a>, <a class="code-link" href="/docs/ro-validator/"><code>RoValidator</code></a>, <a class="code-link" href="/docs/session/"><code>Session</code></a>, <a class="code-link" href="/docs/flash/"><code>Flash</code></a> and <a class="code-link" href="/docs/response/"><code>Response</code></a> in the classic POST / redirect / GET flow.</p>
 <h2 id="the-controller">The controller<a class="anchor" href="#the-controller" aria-label="Permalink to this section">#</a></h2>

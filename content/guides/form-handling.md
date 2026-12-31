@@ -1,6 +1,7 @@
 ---
 title: Form handling
-description: A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.
+description: Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.
+keywords: PHP POST Redirect GET workflow, PHP form validation CSRF flash, PHP secure form handling without framework, PHP Request Validator Csrf Session
 ---
 
 This guide puts together `Request`, `Csrf`, `Validator`, `RoValidator`, `Session`, `Flash` and `Response` in the classic POST / redirect / GET flow.

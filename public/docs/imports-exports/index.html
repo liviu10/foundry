@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Large imports and exports — Foundry PHP utilities</title>
-<meta name="description" content="Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.">
+<meta name="description" content="Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.">
+<meta name="keywords" content="PHP stream 1 million CSV rows, PHP import Excel xlsx without PhpSpreadsheet, PHP O(1) memory batch import, PHP resumable import cursor, PHP large xlsx export">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/imports-exports/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Large imports and exports — Foundry PHP utilities">
-<meta property="og:description" content="Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.">
+<meta property="og:description" content="Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/imports-exports/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Large imports and exports — Foundry PHP utilities">
 <meta property="article:modified_time" content="2026-11-13T08:43:28+02:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="PHP stream 1 million CSV rows">
+<meta property="article:tag" content="PHP import Excel xlsx without PhpSpreadsheet">
+<meta property="article:tag" content="PHP O(1) memory batch import">
+<meta property="article:tag" content="PHP resumable import cursor">
+<meta property="article:tag" content="PHP large xlsx export">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Large imports and exports — Foundry PHP utilities">
-<meta name="twitter:description" content="Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.">
+<meta name="twitter:description" content="Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/imports-exports.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Large imports and exports","description":"Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.","url":"https://foundry.insightdevhub.ro/docs/imports-exports/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/imports-exports/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-11-13T08:43:28+02:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Large imports and exports","description":"Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.","url":"https://foundry.insightdevhub.ro/docs/imports-exports/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/imports-exports/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP stream 1 million CSV rows, PHP import Excel xlsx without PhpSpreadsheet, PHP O(1) memory batch import, PHP resumable import cursor, PHP large xlsx export","datePublished":"2026-11-13T08:43:28+02:00","dateModified":"2026-11-13T08:43:28+02:00"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Large imports and exports","item":"https://foundry.insightdevhub.ro/docs/imports-exports/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
   <header class="doc-head">
     <p class="eyebrow">Guides</p>
     <h1>Large imports and exports</h1>
-    <p class="lead">Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.</p>
+    <p class="lead">Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.</p>
   </header>
   <p><a class="code-link" href="/docs/csv/"><code>Csv</code></a> and <a class="code-link" href="/docs/xlsx/"><code>Xlsx</code></a> process millions of rows with constant memory. Everything is streamed inside your own loop: nothing is loaded into memory as a whole, and you decide when to write to the database and when to stop.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Benchmark: 1,000,000 rows</th><th scope="col">Time</th><th scope="col">Peak memory</th></tr></thead><tbody><tr><td>CSV import</td><td>8.1 s</td><td>71 MB</td></tr><tr><td><code>.xlsx</code> import</td><td>13.5 s</td><td>69 MB</td></tr></tbody></table></div>

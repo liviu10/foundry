@@ -6,16 +6,16 @@ All classes live in the `Foundry` namespace and are independent of each other: c
 
 ## Getting started
 
-- [Installation](https://foundry.insightdevhub.ro/docs/installation.md): Download the Foundry archive, copy the classes you need into your project and load them with require_once, an SPL autoloader or Composer PSR-4.
-- [Usage and exceptions](https://foundry.insightdevhub.ro/docs/usage.md): How Foundry classes are called, which exceptions they throw, how error messages are written, and when to catch them.
-- [Application bootstrap](https://foundry.insightdevhub.ro/docs/bootstrap.md): The few lines to run once in your entry point - environment, logging, error handling, security headers and sessions.
-- [Design principles](https://foundry.insightdevhub.ro/docs/design-principles.md): The rules every Foundry class follows - explicit errors, one file per tool, pure native PHP, no personal data in error messages - and what is deliberately left out.
+- [Installation](https://foundry.insightdevhub.ro/docs/installation.md): Install Foundry PHP 8.3+ utilities with zero Composer dependencies: download the SHA-256 verified zip, copy standalone classes, or wire an SPL/PSR-4 autoloader.
+- [Usage and exceptions](https://foundry.insightdevhub.ro/docs/usage.md): Learn how Foundry PHP classes throw standard SPL exceptions instead of silent false or null, how error messages avoid PII leaks, and when to catch exceptions.
+- [Application bootstrap](https://foundry.insightdevhub.ro/docs/bootstrap.md): Bootstrap a hardened PHP 8.3+ application in a few lines: typed .env loading, PSR-3 masked logging, ErrorHandler, CSP SecurityHeaders and secure Session setup.
+- [Design principles](https://foundry.insightdevhub.ro/docs/design-principles.md): Foundry PHP design rules: zero third-party dependencies, one file per utility, explicit SPL exceptions, warning capture and zero PII in error messages.
 
 ## Guides
 
-- [Form handling](https://foundry.insightdevhub.ro/docs/form-handling.md): A complete form workflow with Foundry - reading the request, CSRF protection, validation, saving, flash messages and the redirect.
-- [Large imports and exports](https://foundry.insightdevhub.ro/docs/imports-exports.md): Import and export millions of CSV and Excel rows with constant memory - schema validation, batches, resumable cursors and streaming writers.
-- [Databases](https://foundry.insightdevhub.ro/docs/databases.md): MySQL, Oracle and SQLite share one API - fetch helpers, array-based insert/update/delete, streaming cursors, transactions and safe pagination.
+- [Form handling](https://foundry.insightdevhub.ro/docs/form-handling.md): Complete PHP POST-Redirect-GET form workflow: typed Request input, CSRF checks, Validator and Romanian CNP rules, Flash alerts and Response redirects.
+- [Large imports and exports](https://foundry.insightdevhub.ro/docs/imports-exports.md): Stream and validate 100k–1M+ CSV and Excel .xlsx rows in PHP with O(1) memory, resumable batch cursors, formula-injection defense and no PhpSpreadsheet.
+- [Databases](https://foundry.insightdevhub.ro/docs/databases.md): Unified PHP 8.3+ API across MySQL (PDO), Oracle (oci8 11g+) and SQLite (PDO): prepared queries, chunked insertMany, cursors, transactions and paging.
 
 ## Errors & Exception Handling
 

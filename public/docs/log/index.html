@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log — PSR-3 file logger with masking | Foundry PHP</title>
-<meta name="description" content="PHP Log class: PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation. Standalone, single-file, zero dependencies.">
+<meta name="description" content="PSR-3 compliant PHP file logger with automatic masking of passwords, Bearer tokens and Romanian CNPs, newline log-forging protection and daily log rotation.">
+<meta name="keywords" content="PHP PSR-3 file logger zero dependencies, PHP log secret masking, prevent PHP log injection, PHP daily log rotation, PHP Log class">
+<meta name="author" content="Liviu Voica">
+<link rel="author" href="https://insightdevhub.ro/en">
 <link rel="canonical" href="https://foundry.insightdevhub.ro/docs/log/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -14,27 +17,33 @@
 <meta property="og:site_name" content="Foundry">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Log — PSR-3 file logger with masking | Foundry PHP">
-<meta property="og:description" content="PHP Log class: PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation. Standalone, single-file, zero dependencies.">
+<meta property="og:description" content="PSR-3 compliant PHP file logger with automatic masking of passwords, Bearer tokens and Romanian CNPs, newline log-forging protection and daily log rotation.">
 <meta property="og:url" content="https://foundry.insightdevhub.ro/docs/log/">
 <meta property="og:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Foundry — standalone PHP utility classes">
+<meta property="og:image:alt" content="Log — PSR-3 file logger with masking | Foundry PHP">
 <meta property="article:modified_time" content="2026-12-31T09:47:34+02:00">
+<meta property="article:section" content="Configuration &amp; Infrastructure">
+<meta property="article:tag" content="PHP PSR-3 file logger zero dependencies">
+<meta property="article:tag" content="PHP log secret masking">
+<meta property="article:tag" content="prevent PHP log injection">
+<meta property="article:tag" content="PHP daily log rotation">
+<meta property="article:tag" content="PHP Log class">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Log — PSR-3 file logger with masking | Foundry PHP">
-<meta name="twitter:description" content="PHP Log class: PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation. Standalone, single-file, zero dependencies.">
+<meta name="twitter:description" content="PSR-3 compliant PHP file logger with automatic masking of passwords, Bearer tokens and Romanian CNPs, newline log-forging protection and daily log rotation.">
 <meta name="twitter:image" content="https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2">
 <link rel="alternate" type="text/markdown" href="/docs/log.md" title="Markdown version">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/site.css?v=60ee4d5e60">
+<link rel="stylesheet" href="/assets/css/site.css?v=761a313fea">
 <script src="/assets/js/theme.js?v=b02059f0fb"></script>
 <script src="/assets/js/app.js?v=02d0b9d9f7" defer></script>
 <script src="/assets/vendor/alpine-csp.min.js?v=820bc95038" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Log — PHP utility class reference","description":"PHP Log class: PSR-3 compliant file logger, automatic sensitive data masking, daily log rotation. Standalone, single-file, zero dependencies.","url":"https://foundry.insightdevhub.ro/docs/log/","mainEntityOfPage":"https://foundry.insightdevhub.ro/docs/log/","inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Log","programmingLanguage":"PHP","runtimePlatform":"PHP 8.3+","version":"1.2"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Log — PSR-3 file logger with masking","description":"PSR-3 compliant PHP file logger with automatic masking of passwords, Bearer tokens and Romanian CNPs, newline log-forging protection and daily log rotation.","url":"https://foundry.insightdevhub.ro/docs/log/","mainEntityOfPage":{"@type":"WebPage","@id":"https://foundry.insightdevhub.ro/docs/log/"},"inLanguage":"en","image":"https://foundry.insightdevhub.ro/assets/img/og-image.png?v=9f281f04f2","author":{"@type":"Person","name":"Liviu Voica","url":"https://insightdevhub.ro/en","sameAs":["https://github.com/liviu10/foundry"]},"publisher":{"@type":"Organization","name":"Insight Dev Hub","url":"https://insightdevhub.ro/en","logo":{"@type":"ImageObject","url":"https://foundry.insightdevhub.ro/assets/img/icon-512.png?v=699e7c8f39"}},"isPartOf":{"@type":"WebSite","name":"Foundry","url":"https://foundry.insightdevhub.ro/"},"proficiencyLevel":"Expert","keywords":"PHP PSR-3 file logger zero dependencies, PHP log secret masking, prevent PHP log injection, PHP daily log rotation, PHP Log class","datePublished":"2026-12-31T09:47:34+02:00","dateModified":"2026-12-31T09:47:34+02:00","about":{"@type":"SoftwareSourceCode","name":"Foundry\\Log","description":"PSR-3 compliant PHP file logger with automatic masking of passwords, Bearer tokens and Romanian CNPs, newline log-forging protection and daily log rotation.","programmingLanguage":{"@type":"ComputerLanguage","name":"PHP"},"runtimePlatform":"PHP 8.3, PHP 8.4, PHP 8.5","version":"1.2","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/liviu10/foundry/blob/master/library/src/Log.php","keywords":"PHP PSR-3 file logger zero dependencies, PHP log secret masking, prevent PHP log injection, PHP daily log rotation, PHP Log class"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://foundry.insightdevhub.ro/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://foundry.insightdevhub.ro/docs/"},{"@type":"ListItem","position":3,"name":"Configuration & Infrastructure","item":"https://foundry.insightdevhub.ro/docs/#configuration-infrastructure"},{"@type":"ListItem","position":4,"name":"Log","item":"https://foundry.insightdevhub.ro/docs/log/"}]}</script>
 </head>
 <body class="is-docs">
@@ -210,7 +219,7 @@
     <article class="prose doc">
   <header class="doc-head">
     <p class="eyebrow"><a href="/docs/#configuration-infrastructure">Configuration &amp; Infrastructure</a></p>
-    <h1>Log</h1>
+    <h1>Log <span class="h1-sub">— PSR-3 file logger with masking</span></h1>
     <p class="lead">File-based logger with PSR-3 levels, JSON context, and sensitive data masking.</p>
     <ul class="facts" aria-label="Class facts">
       <li><span>Namespace</span><code>Foundry\Log</code></li>
@@ -260,7 +269,28 @@
 <section class="member" id="method-debug" aria-labelledby="method-debug-title"><header class="member-head"><h3 id="method-debug-title"><code>$log-&gt;debug()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-debug" aria-label="Permalink to debug">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">debug</span>(<span class="t-t">string</span>|<span class="t-C">Stringable</span> <span class="t-v">$message</span>, <span class="t-k">array</span> <span class="t-v">$context</span> = []): <span class="t-t">void</span></code></pre><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$message</code></td><td><code class="type">Stringable|string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$context</code></td><td><code class="type">array&lt;string, mixed&gt;</code></td><td><code class="value">[]</code></td><td></td></tr></tbody></table></div></section>
 <section class="member" id="method-log" aria-labelledby="method-log-title"><header class="member-head"><h3 id="method-log-title"><code>$log-&gt;log()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-log" aria-label="Permalink to log">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">log</span>(<span class="t-t">string</span> <span class="t-v">$level</span>, <span class="t-t">string</span>|<span class="t-C">Stringable</span> <span class="t-v">$message</span>, <span class="t-k">array</span> <span class="t-v">$context</span> = []): <span class="t-t">void</span></code></pre><p>Writes a log message at the specified level.</p><div class="table-wrap"><table class="ref-table params"><caption>Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>$level</code></td><td><code class="type">string</code></td><td><span class="pill pill-req">required</span></td><td>One of the PSR-3 log levels (see LEVELS).</td></tr><tr><td><code>$message</code></td><td><code class="type">Stringable|string</code></td><td><span class="pill pill-req">required</span></td><td></td></tr><tr><td><code>$context</code></td><td><code class="type">array&lt;string, mixed&gt;</code></td><td><code class="value">[]</code></td><td>Additional context; <code>&apos;exception&apos;</code> may be a Throwable.</td></tr></tbody></table></div><div class="throws"><p class="throws-title">Throws</p><ul><li><a class="code-link" href="https://www.php.net/manual/en/class.invalidargumentexception.php" rel="noopener" target="_blank"><code>InvalidArgumentException</code></a> — If the level does not exist.</li><li><a class="code-link" href="https://www.php.net/manual/en/class.runtimeexception.php" rel="noopener" target="_blank"><code>RuntimeException</code></a> — If writing to the file fails.</li></ul></div></section>
 <section class="member" id="method-currentfile" aria-labelledby="method-currentfile-title"><header class="member-head"><h3 id="method-currentfile-title"><code>$log-&gt;currentFile()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-currentfile" aria-label="Permalink to currentFile">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">currentFile</span>(): <span class="t-t">string</span></code></pre><p>Returns the active log file path (includes the date if <code>$daily</code> is true).</p><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl></section>
-<section class="member" id="method-requestid" aria-labelledby="method-requestid-title"><header class="member-head"><h3 id="method-requestid-title"><code>$log-&gt;requestId()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-requestid" aria-label="Permalink to requestId">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">requestId</span>(): <span class="t-t">string</span></code></pre><p>Returns the instance identifier present on each log line.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl></section></article>
+<section class="member" id="method-requestid" aria-labelledby="method-requestid-title"><header class="member-head"><h3 id="method-requestid-title"><code>$log-&gt;requestId()</code></h3><span class="badge badge-method">Instance</span><a class="anchor" href="#method-requestid" aria-label="Permalink to requestId">#</a></header><pre class="signature"><code><span class="t-k">public</span> <span class="t-k">function</span> <span class="t-f">requestId</span>(): <span class="t-t">string</span></code></pre><p>Returns the instance identifier present on each log line.</p><dl class="returns"><dt>Returns</dt><dd><code class="type">string</code></dd></dl></section>    <section class="related-classes" aria-labelledby="related-utilities">
+    <h2 id="related-utilities">Related utilities</h2>
+    <div class="related-grid">
+            <a class="related-card" href="/docs/error-handler/">
+        <strong>ErrorHandler</strong>
+        <span>PHP error and exception handler</span>
+      </a>
+            <a class="related-card" href="/docs/debug/">
+        <strong>Debug</strong>
+        <span>Safe dump() and dd() for PHP</span>
+      </a>
+            <a class="related-card" href="/docs/file/">
+        <strong>File</strong>
+        <span>Safe file reads and atomic writes</span>
+      </a>
+            <a class="related-card" href="/docs/request/">
+        <strong>Request</strong>
+        <span>Typed HTTP request in PHP</span>
+      </a>
+          </div>
+  </section>
+  </article>
 
         <nav class="pager" aria-label="Previous and next pages">
             <a class="pager-prev" href="/docs/config/" rel="prev"><span>Previous</span><strong>Config</strong></a>

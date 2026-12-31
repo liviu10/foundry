@@ -1,6 +1,6 @@
 # Design principles
 
-> The rules every Foundry class follows - explicit errors, one file per tool, pure native PHP, no personal data in error messages - and what is deliberately left out.
+> Foundry PHP design rules: zero third-party dependencies, one file per utility, explicit SPL exceptions, warning capture and zero PII in error messages.
 
 Canonical: https://foundry.insightdevhub.ro/docs/design-principles/
 
