@@ -4,7 +4,7 @@
 # Serves the pre-built static documentation from public/
 # ==============================================================================
 
-FROM docker.io/library/nginx:alpine-slim
+FROM docker.io/library/nginx:stable-alpine-slim
 
 # Tailored configuration and security headers
 COPY docker/nginx.conf /etc/nginx/nginx.conf
