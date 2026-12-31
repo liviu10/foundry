@@ -1,187 +1,246 @@
-# foundry-library — Foundry documentation website
+<div align="center">
 
-Static documentation site for the [Foundry](https://github.com/liviu10/foundry) PHP utility library, published at `https://foundry.insightdevhub.ro`. Only the generated `public/` directory is served: the backend source code never runs on the server (pure static delivery via a hardened Nginx container).
+# Foundry
 
-- **Plain HTML + CSS + native JS + Alpine.js** (CSP build, vendored locally). No Node, no bundler, no external CDN dependencies.
-- **Generated from the library itself**: class pages come from source docblocks (via PHP Reflection); categories and overviews come from the catalog. Guides are written in Markdown.
-- **SEO**: canonical URLs, unique titles and descriptions, Open Graph / Twitter cards, structured JSON-LD (`WebSite`, `SoftwareSourceCode`, `TechArticle`, `BreadcrumbList`), `sitemap.xml` with real `lastmod` timestamps from Git.
-- **AI / LLM**: `llms.txt`, `llms-full.txt`, alternate Markdown versions for every page (`/docs/<slug>.md`), and a `robots.txt` welcoming search and AI crawlers.
-- **Zero-JS by design**: works completely without JavaScript; JS only enhances search (`Ctrl+K` or `/`), theme switching, mobile navigation, and code copy buttons.
+**53 standalone, single-file PHP 8.3+ utility classes that fail loudly — never silently.**
+
+Zero third-party runtime dependencies · Strict typing · Explicit SPL exceptions · Hardened by default
+
+[Documentation](https://foundry.insightdevhub.ro) · [Live Demo Sandbox](https://foundry.insightdevhub.ro/demo/) · [Latest Release (.zip)](https://github.com/liviu10/foundry/releases/latest) · [Full Class Catalog](library/README.md)
+
+<br>
+
+[![CI](https://github.com/liviu10/foundry/actions/workflows/ci.yml/badge.svg)](https://github.com/liviu10/foundry/actions/workflows/ci.yml)
+[![Security (Trivy)](https://github.com/liviu10/foundry/actions/workflows/security.yml/badge.svg)](https://github.com/liviu10/foundry/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/liviu10/foundry?color=f97316&label=release)](https://github.com/liviu10/foundry/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[![PHP 8.3 | 8.4 | 8.5](https://img.shields.io/badge/PHP-8.3%20%7C%208.4%20%7C%208.5-777BB4?logo=php&logoColor=white)](.github/workflows/ci.yml)
+[![PHPStan level max](https://img.shields.io/badge/PHPStan-level%20max%20(0%20errors)-16a34a)](library/phpstan.neon)
+[![PHPUnit](https://img.shields.io/badge/PHPUnit-1%2C749%20tests%20%C2%B7%2059%2C980%20assertions-16a34a)](.github/workflows/ci.yml)
+[![Pint + Rector](https://img.shields.io/badge/Pint%20%2B%20Rector-passing-16a34a)](library/composer.json)
+[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-16a34a)](library/composer.json)
+
+</div>
 
 ---
 
-## Local Build & Development
+## At a Glance
+
+| Metric | Value | Verified by |
+| --- | --- | --- |
+| **Standalone classes** | **53** single-file utilities (`553` methods) | [`library/src/`](library/src/) |
+| **Automated tests** | **1,749** PHPUnit tests · **59,980** assertions | [GitHub Actions CI](.github/workflows/ci.yml) (`PHP 8.3`, `8.4`, `8.5`) |
+| **Static analysis** | **PHPStan `level: max`** — `0` errors, `0` baselines, `0` ignores | [`library/phpstan.neon`](library/phpstan.neon) |
+| **Code quality** | **Laravel Pint** + **Rector** (dry-run clean) | [`library/composer.json`](library/composer.json) |
+| **Container & supply-chain security** | **Trivy** (`fs`, `secret`, `config`, container images) | [Security Workflow](.github/workflows/security.yml) |
+| **Runtime dependencies** | **0** — copy only the `.php` files you need | Pure native PHP 8.3+ |
+
+---
+
+## Why Foundry?
+
+Native PHP often fails quietly — returning `false`, coercing `'12abc'` to `12`, rolling `31.02.2026` into March, truncating floats in money calculations, or silently accepting forged tokens and XML entities. Every Foundry class enforces `declare(strict_types=1)` and throws explicit SPL exceptions without leaking secrets or PII in error messages.
+
+```php
+use Foundry\Cast;
+use Foundry\Date;
+use Foundry\HttpClient;
+use Foundry\Money;
+use Foundry\Webhook;
+
+// Strict conversion: '12' -> 12; 'abc' or '' -> UnexpectedValueException
+$id = Cast::toInt($_GET['id'] ?? null);
+
+// Strict calendar parsing: '31.02.2026' -> UnexpectedValueException (never rolled over to March)
+$date = Date::parse('15.03.2026', 'd.m.Y');
+
+// Exact arbitrary-precision decimal arithmetic (bcmath)
+$total = Money::add('1250.50', '99.99'); // '1350.49'
+
+// SSRF-hardened HTTP request (blocks loopback/private/metadata IPs + pins DNS via CURLOPT_RESOLVE)
+$res = HttpClient::post($callbackUrl, ['json' => $event, 'blockPrivateIps' => true]);
+
+// Replay-protected HMAC-SHA256 webhook verification (verify-then-parse + secret rotation)
+$verified = Webhook::verifyJson($rawBody, $signatureHeader, [$newSecret, $oldSecret]);
+```
+
+---
+
+## Live Interactive Demo
+
+Try Foundry directly in your browser at **[foundry.insightdevhub.ro/demo](https://foundry.insightdevhub.ro/demo/)** — powered by a dedicated, isolated PHP 8.3 container capped at **48 MB RAM · 0.5 CPU · read-only rootfs · zero outbound network**:
+
+1. **Streaming CSV & Excel (`.xlsx`) Benchmark** — writes and batch-validates **100,000 rows** in `O(1)` memory (~5 MB peak RAM) with zero PhpSpreadsheet dependency and automatic formula-injection neutralization.
+2. **Native PHP vs. Foundry** — side-by-side comparison of silent PHP traps (`Cast`, `Date`, `Money`, `Json`, `Regex`).
+3. **Enterprise Romania** — live `CNP`, `CUI`, `IBAN` validation, legal holidays, and Romanian business-day math (`RoValidator`, `Date`).
+4. **Security Sandbox** — simulated attacks against `Crypt` (AES-256-GCM tampering & context swap), `Token` (`alg: none` & expiry), `Xml` (XXE & XSD PII redaction), `Log` (secret masking & newline injection), `Zip` (Zip-Slip), `Serializer`, `Url`, `Upload`, `SecurityHeaders`, and `Process`.
+5. **Web & Data Pipeline** — end-to-end `SQLite` + `Paginator` + `BotDetection` + `RateLimiter`.
+
+---
+
+## Quick Start
+
+### Option 1 — Copy only what you need (zero Composer)
+
+Download the latest release archive from **[GitHub Releases](https://github.com/liviu10/foundry/releases/latest)** (`foundry-php83.zip`, SHA-256 published per release) and include only the files you use:
+
+```php
+require_once __DIR__.'/lib/Foundry/Json.php';
+require_once __DIR__.'/lib/Foundry/Uuid.php';
+
+use Foundry\Json;
+use Foundry\Uuid;
+
+$id = Uuid::v7(); // Time-ordered, process-monotonic RFC 9562 UUID v7
+$payload = Json::encode(['id' => $id]);
+```
+
+### Option 2 — Single SPL autoloader
+
+```php
+spl_autoload_register(static function (string $class): void {
+    if (str_starts_with($class, 'Foundry\\')) {
+        $file = __DIR__.'/lib/Foundry/'.substr($class, 8).'.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+```
+
+---
+
+## Class Overview (53 Utilities)
+
+Full documentation with signatures and examples is available at **[foundry.insightdevhub.ro/docs](https://foundry.insightdevhub.ro/docs/)** and in [`library/README.md`](library/README.md).
+
+| Category | Classes |
+| --- | --- |
+| **Core & Filesystem** | `ErrorHandler`, `Json`, `File`, `Regex`, `Cast`, `Encoding`, `Upload`, `Process`, `Zip`, `Image`, `Ini`, `Base64`, `Serializer` |
+| **Text, Dates & Validation** | `Str`, `Arr`, `Date`, `Number`, `Money`, `Validator`, `RoValidator` |
+| **Databases** | `MySQL`, `Oracle`, `SQLite`, `Paginator` |
+| **Import / Export** | `Csv`, `Xlsx`, `Xml` |
+| **Security & Infrastructure** | `Env`, `Config`, `Log`, `HttpClient`, `Cache`, `Retry`, `RateLimiter`, `Crypt`, `Token`, `Uuid`, `Webhook`, `Mailer` |
+| **Web & HTTP** | `Request`, `Response`, `Session`, `Csrf`, `View`, `Url`, `SecurityHeaders`, `BotDetection`, `Breadcrumbs`, `Flash`, `FormBuilder` |
+| **Development & Testing** | `Debug`, `Timer`, `Faker` |
+
+---
+
+## Quality Gates & Local Verification
+
+All checks run automatically in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) across **PHP 8.3, 8.4, and 8.5**:
+
+```bash
+cd library
+composer install
+
+composer lint            # Laravel Pint (code style)
+composer refactor:check  # Rector (dry-run, PHP 8.3+)
+composer analyse         # PHPStan level: max (0 errors, 0 baselines)
+composer test            # PHPUnit 12 (1,749 tests, 59,980 assertions)
+composer check           # Runs all 4 gates in sequence
+```
+
+Security scanning runs automatically in [`.github/workflows/security.yml`](.github/workflows/security.yml) via **Trivy** (on `docker/` & `composer.lock` changes + weekly schedule):
+- Repository vulnerability & secret scan (`trivy fs`)
+- Docker & Compose IaC misconfiguration scan (`trivy config docker/`)
+- Container image CVE scans on `foundry-library` (Nginx Alpine) and `foundry-demo` (PHP 8.3-FPM Alpine)
+
+---
+
+## Documentation Site, Releases & Deployment
+
+<details>
+<summary><strong>Repository Structure</strong></summary>
+
+```text
+library/
+  src/                      53 standalone PHP 8.3+ utility classes (*.php)
+  tests/                    PHPUnit 12 test suite (1,749 tests)
+  README.md                 Full class catalog & usage guide
+  phpstan.neon              PHPStan level: max configuration
+demo/                       Isolated PHP 8.3 live sandbox backend (/demo/api/*)
+build.php                   Static site & deterministic release archive builder
+build/                      Generator core (DocBlock, Markdown, Highlighter, Quality, Site)
+content/                    Markdown guides & SEO title mappings
+templates/                  Zero-JS-by-design HTML templates
+assets/                     Source CSS, vendored Alpine.js (CSP build), icons
+public/                     Generated static site (served read-only by Nginx)
+dist/                       Generated foundry-php83.zip archive (gitignored)
+docker/
+  docker-compose.yml        Production compose stack (foundry-docs + foundry-demo)
+  Dockerfile                Hardened Nginx stable-alpine-slim (<21 MB, non-root, read-only)
+  Dockerfile.demo           Hardened PHP 8.3-FPM Alpine (48 MB RAM, 0.5 CPU, no egress)
+  nginx.conf                Sendfile, rate limiting, strict method & dotfile guards
+  security-headers.conf     A+ CSP, HSTS, COOP, CORP, Permissions-Policy
+.github/workflows/
+  ci.yml                    PHP 8.3 / 8.4 / 8.5 matrix (Pint, Rector, PHPStan, PHPUnit, build)
+  security.yml              Trivy FS, Secret, IaC & container image scanning
+  release.yml               Automated GitHub Release & foundry-php83.zip publishing on v* tags
+```
+
+</details>
+
+<details>
+<summary><strong>Local Site Build & Automated GitHub Releases</strong></summary>
 
 Requirements: PHP 8.3+ with `zip`, `mbstring`, and `tokenizer`.
 
 ```bash
-php build.php                                   # Production build -> generates public/ and dist/foundry-php83.zip
-php build.php --base-url=http://localhost:8080  # Build with local URLs for preview
-php -S localhost:8080 -t public                 # Local PHP development server
+php build.php                                   # Regenerate public/ and dist/foundry-php83.zip
+php build.php --base-url=http://localhost:8080  # Local preview build
+php -S localhost:8080 -t public                 # Preview static site locally
 ```
 
-The build cleans and regenerates `public/` completely and writes the deterministic release archive to `dist/foundry-php83.zip` (ignored by Git). Rebuild after changes to `content/`, templates, or library docblocks.
-
-### Publishing a Release Archive (GitHub Releases)
-
-The website links the `.zip` download directly to the latest GitHub Release (`https://github.com/liviu10/foundry/releases/latest/download/foundry-php83.zip`). Whenever `library/src/` changes, rebuild locally (`php build.php`) so `public/` stays up to date with the new SHA-256, commit, and push a `v*` tag — the [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow will automatically build `dist/foundry-php83.zip` and publish the GitHub Release:
+To publish a new release with matching deterministic SHA-256:
 
 ```bash
+# 1. Commit library changes first (so git timestamps on library/src/*.php are final)
+git commit -m "feat: ..."
+
+# 2. Rebuild public/ with final timestamps and commit
 php build.php
-git add -u
-git commit -m "chore: release v1.0.1"
+git add public/
+git commit -m "Rebuild static site for vX.Y.Z"
+
+# 3. Push master and annotated v* tag (triggers CI + automatic GitHub Release)
 git push origin master
-git tag -a v1.0.1 -m "Foundry PHP 8.3 (v1.0.1)"
-git push origin v1.0.1
+git tag -a vX.Y.Z -m "Foundry vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
-For the initial `v1.0.0` release (already built and committed on `master`):
+</details>
 
-```bash
-git push origin master
-git tag -a v1.0.0 -m "Foundry PHP 8.3 (v1.0.0)"
-git push origin v1.0.0
-```
+<details>
+<summary><strong>Production Container Deployment (Podman / Docker)</strong></summary>
 
-*(Manual fallback)* — if you ever need to upload `dist/foundry-php83.zip` manually instead of via GitHub Actions, open `https://github.com/liviu10/foundry/releases/new?tag=v1.0.0` and attach `dist/foundry-php83.zip`, or use the GitHub REST API with `$GITHUB_TOKEN` (`contents: write`):
+Both `foundry-library` (Nginx, 24 MB RAM cap, read-only, non-root UID `101`) and `foundry-demo` (PHP 8.3-FPM, 48 MB RAM / 0.5 CPU cap, read-only, non-root UID `82`, internal-only network) are defined in [`docker/docker-compose.yml`](docker/docker-compose.yml).
 
-```bash
-SHA256=$(sha256sum dist/foundry-php83.zip | awk '{print $1}')
-RESP=$(curl -s -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/liviu10/foundry/releases \
-  -d "{\"tag_name\":\"v1.0.0\",\"name\":\"Foundry PHP 8.3 (v1.0.0)\",\"body\":\"SHA-256: ${SHA256}\"}")
-RELEASE_ID=$(echo "$RESP" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["id"] ?? "";')
-curl -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Content-Type: application/zip" \
-  --data-binary @dist/foundry-php83.zip \
-  "https://uploads.github.com/repos/liviu10/foundry/releases/${RELEASE_ID}/assets?name=foundry-php83.zip"
-```
-
----
-
-## Directory Structure
-
-```text
-build.php                   Build CLI entrypoint
-build/                      Generator core (DocBlock, Markdown, Highlighter, Renderer, Site)
-library/                    Foundry PHP utility library source code & tests
-  src/                      Standalone zero-dependency utility classes (*.php)
-  tests/                    Comprehensive test suite
-  README.md                 Catalog and class summaries
-content/
-  guides/*.md               Markdown guides (frontmatter: title, description, nav)
-  titles.php                SEO title mappings per class
-templates/                  PHP templates (layout, home, class, guide, docs index, 404)
-assets/                     Source CSS, JS, Alpine.js (CSP), icons, and images
-public/                     GENERATED static website (served by container, tracked in Git)
-dist/                       GENERATED release archive foundry-php83.zip (ignored by Git)
-docker/
-  docker-compose.yml        Compose service definition (symlink to compose.yaml)
-  compose.yaml              Production compose definition (127.0.0.1:8083, 24MB RAM limit)
-  Dockerfile                Hardened Alpine-slim container (<21MB total image)
-  nginx.conf                Ultra-optimized static configuration (sendfile, rate-limiting)
-  security-headers.conf     Strict A+ security headers (CSP, HSTS, COOP, CORP, Nosniff)
-.dockerignore               Excludes library/, source code & Git metadata from build context
-```
-
----
-
-## Container Infrastructure & Deployment (Podman / Docker)
-
-The documentation is served by an ultra-minimal, hardened Nginx container on Alpine Linux managed via **Podman** (or Docker). It listens on internal port `8080`, securely mapped to `127.0.0.1:8083` on the host, and routed through Cloudflare Tunnel to `https://foundry.insightdevhub.ro`.
-
-### Initial Setup on the Server (`/var/www/foundry.insightdevhub.ro`)
-
-1. **Configure Git to track the repository** (first-time only):
-   ```bash
-   cd /var/www/foundry.insightdevhub.ro
-   git init
-   git remote add origin git@github.com:liviu10/foundry.git
-   git fetch origin
-   git reset --hard origin/master
-   git branch --set-upstream-to=origin/master master
-   ```
-
-2. **Start the container with Podman Compose**:
-   ```bash
-   cd /var/www/foundry.insightdevhub.ro
-   podman compose -f docker/docker-compose.yml up -d --build
-   ```
-
-3. **Verify running status**:
-   ```bash
-   curl -I http://127.0.0.1:8083/
-   ```
-
----
-
-## How to Apply Updates on the Production Server
-
-### Routine Updates vs Full Container Rebuild
-
-There are two ways to apply changes on the production server:
-1. **Fast-track Routine Updates (Zero Rebuild)**: For everyday documentation, guide, or CSS/JS updates.
-2. **Full Container Rebuild**: When you modify `Dockerfile`, change compose parameters, or want a 100% clean rebuild without cache.
-
----
-
-### Option A: Routine Content Updates (No Rebuild Needed)
-
-Because `public/`, `docker/nginx.conf`, and `docker/security-headers.conf` are mounted directly into the container as read-only volumes (`:ro,z`), changes are updated directly on disk without touching or rebuilding the container:
+**Routine content / library update (zero rebuild):**
 
 ```bash
 cd /var/www/foundry.insightdevhub.ro
-git pull
+git pull origin master
+podman restart foundry-demo
+podman exec foundry-library nginx -s reload
 ```
 
-*(Optional)*: Nginx caches file descriptors in RAM for up to 60s (`open_file_cache`). To clear the cache immediately with zero downtime:
+> Always run `nginx -s reload` **after** `podman restart foundry-demo` so Nginx refreshes internal DNS and clears `open_file_cache`.
+
+**Full container rebuild (after Dockerfile or Compose changes):**
 
 ```bash
-podman compose -f docker/docker-compose.yml exec foundry-docs nginx -s reload
+cd /var/www/foundry.insightdevhub.ro/docker
+podman compose -f docker-compose.yml down
+podman compose -f docker-compose.yml up -d --build
 ```
+
+</details>
 
 ---
 
-### Option B: Full Clean Rebuild (No-Cache Rebuild)
+## License & Author
 
-Whenever you want to completely tear down the container, purge all cached build layers, and boot a brand new container instance from scratch:
-
-```bash
-cd /var/www/foundry.insightdevhub.ro
-
-# 1. Stop containers and delete all ephemeral volumes / cache:
-podman compose -f docker/docker-compose.yml down -v
-
-# 2. Rebuild images without cached layers:
-podman compose -f docker/docker-compose.yml build --no-cache
-
-# 3. Boot containers in detached mode:
-podman compose -f docker/docker-compose.yml up -d
-```
-
-*(Note: If your environment uses Docker instead of Podman, the exact same commands work by replacing `podman compose` with `docker compose`).*
-
----
-
-## Security Hardening & Ultra-Optimization Profile
-
-* **RAM Consumption**: Real-world footprint of just **~2.6 MB RAM** (enforced ceiling at 24 MB, 6 MB reservation).
-* **Kernel Zero-Copy CPU**: Nginx leverages `sendfile`, `tcp_nopush`, and `tcp_nodelay` directly from the Linux Page Cache to the network interface, requiring near 0.0% CPU overhead.
-* **Zero Disk Writes (`access_log off`)**: Eliminates SSD/NVMe write wear; access logging and analytics are handled at the Cloudflare Edge.
-* **Container Hardening**:
-  * `read_only: true`: The container root filesystem is mounted strictly read-only; no filesystem tampering is possible.
-  * `user: "101:101"`: Runs unprivileged as the `nginx` system user (non-root).
-  * `cap_drop: [ALL]`: All Linux kernel capabilities are dropped.
-  * `security_opt: [no-new-privileges:true]`: Disallows privilege escalation via setuid binaries.
-  * `tmpfs`: Ephemeral directories (`/tmp`, `/var/run`) are in-memory tmpfs mounted with `noexec,nosuid,nodev`.
-* **Physical Webroot Isolation**: The container only mounts `public/`. All other server directories (`library/`, `build/`, `content/`, `templates/`, `assets/`, `.git`) are unmounted and physically unreachable.
-* **Nginx Hardening**:
-  * A+ Security Headers: Strict CSP (`default-src 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Strict-Transport-Security`.
-  * Dotfiles Blocked: Requests to `/.git`, `/.env`, `/.foundry-site` return `404 Not Found` without logging.
-  * Library & Dangerous Extensions Blocked: Requests to `/library` or files ending in `.php`, `.sh`, `.sql`, `.env`, `.bak` return `404 Not Found`.
-  * HTTP Method Restriction: Only `GET` and `HEAD` methods are accepted; all others return `405 Method Not Allowed`.
-  * Rate Limiting & DoS Protection: 30 req/s (burst 50) and max 20 concurrent connections per IP, extracting client IP via Cloudflare's `CF-Connecting-IP`.
-  * Integrated Healthcheck: `wget -q --spider http://127.0.0.1:8080/` tested every 30 seconds.
+Released under the **[MIT License](LICENSE)**.  
+Built by **Liviu Voica** • [Insight Dev Hub](https://insightdevhub.ro/en)
